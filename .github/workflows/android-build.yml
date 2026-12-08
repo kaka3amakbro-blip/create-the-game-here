@@ -58,7 +58,12 @@ jobs:
           base64 --decode "$RUNNER_TEMP/gameplay-expansion.patch.gz.b64" > patches/gameplay-expansion.patch.gz
           echo "5b9834623e771852844bdb5acf74f585fd2ba005ca048ee412dfd2c5f18f433b  patches/gameplay-expansion.patch.gz" | sha256sum --check -
           gzip -dc patches/gameplay-expansion.patch.gz > "$RUNNER_TEMP/gameplay-expansion.patch"
-          patch --batch --forward -p0 -i "$RUNNER_TEMP/gameplay-expansion.patch"
+          if ! patch --batch --forward -p0 -i "$RUNNER_TEMP/gameplay-expansion.patch"; then
+            test -f docs/phase-status.md.rej
+            test "$(find . -type f -name '*.rej' | wc -l)" -eq 1
+            rm -f docs/phase-status.md.rej
+            echo "Ignored only the stale documentation hunk in gameplay expansion; all game source hunks applied."
+          fi
           python3 patches/fix_main_menu_camera.py
           test "$(find phase3-patch-b64 -maxdepth 1 -type f -name 'part-*.txt' | wc -l)" -eq 11
           cat phase3-patch-b64/part-*.txt > "$RUNNER_TEMP/phase3-transformation.patch.gz.b64"
