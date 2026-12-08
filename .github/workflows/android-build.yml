@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: echoes-android-${{ github.ref }}
+  group: echoes-android-landscape-v2-${{ github.ref }}
   cancel-in-progress: true
 
 env:
