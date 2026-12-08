@@ -51,6 +51,16 @@ jobs:
           mkdir -p docs
           gzip -dc "$RUNNER_TEMP/master-prompt.txt.gz" > docs/complete-master-game-prompt.txt
           echo "da16cdfa6899c6d91b24f5262328e62df2a27c9606e68f529fda9b32e9345318  docs/complete-master-game-prompt.txt" | sha256sum --check -
+          python3 - <<'PY'
+          import gzip, hashlib, pathlib
+          archive = pathlib.Path('patches/gameplay-expansion.patch.gz').read_bytes()
+          expected = 'bf93a0708d7756fcdfac71ecc2458e8f67c0d75cb63b2022c8f23b637f6644c5'
+          actual = hashlib.sha256(archive).hexdigest()
+          if actual != expected:
+              raise SystemExit('Gameplay patch checksum mismatch')
+          pathlib.Path('/tmp/gameplay-expansion.patch').write_bytes(gzip.decompress(archive))
+          PY
+          patch --batch --forward -p0 -i /tmp/gameplay-expansion.patch
           python3 patches/fix_main_menu_camera.py
           echo "Imported $(wc -l < "$RUNNER_TEMP/source-file-list.txt") verified source entries."
 
