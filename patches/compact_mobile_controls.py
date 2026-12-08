@@ -303,12 +303,12 @@ def patch_smoke_test() -> None:
 \t\treturn
 '''
     if "var move_right := player.camera_relative_move_direction" not in source:
-        source = replace_once(source, anchor, anchor + '''\tvar move_right := player.camera_relative_move_direction(Vector2.RIGHT)
-\tvar move_forward := player.camera_relative_move_direction(Vector2.UP)
-\tvar expected_camera_right := player.camera_pivot.global_basis.x
+        source = replace_once(source, anchor, anchor + '''\tvar move_right: Vector3 = player.camera_relative_move_direction(Vector2.RIGHT)
+\tvar move_forward: Vector3 = player.camera_relative_move_direction(Vector2.UP)
+\tvar expected_camera_right: Vector3 = player.camera_pivot.global_basis.x
 \texpected_camera_right.y = 0.0
 \texpected_camera_right = expected_camera_right.normalized()
-\tvar expected_camera_forward := -player.camera_pivot.global_basis.z
+\tvar expected_camera_forward: Vector3 = -player.camera_pivot.global_basis.z
 \texpected_camera_forward.y = 0.0
 \texpected_camera_forward = expected_camera_forward.normalized()
 \tif move_right.dot(expected_camera_right) < 0.99 or move_forward.dot(expected_camera_forward) < 0.99:
