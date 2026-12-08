@@ -46,6 +46,8 @@ class MobileControlsCameraTests(unittest.TestCase):
         self.assertIn("func camera_relative_move_direction(direction_input: Vector2) -> Vector3:", source)
         self.assertIn("return (right * direction_input.x + forward * direction_input.y).normalized()", source)
         self.assertIn("var move_direction := camera_relative_move_direction(direction_input)", source)
+        self.assertIn('Input.get_vector("move_left", "move_right", "move_back", "move_forward")', source)
+        self.assertNotIn('Input.get_vector("move_left", "move_right", "move_forward", "move_back")', source)
         stick = (ROOT / "scripts/ui/touch_joystick.gd").read_text(encoding="utf-8")
         self.assertIn("Vector2(offset.x / radius, -offset.y / radius)", stick)
 
