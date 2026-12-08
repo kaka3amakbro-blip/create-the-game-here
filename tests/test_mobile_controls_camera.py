@@ -53,6 +53,7 @@ class MobileControlsCameraTests(unittest.TestCase):
 
     def test_godot_smoke_checks_layout_axes_and_camera(self):
         source = (ROOT / "tests/godot_smoke.gd").read_text(encoding="utf-8")
+        self.assertIn("camera_relative_move_direction(Vector2(0.0, 1.0))", source)
         for value in (
             '"HUDRoot/RightMovementJoystick"',
             '"HUDRoot/LeftCombatCluster/PrimaryActions"',
