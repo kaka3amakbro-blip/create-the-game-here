@@ -69,6 +69,7 @@ jobs:
             rm -f docs/phase-status.md.rej
             echo "Ignored only the stale documentation status hunk; all gameplay source hunks applied."
           fi
+          python3 patches/fix_transformation_smoke_types.py
           python3 patches/configure_landscape.py
           echo "Imported $(wc -l < "$RUNNER_TEMP/source-file-list.txt") verified source entries."
 
