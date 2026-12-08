@@ -1,51 +1,59 @@
 # ECHOES OF THE RIFT — Verified development status
 
-Updated: 2026-12-08 (Asia/Baghdad)  
-Latest verified CI build: **#37 — success**  
-Run: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48156282367  
+Updated: 2026-12-09 (Asia/Baghdad)  
+Latest verified CI build: **#50 — success**  
+Run: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48164514895  
 Branch: `game-dev/phase-0-foundation`  
-Verified commit: `cb15ff3e9cef9f64572b1e1186efff6cabe30063`
+Verified commit: `bfc48a49324df7e364deabc494aad8159632bf8b`
 
 ## Latest verification evidence
 
-- Source regression suite: **34 tests passed**.
+- Source regression suite: **38 tests passed**.
 - Clean Godot 4.7.2 project import: passed.
-- Godot headless scene smoke test: passed, including the redesigned mobile HUD structure and horizontal/vertical camera rotation assertions.
+- Godot headless scene smoke test: passed, including camera-aware lock-on selection and real combat checks.
 - Android ARM64 Debug APK export: passed.
 - Debug APK signing and Godot export-time verification: passed.
-- Clean Godot source snapshot: ZIP integrity check passed and it was uploaded with the APK.
-- APK size: **28,677,511 bytes**.
-- APK SHA-256: `6e997a41bcc6387236b0bd570580da8333ff95c95156f0ab10305570b3c214a8`.
-- Mobile display: 1280×720 reference viewport, landscape lock, Android immersive fullscreen, `canvas_items` stretch with `expand`, GUI theme scale 1.35.
+- Clean Godot source snapshot: ZIP integrity check passed and was uploaded with the APK.
+- APK size: **28,681,607 bytes**.
+- APK SHA-256: `4fb2c82fb9ab0c77ecbb96ed7d6e80aaea12d0a3772030c5526cbb39710a8d8b`.
 
-## Mobile controls and camera update — build #37
+## Mobile controls and camera
 
-- Movement joystick: anchored on the **left**, 168×168 reference units.
-- Combat controls: grouped on the **right** in a padded 3×3 dock instead of scattered overlapping corner buttons.
-- Button order: target lock / transformation / Rift Burst; guard / parry / heavy attack; dodge / jump / light attack.
-- Contextual interaction stays separate near the bottom centre.
-- Short Arabic and English action labels reduce crowding.
-- Camera input uses screen-drag relative motion; horizontal drag orbits around the hero, vertical drag changes pitch, and two-finger pinch adjusts zoom.
-- The camera pivot remains attached to the player and is explicitly made the active gameplay camera.
+- Movement joystick is anchored at the **right** side of the screen.
+- Combat controls are grouped in a compact **left** cluster.
+- Only Attack, Jump, Dodge and More stay visible during play.
+- Heavy attack, guard, parry, target lock, transformation and Rift Burst are inside the expandable More panel.
+- The control grid is no longer a permanent 3×3 matrix.
+- Camera touch drag rotates horizontally and vertically; pinch adjusts zoom.
+- The movement input uses the same positive-forward axis for touch and keyboard controls.
+- The smoke test validates the anchors, More-panel expand/collapse and forward/right movement mapping.
 
-The smoke test checks the HUD nodes, nine-button grid, left/right anchoring, active camera, and that horizontal and vertical drag calls actually change camera rotation. This validates the control wiring and camera rotation logic; it does **not** replace testing the touch feel, visibility and comfort on the Realme X2 Pro.
+## Combat improvements — build #50
 
-The smoke-test process still reports two ObjectDB instances leaked at test shutdown. The run exits successfully, but the cleanup warning remains open and must not be represented as fixed.
+- Lock-on selection scores enemies using camera direction and distance rather than distance alone.
+- A lightweight glowing 3D ring marks the selected enemy.
+- Defeated, removed or otherwise invalid targets clear their ring and lock state.
+- Godot smoke tests verify that a front-facing target is chosen over a closer enemy behind the hero.
+- Actual attack hit detection is exercised against a real enemy collision body.
+- Light and heavy attacks must reduce enemy health and consume stamina.
+- Guard must mitigate the expected portion of incoming damage.
+- Dodge invulnerability must prevent incoming damage during its active window.
+- Perfect parry must negate incoming damage and counterattack the locked enemy.
 
 ## Phase assessment
 
 | Phase | Current status | Remaining acceptance work |
 |---|---|---|
-| 0 — Project foundation | **CI accepted** | Keep source reconstruction, import, tests and Android export green. Final release signing and packaging remain. |
-| 1 — 3D gameplay foundation | **CI smoke-tested; physical-device test pending** | Verify follow framing, left joystick feel, right button reachability, swipe camera, safe-area fit, pause/resume and long-session stability on the phone. |
-| 2 — Combat foundation | **Early playable combat slice** | More weapon classes, enemy behaviours, air attacks, hit-stop, polished hitboxes/animations/VFX and play testing remain. |
-| 3 — First transformation | **Early implementation; smoke-tested** | Complete cinematic choreography, camera work, visible model evolution, VFX, audio and in-game quality review remain. |
-| 4 — Verdant Reach | **Early vertical-slice blockout** | NPCs, village, caves, chests, secrets, weather, environmental audio and a designed boss/quest chain remain. |
-| 5 — Character progression | **Partial groundwork** | Full skill trees, inventory, equipment, crafting/resources, upgrades and balanced rewards remain. |
+| 0 — Project foundation | **CI accepted** | Maintain reproducible imports, tests and Android exports. Release signing and final packaging remain. |
+| 1 — 3D gameplay foundation | **CI smoke-tested; phone test pending** | Verify thumb comfort, camera framing, safe-area fit, pause/resume and extended stability on the Realme X2 Pro. |
+| 2 — Combat foundation | **Early playable combat slice; several mechanics smoke-tested** | Add enemy warning/telegraph feedback, broader enemy behaviours, hit-stop, combat VFX/audio, more weapons and device play testing. |
+| 3 — First transformation | **Early implementation; smoke-tested** | Complete cinematic choreography, camera work, visibly richer model evolution, VFX, audio and in-game quality review. |
+| 4 — Verdant Reach | **Early vertical-slice blockout** | Add NPCs, village, caves, chests, secrets, weather, environmental audio and a designed boss/quest chain. |
+| 5 — Character progression | **Partial groundwork** | Implement complete levels, skill trees, inventory, equipment, crafting/resources, upgrades and balanced rewards. |
 | 6 — World expansion | **Not started** | Ember Scar, Frostveil, Drowned Mire and Hollow Citadel remain to be built and connected. |
 | 7 — Advanced transformations and bosses | **Not started** | Forms 2–4, their unique cinematics/abilities and the full boss roster remain. |
-| 8 — Final polish and optimization | **Not started** | Final art/animation/audio, accessibility, device profiling, thermal testing, measured frame rate and extended stability testing remain. |
-| 9 — Final Android delivery | **Not started** | Build #37 is a debug APK, not a release APK/AAB. Release signing, installation testing and release verification remain. |
+| 8 — Final polish and optimization | **Not started** | Final art/animation/audio, accessibility, device profiling, thermal testing, measured frame rate and extended stability testing. |
+| 9 — Final Android delivery | **Not started** | Build #50 is a debug APK, not a release APK/AAB. Release signing, installation testing and release verification remain. |
 
 ## Known limitations
 
@@ -59,8 +67,8 @@ The smoke-test process still reports two ObjectDB instances leaked at test shutd
 
 ## Next acceptance gates
 
-1. Install build #37 on the Realme X2 Pro and inspect: landscape/fullscreen, joystick on the left, the right-side 3×3 buttons, contextual interaction and comfortable thumb reach.
-2. Swipe in the open area to the right of the hero and confirm orbit, up/down pitch and two-finger zoom behave naturally.
-3. Profile actual FPS, heat, battery and memory; do not label 60 FPS as achieved until measured.
-4. Strengthen gameplay tests for combo hit registration, dodge windows, guard/perfect parry, lock-on, enemy AI/projectiles and save recovery.
-5. Finish and visually review the first transformation and Verdant Reach before expanding to later forms and regions.
+1. Verify the right movement joystick and compact left combat panel on the actual Android phone.
+2. Confirm that the lock-on ring remains attached to the selected target and clears after target defeat.
+3. Test melee and ranged warning markers in gameplay; the next branch patch adds these but they are not verified until its build succeeds.
+4. Profile actual FPS, heat, battery and memory; do not label 60 FPS as achieved until measured.
+5. Strengthen boss, quest, progression, save/recovery and full-device gameplay tests before declaring their phases complete.
