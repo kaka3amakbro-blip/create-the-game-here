@@ -2,9 +2,11 @@ name: ECHOES OF THE RIFT — Godot Android Build
 
 on:
   push:
-    branches: [game-dev/phase-0-foundation]
+    branches:
+      - game-dev/phase-0-foundation
   pull_request:
-    branches: [game-dev/phase-0-foundation]
+    branches:
+      - game-dev/phase-0-foundation
   workflow_dispatch:
 
 permissions:
@@ -15,10 +17,10 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  GODOT_VERSION: "4.7.2"
-  ANDROID_API_LEVEL: "35"
-  ANDROID_BUILD_TOOLS: "35.0.1"
-  ANDROID_NDK_VERSION: "28.1.13356709"
+  GODOT_VERSION: '4.7.2'
+  ANDROID_API_LEVEL: '35'
+  ANDROID_BUILD_TOOLS: '35.0.1'
+  ANDROID_NDK_VERSION: '28.1.13356709'
 
 jobs:
   android-debug:
@@ -29,24 +31,25 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Reassemble and extract source archive
+      - name: Reassemble and verify source archive
         shell: bash
         run: |
           set -euo pipefail
-          test -d source
-          test "$(find source -maxdepth 1 -type f -name 'part-*.bin' | wc -l)" -eq 11
-          cat source/part-*.bin > "$RUNNER_TEMP/echoes-source.tar.gz"
+          test "$(find source-b64 -maxdepth 1 -type f -name 'part-*.txt' | wc -l)" -eq 11
+          cat source-b64/part-*.txt > "$RUNNER_TEMP/echoes-source.tar.gz.b64"
+          base64 --decode "$RUNNER_TEMP/echoes-source.tar.gz.b64" > "$RUNNER_TEMP/echoes-source.tar.gz"
+          echo "6b0b09ef5cebec62d19aafca73857a01e5ad5798c35e14c9fa06bd372b166462  $RUNNER_TEMP/echoes-source.tar.gz" | sha256sum --check -
           tar -tzf "$RUNNER_TEMP/echoes-source.tar.gz" > "$RUNNER_TEMP/source-file-list.txt"
-          tar -xzf "$RUNNER_TEMP/echoes-source.tar.gz" -C "$GITHUB_WORKSPACE"
+          tar --exclude='./.github' --exclude='./.github/*' -xzf "$RUNNER_TEMP/echoes-source.tar.gz" -C "$GITHUB_WORKSPACE"
           test -s project.godot
           test -s export_presets.cfg
           test -s docs/complete-master-game-prompt.txt
-          echo "Imported $(wc -l < "$RUNNER_TEMP/source-file-list.txt") source entries."
+          echo "Imported $(wc -l < "$RUNNER_TEMP/source-file-list.txt") verified source entries."
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: '3.12'
 
       - name: Run source structure tests
         run: python -m unittest discover -s tests -v
@@ -55,7 +58,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -94,6 +97,32 @@ jobs:
           cd "$RUNNER_TEMP"
           curl -fL --retry 3 "$GODOT_BASE/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -o godot.zip
           curl -fL --retry 3 "$GODOT_BASE/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -o export_templates.tpz
+          curl -fL --retry 3 "$GODOT_BASE/SHA512-SUMS.txt" -o SHA512-SUMS.txt
+          python - <<'PY'
+          import hashlib, os, pathlib, re
+          sums = pathlib.Path("SHA512-SUMS.txt").read_text(errors="replace").splitlines()
+          wanted = {
+              f"Godot_v{os.environ['GODOT_VERSION']}-stable_linux.x86_64.zip": pathlib.Path("godot.zip"),
+              f"Godot_v{os.environ['GODOT_VERSION']}-stable_export_templates.tpz": pathlib.Path("export_templates.tpz"),
+          }
+          found = {}
+          for line in sums:
+              match = re.match(r"^SHA512 ((.+)) = ([0-9a-fA-F]{128})$", line.strip())
+              if match:
+                  found[match.group(1)] = match.group(2).lower()
+                  continue
+              match = re.match(r"^([0-9a-fA-F]{128})\s+\*?(.+)$", line.strip())
+              if match:
+                  found[match.group(2)] = match.group(1).lower()
+          for asset, path in wanted.items():
+              expected = found.get(asset)
+              if not expected:
+                  raise SystemExit(f"SHA512 entry missing for {asset}")
+              actual = hashlib.sha512(path.read_bytes()).hexdigest()
+              if actual != expected:
+                  raise SystemExit(f"SHA512 mismatch for {asset}")
+              print(f"SHA512 verified: {asset}")
+          PY
           mkdir -p "$RUNNER_TEMP/godot-bin" "$HOME/.local/bin"
           unzip -q godot.zip -d "$RUNNER_TEMP/godot-bin"
           GODOT_BIN="$(find "$RUNNER_TEMP/godot-bin" -maxdepth 2 -type f -name 'Godot_v*-stable_linux.x86_64' | head -n 1)"
@@ -125,7 +154,7 @@ jobs:
           set -euo pipefail
           export PATH="$HOME/.local/bin:$PATH"
           mkdir -p build
-          godot --headless --path . --export-debug "Android ARM64 Debug" build/echoes-of-the-rift-debug.apk 2>&1 | tee godot-export.log
+          godot --headless --path . --export-debug 'Android ARM64 Debug' build/echoes-of-the-rift-debug.apk 2>&1 | tee godot-export.log
           test -s build/echoes-of-the-rift-debug.apk
           file build/echoes-of-the-rift-debug.apk
 
