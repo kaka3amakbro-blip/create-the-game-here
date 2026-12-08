@@ -81,6 +81,7 @@ jobs:
           python3 patches/configure_landscape.py
           python3 patches/fix_phase3_gdscript.py
           python3 patches/polish_rift_awakening.py
+          python3 patches/rework_mobile_controls_camera.py
           echo "Imported $(wc -l < "$RUNNER_TEMP/source-file-list.txt") verified source entries."
 
       - name: Set up Python
