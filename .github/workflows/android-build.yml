@@ -227,11 +227,7 @@ jobs:
           set -euo pipefail
           test -s project.godot
           mkdir -p build
-          zip -qr build/echoes-of-the-rift-source.zip . \\
-            -x './.git/*' './.godot/*' './build/*' \\
-               './source-b64/*' './prompt-parts/*' \\
-               './gameplay-patch-b64/*' './phase3-patch-b64/*' \\
-               './patches/*.patch.gz'
+          zip -qr build/echoes-of-the-rift-source.zip . -x './.git/*' './.godot/*' './build/*' './source-b64/*' './prompt-parts/*' './gameplay-patch-b64/*' './phase3-patch-b64/*' './patches/*.patch.gz'
           test -s build/echoes-of-the-rift-source.zip
           unzip -tq build/echoes-of-the-rift-source.zip
 
@@ -242,6 +238,7 @@ jobs:
           name: echoes-of-the-rift-android-arm64-${{ github.run_number }}
           path: |
             build/echoes-of-the-rift-debug.apk
+            build/echoes-of-the-rift-source.zip
             godot-import.log
             godot-smoke.log
             godot-export.log
