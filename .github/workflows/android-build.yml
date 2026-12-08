@@ -188,7 +188,13 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$HOME/.local/bin:$PATH"
-          godot --headless --path . --script tests/godot_smoke.gd 2>&1 | tee godot-smoke.log
+          echo "=== Transformation smoke test ==="
+          sed -n '80,125p' tests/godot_smoke.gd
+          echo "=== Rift transformation system ==="
+          sed -n '45,90p' scripts/systems/rift_transformation_system.gd
+          echo "=== Player controller transformation hooks ==="
+          sed -n '590,630p' scripts/player/player_controller.gd
+          timeout 90s godot --headless --path . --script tests/godot_smoke.gd 2>&1 | tee godot-smoke.log
 
       - name: Export Android ARM64 debug APK
         shell: bash
