@@ -84,6 +84,7 @@ jobs:
           python3 patches/rework_mobile_controls_camera.py
           python3 patches/compact_mobile_controls.py
           python3 patches/target_lock_combat_checks.py
+          python3 patches/enemy_attack_telegraphs.py
           echo "Imported $(wc -l < "$RUNNER_TEMP/source-file-list.txt") verified source entries."
 
       - name: Set up Python
