@@ -51,6 +51,7 @@ jobs:
           mkdir -p docs
           gzip -dc "$RUNNER_TEMP/master-prompt.txt.gz" > docs/complete-master-game-prompt.txt
           echo "da16cdfa6899c6d91b24f5262328e62df2a27c9606e68f529fda9b32e9345318  docs/complete-master-game-prompt.txt" | sha256sum --check -
+          python3 patches/fix_main_menu_camera.py
           echo "Imported $(wc -l < "$RUNNER_TEMP/source-file-list.txt") verified source entries."
 
       - name: Set up Python
