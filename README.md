@@ -1,3 +1,5 @@
 # ECHOES OF THE RIFT — أصداء الصدع
 
-Native Godot 4 3D Android action RPG. Development is carried out on the `game-dev/phase-0-foundation` branch. See that branch for the game source, roadmap, tests and Android build workflow.
+This repository has been initialized for the Godot 4 Android game. The development branch is `game-dev/phase-0-foundation`.
+
+**Import status:** the local starter project has passed 12 Python structure tests, but its full source package has not yet been committed to this repository. No APK or successful Godot export is available yet. The next task is to import the source files, then run the Godot headless validation and Android ARM64 export in GitHub Actions.
