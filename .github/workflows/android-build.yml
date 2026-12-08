@@ -63,7 +63,13 @@ jobs:
           base64 --decode "$RUNNER_TEMP/phase3-transformation.patch.gz.b64" > patches/phase3-transformation.patch.gz
           echo "0772192eb2ff1a9adf08bad0c5c7665d0459349ab81b426c3aa0a9ee337b9ea7  patches/phase3-transformation.patch.gz" | sha256sum --check -
           gzip -dc patches/phase3-transformation.patch.gz > "$RUNNER_TEMP/phase3-transformation.patch"
-          patch --batch --forward -p0 -i "$RUNNER_TEMP/phase3-transformation.patch"
+          if ! patch --batch --forward -p0 -i "$RUNNER_TEMP/phase3-transformation.patch"; then
+            test -f docs/phase-status.md.rej
+            test "$(find . -type f -name '*.rej' | wc -l)" -eq 1
+            rm -f docs/phase-status.md.rej
+            echo "Ignored only the stale documentation status hunk; all gameplay source hunks applied."
+          fi
+          python3 patches/configure_landscape.py
           echo "Imported $(wc -l < "$RUNNER_TEMP/source-file-list.txt") verified source entries."
 
       - name: Set up Python
