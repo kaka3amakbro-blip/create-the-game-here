@@ -2,6 +2,7 @@
 import unittest
 from pathlib import Path
 
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -10,8 +11,8 @@ class LandscapeRuntimePresentationTests(unittest.TestCase):
         project = (ROOT / "project.godot").read_text(encoding="utf-8")
         preset = (ROOT / "export_presets.cfg").read_text(encoding="utf-8")
         self.assertIn("window/handheld/orientation=0", project)
-        self.assertIn('window/size/viewport_width=1280', project)
-        self.assertIn('window/size/viewport_height=720', project)
+        self.assertIn("window/size/viewport_width=1280", project)
+        self.assertIn("window/size/viewport_height=720", project)
         self.assertIn('window/stretch/aspect="expand"', project)
         self.assertIn('window/stretch/mode="canvas_items"', project)
         self.assertIn("screen/immersive_mode=true", preset)
@@ -23,7 +24,10 @@ class LandscapeRuntimePresentationTests(unittest.TestCase):
 
     def test_hud_button_font_override_is_syntactically_closed(self):
         source = (ROOT / "scripts/ui/mobile_hud.gd").read_text(encoding="utf-8")
-        self.assertIn('button.add_theme_font_size_override("font_size", roundi((17.0 if size.x > 90 else 16.0) * _hud_scale))', source)
+        self.assertIn(
+            'button.add_theme_font_size_override("font_size", roundi((17.0 if size.x > 90 else 16.0) * _hud_scale))',
+            source,
+        )
 
 
 if __name__ == "__main__":
