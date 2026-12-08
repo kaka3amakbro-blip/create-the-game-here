@@ -113,7 +113,7 @@ def patch_smoke_test() -> None:
 \ttelegraph_stalker.global_position = player.global_position + Vector3(0.0, 0.0, -1.25)
 \ttelegraph_stalker.activate_against(player)
 \ttelegraph_stalker.call("_physics_process", 0.016)
-\tif telegraph_stalker.attack_telegraph == null or not telegraph_stalker.attack_telegraph.visible or telegraph_stalker.attack_windup <= 0.0:
+\tif telegraph_stalker.attack_telegraph == null or telegraph_stalker.attack_telegraph.name != "MeleeWarningRing" or not telegraph_stalker.attack_telegraph.visible or telegraph_stalker.attack_windup <= 0.0:
 \t\tpush_error("The melee enemy did not display its warning ring before attacking.")
 \t\tinstance.queue_free()
 \t\tquit(1)
@@ -127,7 +127,7 @@ def patch_smoke_test() -> None:
 \ttelegraph_archer.global_position = player.global_position + Vector3(0.0, 0.0, -10.0)
 \ttelegraph_archer.activate_against(player)
 \ttelegraph_archer.call("_physics_process", 0.016)
-\tif telegraph_archer.attack_telegraph == null or not telegraph_archer.attack_telegraph.visible:
+\tif telegraph_archer.attack_telegraph == null or telegraph_archer.attack_telegraph.name != "ArcherImpactTelegraph" or not telegraph_archer.attack_telegraph.visible:
 \t\tpush_error("The ranged enemy did not show the ground impact marker during its aiming windup.")
 \t\tinstance.queue_free()
 \t\tquit(1)
