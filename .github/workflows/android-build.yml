@@ -43,7 +43,14 @@ jobs:
           tar --exclude='./.github' --exclude='./.github/*' -xzf "$RUNNER_TEMP/echoes-source.tar.gz" -C "$GITHUB_WORKSPACE"
           test -s project.godot
           test -s export_presets.cfg
-          test -s docs/complete-master-game-prompt.txt
+          test -s export_presets.cfg
+          test "$(find prompt-parts -maxdepth 1 -type f -name 'part-*.txt' | wc -l)" -eq 8
+          cat prompt-parts/part-*.txt > "$RUNNER_TEMP/master-prompt.txt.gz.b64"
+          base64 --decode "$RUNNER_TEMP/master-prompt.txt.gz.b64" > "$RUNNER_TEMP/master-prompt.txt.gz"
+          echo "a64ae34f35b01112292838d2882bebe0b73085c2931c110b1eafdeac81a7443d  $RUNNER_TEMP/master-prompt.txt.gz" | sha256sum --check -
+          mkdir -p docs
+          gzip -dc "$RUNNER_TEMP/master-prompt.txt.gz" > docs/complete-master-game-prompt.txt
+          echo "da16cdfa6899c6d91b24f5262328e62df2a27c9606e68f529fda9b32e9345318  docs/complete-master-game-prompt.txt" | sha256sum --check -
           echo "Imported $(wc -l < "$RUNNER_TEMP/source-file-list.txt") verified source entries."
 
       - name: Set up Python
