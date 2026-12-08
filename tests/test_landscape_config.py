@@ -14,7 +14,7 @@ class LandscapeConfigTests(unittest.TestCase):
 
     def test_gui_controls_receive_readable_default_scale(self):
         text = Path("project.godot").read_text(encoding="utf-8")
-        self.assertIn("theme/default_theme_scale=1.2", text)
+        self.assertIn("theme/default_theme_scale=1.35", text)
 
     def test_android_export_is_landscape_and_immersive(self):
         text = Path("export_presets.cfg").read_text(encoding="utf-8")
