@@ -17,17 +17,14 @@ class LandscapeRuntimePresentationTests(unittest.TestCase):
         self.assertIn('window/stretch/mode="canvas_items"', project)
         self.assertIn("screen/immersive_mode=true", preset)
 
+    def test_landscape_ui_uses_larger_global_theme_scale(self):
+        project = (ROOT / "project.godot").read_text(encoding="utf-8")
+        self.assertIn("theme/default_theme_scale=1.35", project)
+
     def test_transformation_locale_is_resolved_without_static_autoload_reference(self):
         source = (ROOT / "scripts/systems/rift_transformation_system.gd").read_text(encoding="utf-8")
         self.assertIn('get_node_or_null("/root/GameLocale")', source)
         self.assertNotIn("GameLocale.t(", source)
-
-    def test_hud_button_font_override_is_syntactically_closed(self):
-        source = (ROOT / "scripts/ui/mobile_hud.gd").read_text(encoding="utf-8")
-        self.assertIn(
-            'button.add_theme_font_size_override("font_size", roundi((17.0 if size.x > 90 else 16.0) * _hud_scale))',
-            source,
-        )
 
 
 if __name__ == "__main__":

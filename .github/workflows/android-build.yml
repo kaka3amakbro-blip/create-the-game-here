@@ -195,6 +195,8 @@ jobs:
           sed -n '1,45p' scripts/systems/game_locale.gd
           echo "=== Rift transformation system header and localization ==="
           sed -n '1,90p' scripts/systems/rift_transformation_system.gd
+          echo "=== Mobile HUD sizing candidates ==="
+          grep -nE 'add_theme_font_size_override|add_theme_constant_override|custom_minimum_size|_hud_scale|font_size' scripts/ui/mobile_hud.gd | head -70 || true
           echo "=== Player controller construction and system references ==="
           sed -n '35,65p' scripts/player/player_controller.gd
           grep -nE 'RiftTransformationSystem|rift_power|GameLocale' scripts/player/player_controller.gd || true
