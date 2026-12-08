@@ -40,7 +40,9 @@ jobs:
           base64 --decode "$RUNNER_TEMP/echoes-source.tar.gz.b64" > "$RUNNER_TEMP/echoes-source.tar.gz"
           echo "6b0b09ef5cebec62d19aafca73857a01e5ad5798c35e14c9fa06bd372b166462  $RUNNER_TEMP/echoes-source.tar.gz" | sha256sum --check -
           tar -tzf "$RUNNER_TEMP/echoes-source.tar.gz" > "$RUNNER_TEMP/source-file-list.txt"
+          cp docs/phase-status.md "$RUNNER_TEMP/phase-status-from-repo.md"
           tar --exclude='./.github' --exclude='./.github/*' -xzf "$RUNNER_TEMP/echoes-source.tar.gz" -C "$GITHUB_WORKSPACE"
+          cp "$RUNNER_TEMP/phase-status-from-repo.md" docs/phase-status.md
           test -s project.godot
           test -s export_presets.cfg
           test -s export_presets.cfg
@@ -225,5 +227,6 @@ jobs:
             godot-smoke.log
             godot-export.log
             docs/phase-status.md
+            docs/complete-master-game-prompt.txt
           if-no-files-found: warn
           retention-days: 14
