@@ -126,6 +126,7 @@ def patch_smoke_test() -> None:
 \t\treturn
 \ttelegraph_archer.global_position = player.global_position + Vector3(0.0, 0.0, -10.0)
 \ttelegraph_archer.activate_against(player)
+\ttelegraph_archer.attack_cooldown = 0.0
 \ttelegraph_archer.call("_physics_process", 0.016)
 \tif telegraph_archer.attack_telegraph == null or telegraph_archer.attack_telegraph.name != "ArcherImpactTelegraph" or not telegraph_archer.attack_telegraph.visible:
 \t\tpush_error("The ranged enemy did not show the ground impact marker during its aiming windup.")
