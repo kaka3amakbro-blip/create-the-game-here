@@ -1,0 +1,144 @@
+name: ECHOES OF THE RIFT — Godot Android Build
+
+on:
+  push:
+    branches: [game-dev/phase-0-foundation]
+  pull_request:
+    branches: [game-dev/phase-0-foundation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: echoes-android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.7.2"
+  ANDROID_API_LEVEL: "35"
+  ANDROID_BUILD_TOOLS: "35.0.1"
+  ANDROID_NDK_VERSION: "28.1.13356709"
+
+jobs:
+  android-debug:
+    name: Import, test and export Android ARM64 APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Reassemble and extract source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d source
+          test "$(find source -maxdepth 1 -type f -name 'part-*.bin' | wc -l)" -eq 11
+          cat source/part-*.bin > "$RUNNER_TEMP/echoes-source.tar.gz"
+          tar -tzf "$RUNNER_TEMP/echoes-source.tar.gz" > "$RUNNER_TEMP/source-file-list.txt"
+          tar -xzf "$RUNNER_TEMP/echoes-source.tar.gz" -C "$GITHUB_WORKSPACE"
+          test -s project.godot
+          test -s export_presets.cfg
+          test -s docs/complete-master-game-prompt.txt
+          echo "Imported $(wc -l < "$RUNNER_TEMP/source-file-list.txt") source entries."
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run source structure tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager "platform-tools" "platforms;android-${ANDROID_API_LEVEL}" "build-tools;${ANDROID_BUILD_TOOLS}" "ndk;${ANDROID_NDK_VERSION}"
+          yes | sdkmanager --licenses >/dev/null
+
+      - name: Create temporary Android debug signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/keys"
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/keys/echoes-debug.keystore" \
+            -storepass android -alias androiddebugkey -keypass android \
+            -dname "CN=Android Debug,O=ECHOES OF THE RIFT,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$RUNNER_TEMP/keys/echoes-debug.keystore"
+          sed -i "s|^keystore/debug=\"\"|keystore/debug=\"${GODOT_ANDROID_KEYSTORE_DEBUG_PATH}\"|" export_presets.cfg
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          EOF
+
+      - name: Download pinned Godot engine and export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT_BASE="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 3 "$GODOT_BASE/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -o godot.zip
+          curl -fL --retry 3 "$GODOT_BASE/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -o export_templates.tpz
+          mkdir -p "$RUNNER_TEMP/godot-bin" "$HOME/.local/bin"
+          unzip -q godot.zip -d "$RUNNER_TEMP/godot-bin"
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot-bin" -maxdepth 2 -type f -name 'Godot_v*-stable_linux.x86_64' | head -n 1)"
+          test -n "$GODOT_BIN"
+          install -m 0755 "$GODOT_BIN" "$HOME/.local/bin/godot"
+          mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$RUNNER_TEMP/templates"
+          unzip -q export_templates.tpz -d "$RUNNER_TEMP/templates"
+          cp -a "$RUNNER_TEMP/templates/templates/." "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
+          godot --version
+
+      - name: Import Godot project
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          godot --headless --editor --path . --import 2>&1 | tee godot-import.log
+
+      - name: Run Godot scene smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          godot --headless --path . --script tests/godot_smoke.gd 2>&1 | tee godot-smoke.log
+
+      - name: Export Android ARM64 debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          mkdir -p build
+          godot --headless --path . --export-debug "Android ARM64 Debug" build/echoes-of-the-rift-debug.apk 2>&1 | tee godot-export.log
+          test -s build/echoes-of-the-rift-debug.apk
+          file build/echoes-of-the-rift-debug.apk
+
+      - name: Upload Android APK and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: echoes-of-the-rift-android-arm64-${{ github.run_number }}
+          path: |
+            build/echoes-of-the-rift-debug.apk
+            godot-import.log
+            godot-smoke.log
+            godot-export.log
+            docs/phase-status.md
+          if-no-files-found: warn
+          retention-days: 14
