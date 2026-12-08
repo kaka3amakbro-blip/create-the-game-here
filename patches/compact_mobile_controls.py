@@ -211,6 +211,12 @@ func adjust_camera_zoom(distance_delta: float) -> void:
 \tvar move_direction := (right * direction_input.x + forward * direction_input.y).normalized()
 ''', '''\tvar move_direction := camera_relative_move_direction(direction_input)
 ''', "physics movement direction calculation")
+    source = replace_once(
+        source,
+        '\tvar keyboard_input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")\n',
+        '\tvar keyboard_input := Input.get_vector("move_left", "move_right", "move_back", "move_forward")\n',
+        "keyboard forward axis convention",
+    )
     path.write_text(source, encoding="utf-8")
     print("CAMERA_RELATIVE_MOVEMENT_DIRECTION_EXPLICITLY_VERIFIED")
 
@@ -304,7 +310,7 @@ def patch_smoke_test() -> None:
 '''
     if "var move_right := player.camera_relative_move_direction" not in source:
         source = replace_once(source, anchor, anchor + '''\tvar move_right: Vector3 = player.camera_relative_move_direction(Vector2.RIGHT)
-\tvar move_forward: Vector3 = player.camera_relative_move_direction(Vector2.UP)
+\tvar move_forward: Vector3 = player.camera_relative_move_direction(Vector2(0.0, 1.0))
 \tvar expected_camera_right: Vector3 = player.camera_pivot.global_basis.x
 \texpected_camera_right.y = 0.0
 \texpected_camera_right = expected_camera_right.normalized()
