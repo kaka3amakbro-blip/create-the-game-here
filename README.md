@@ -2,17 +2,17 @@
 
 A Godot 4 mobile action-RPG with a genuine 3D third-person foundation. Active development is isolated on `game-dev/phase-0-foundation`; `main` is not used for active development.
 
-## Latest verified build — #25
+## Latest verified build — #27
 
-GitHub Actions build #25 completed successfully on 2026-12-08.
+[GitHub Actions build #27 completed successfully on 2026-12-08](https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48150571512).
 
-- 24 source-structure/regression tests passed.
-- Clean Godot 4.7.2 project import passed.
-- Headless smoke test passed for the 3D menu, Verdant Reach, player, guardian, Rift Stalkers, Thorn Archer, Rift Bolt, touch HUD, combo combat, cinematic Rift Awakening and Rift Burst instantiation.
-- Android ARM64 Debug APK export and artifact upload passed.
-- The APK is landscape-locked, immersive fullscreen, uses a 1280×720 reference viewport and a 1.35 default GUI theme scale.
+- Source regression suite passed (24 tests in the current suite).
+- Clean Godot 4.7.2 project import and headless scene smoke test passed.
+- Android ARM64 Debug APK export, signing verification and artifact upload passed.
+- The APK is landscape-locked with immersive Android fullscreen, a 1280×720 reference viewport and a 1.35 default GUI theme scale.
+- APK SHA-256: `192452b12fbfe1b2b32eaaaafb48709aa88e12538fd9f8fce0223ae728a1e718`.
 
-The smoke test verifies initialization and selected progression/skip paths; it does not prove final animation quality, full-region completeness, installation stability or performance on a physical device.
+The smoke test verifies initialization and selected transformation progression/skip paths; it does not prove final animation quality, full-region completeness, installation stability or physical-device performance. Two ObjectDB instances are reported as leaked during headless test shutdown and remain an open cleanup item.
 
 ## Current implemented slice
 
@@ -28,7 +28,7 @@ The smoke test verifies initialization and selected progression/skip paths; it d
 
 ## Build from an Android phone
 
-Open **Actions → ECHOES OF THE RIFT — Godot Android Build**. The workflow reconstructs the checked-in source archive, restores the full master prompt, downloads the pinned Godot engine and matching export templates, imports the project, runs source and Godot smoke tests, then exports a debug ARM64 APK. Download the APK and diagnostics from the workflow artifact when a run succeeds.
+Open **Actions → ECHOES OF THE RIFT — Godot Android Build**. The workflow reconstructs the checked-in source archive, restores the full master prompt, downloads the pinned Godot engine and matching export templates, imports the project, runs source and Godot smoke tests, then exports a debug ARM64 APK. Download the APK and diagnostics from the workflow artifact when a run succeeds. New builds also upload a clean Godot source snapshot for inspection.
 
 ## Honest status
 
