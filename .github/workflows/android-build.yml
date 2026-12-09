@@ -95,10 +95,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(find equipment-system-bundle-b64-v2 -maxdepth 1 -type f -name 'chunk-*.txt' | wc -l)" -eq 9
-          cat equipment-system-bundle-b64-v2/chunk-*.txt > "$RUNNER_TEMP/equipment-system-bundle.zip.b64"
+          test "$(find equipment-system-bundle-b64-v3 -maxdepth 1 -type f -name 'chunk-*.txt' | wc -l)" -eq 9
+          cat equipment-system-bundle-b64-v3/chunk-*.txt > "$RUNNER_TEMP/equipment-system-bundle.zip.b64"
           base64 --decode "$RUNNER_TEMP/equipment-system-bundle.zip.b64" > "$RUNNER_TEMP/equipment-system-bundle.zip"
-          echo "8876fceaf77ca64389231ffa1ddbd8392e9746325c237cdab1e76cb394a9599a  $RUNNER_TEMP/equipment-system-bundle.zip" | sha256sum --check -
+          echo "b62ba75c75bf387f2cf9cd9974d594b3a4c26a40c060424dbdc163c4d27dbb69  $RUNNER_TEMP/equipment-system-bundle.zip" | sha256sum --check -
           mkdir -p "$RUNNER_TEMP/equipment-system-bundle"
           unzip -q "$RUNNER_TEMP/equipment-system-bundle.zip" -d "$RUNNER_TEMP/equipment-system-bundle"
           test -s "$RUNNER_TEMP/equipment-system-bundle/equipment_system.py"
@@ -252,7 +252,7 @@ jobs:
           set -euo pipefail
           test -s project.godot
           mkdir -p build
-          zip -qr build/echoes-of-the-rift-source.zip . -x './.git/*' './.godot/*' './build/*' './source-b64/*' './prompt-parts/*' './gameplay-patch-b64/*' './phase3-patch-b64/*' './equipment-system-bundle-b64-v2/*' './equipment-system-bundle-b64/*' './patches/*.patch.gz'
+          zip -qr build/echoes-of-the-rift-source.zip . -x './.git/*' './.godot/*' './build/*' './source-b64/*' './prompt-parts/*' './gameplay-patch-b64/*' './phase3-patch-b64/*' './equipment-system-bundle-b64-v3/*' './equipment-system-bundle-b64/*' './patches/*.patch.gz'
           test -s build/echoes-of-the-rift-source.zip
           unzip -tq build/echoes-of-the-rift-source.zip
 
