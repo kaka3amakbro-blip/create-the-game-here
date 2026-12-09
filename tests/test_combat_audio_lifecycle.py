@@ -26,6 +26,7 @@ class CombatAudioLifecycleTests(unittest.TestCase):
     def test_player_scene_exit_always_invokes_the_audio_cleanup(self):
         self.assertIn("func _exit_tree() -> void:", self.player)
         self.assertIn("_release_combat_audio()", self.player)
+        self.assertIn("COMBAT_AUDIO_RESOURCES_RELEASED", self.player)
 
     def test_transformation_cues_are_tracked_and_removed_after_playback(self):
         self.assertIn("_transformation_audio_players.append(player)", self.player)
