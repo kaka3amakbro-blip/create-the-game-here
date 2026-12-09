@@ -30,11 +30,10 @@ class LazyRegionSmokeOrderTests(unittest.TestCase):
         self._assert_after('instance.call("_handle_interaction")\n\tif not bool(instance.get("in_hollow_citadel"))',
                            'if int(hollow_region.get("floating_island_count")) < 3')
 
-    def test_final_ember_return_failure_emits_diagnostic_state(self):
-        self.assertIn("EMBER_RETURN_STATE actual=", self.source)
-        self.assertIn("ember_scar_return_position", self.source)
-        self.assertIn("gate_return_position", self.source)
-
+    def test_final_ember_return_compares_the_saved_verdant_gate_position(self):
+        self.assertIn('instance.get("ember_scar_return_position")', self.source)
+        self.assertNotIn("EMBER_RETURN_STATE actual=", self.source)
+        self.assertIn("The Ember Scar return portal did not restore Verdant Reach", self.source)
     def test_lazy_shells_remain_checked_before_region_content(self):
         self.assertIn("WORLD_REGION_LAZY_LOAD_SMOKE_OK", self.source)
         self.assertIn('var frost_region := instance.get_node_or_null("FrostveilRegion") as FrostveilRegion', self.source)
