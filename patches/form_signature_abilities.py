@@ -158,6 +158,37 @@ func _cast_astral_spear() -> void:
 	_request_combat_hit_stop(0.035, 0.22)
 
 
+func _spawn_void_detonation_flash(center: Vector3) -> void:
+	var parent: Node = get_tree().current_scene if get_tree().current_scene != null else get_tree().root
+	var flash := MeshInstance3D.new()
+	flash.name = "VoidImpactDetonationFlash"
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.56
+	sphere.height = 1.12
+	sphere.radial_segments = 12
+	sphere.rings = 8
+	flash.mesh = sphere
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(0.70, 0.44, 1.0, 0.94)
+	material.emission_enabled = true
+	material.emission = Color(0.60, 0.22, 1.0)
+	material.emission_energy_multiplier = 5.0
+	flash.material_override = material
+	flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(flash)
+	flash.global_position = center
+	flash.scale = Vector3.ONE * 0.22
+	var faded_color := material.albedo_color
+	faded_color.a = 0.0
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(flash, "scale", Vector3.ONE * 5.2, 0.30)
+	tween.parallel().tween_property(material, "albedo_color", faded_color, 0.30)
+	tween.tween_callback(flash.queue_free)
+
+
 func _cast_void_impact() -> void:
 	var aim_point := locked_target.global_position if is_instance_valid(locked_target) else global_position + _signature_aim_direction() * 8.0
 	var impact_center := aim_point + Vector3.UP * 0.22
@@ -197,7 +228,7 @@ func _cast_void_impact() -> void:
 	for target: Node3D in targets:
 		var radial_direction := target.global_position - impact_center
 		_apply_signature_damage(target, 118.0, radial_direction, 9.5)
-	_spawn_signature_line(impact_center + Vector3.UP * 0.15, Vector3.UP, 0.2, 0.2, _form_energy_color(4), "VoidImpactDetonationFlash")
+	_spawn_void_detonation_flash(impact_center)
 	_play_combat_sound("heavy_impact", 0.72)
 	_apply_combat_camera_shake(0.40)
 	_request_combat_hit_stop(0.065, 0.10)
