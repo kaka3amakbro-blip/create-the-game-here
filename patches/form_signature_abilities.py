@@ -21,19 +21,23 @@ ABILITY_METHODS = r'''func _signature_aim_direction() -> Vector3:
 
 
 func _collect_signature_targets(center: Vector3, radius: float, limit: int = 32) -> Array[Node3D]:
+	# Query the live enemy roster and each enemy's collision-shape centre.
+	# This avoids stale physics broadphase transforms during touch-triggered signature attacks.
 	var found: Array[Node3D] = []
-	var sphere := SphereShape3D.new()
-	sphere.radius = radius
-	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = sphere
-	query.transform = Transform3D(Basis.IDENTITY, center)
-	query.collision_mask = 2
-	query.collide_with_areas = false
-	query.collide_with_bodies = true
-	for result: Dictionary in get_world_3d().direct_space_state.intersect_shape(query, limit):
-		var candidate := result.get("collider") as Node3D
-		if is_instance_valid(candidate) and candidate != self and candidate.has_method("receive_damage") and not found.has(candidate):
+	var enemies: Array[Node] = get_tree().get_nodes_in_group("enemies")
+	var effective_radius_squared: float = pow(radius + 0.42, 2.0)
+	for enemy_node: Node in enemies:
+		var candidate := enemy_node as Node3D
+		if not is_instance_valid(candidate) or candidate == self or not candidate.has_method("receive_damage"):
+			continue
+		var target_center: Vector3 = candidate.global_position + Vector3.UP * 0.9
+		var collision_shape := candidate.find_child("CollisionShape3D", true, false) as CollisionShape3D
+		if is_instance_valid(collision_shape):
+			target_center = collision_shape.global_position
+		if target_center.distance_squared_to(center) <= effective_radius_squared:
 			found.append(candidate)
+			if found.size() >= limit:
+				break
 	return found
 
 
