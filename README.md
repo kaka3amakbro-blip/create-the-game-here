@@ -1,46 +1,85 @@
 # ECHOES OF THE RIFT — أصداء الصدع
 
-An original 3D third-person action RPG for Android, developed on the quality-overhaul branch with a Godot 4.7.2 Mobile-renderer pipeline.
+An original 3D third-person action RPG for Android, developed on `game-dev/quality-overhaul` with Godot 4.7.2 Stable and the Mobile renderer.
 
-## Latest verified build — #234
+## Latest successful gameplay validation — Build #239
 
-Build: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48311773278
+GitHub Actions run: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48331862381
 
-- Branch: game-dev/quality-overhaul
-- Commit: 607d6011c8db261015aa95fc38fc15afd45f0e04
-- 125 source regression tests, 3 quality-pipeline tests and 4 production-nature tests passed.
-- Godot 4.7.2 clean import and 18 original Quaternius Standard glTF nature assets imported successfully.
-- Production hero smoke passed: skinned 65-bone humanoid, 43 imported animation clips, locomotion, attacks, dodge, hit, jump/land, weapon hand mounts and four transformation silhouettes.
-- Forest runtime smoke passed: 70 spatial MultiMesh batches, 575 instances across 18 unique models, 127 tree instances, 42 rock instances, 169 collision shapes and zero procedural tree/rock fallbacks.
-- Full gameplay smoke passed, including connected Verdant Reach and Ember Scar, Cinder Warden, combat, equipment, quests, progression, save flow and four transformation cinematics.
-- Android ARM64 Debug APK exported, verified and uploaded with a source snapshot.
+- Validated PR source commit: `1e6d41e60f9d8e73f27fb21bbb1d89737bbd95f6`
+- Merged into `game-dev/quality-overhaul` by commit: `8c4151337eaa0478981e3bd588d996c1abdc4c11`
+- Python source regression tests: **133 passed**.
+- Quality asset pipeline: **3 passed**.
+- Production nature pipeline: **4 passed**.
+- Godot 4.7.2 clean import, production hero probe, production nature probe, hero runtime smoke, nature runtime smoke and full gameplay smoke: passed.
+- The full scene smoke ended with `SMOKE_TEST_OK`.
+- Android ARM64 Debug APK export, package validation and artifact upload: passed.
 
-### Download the Android build
+### Android test build
 
 GitHub Actions artifact (APK + source snapshot + diagnostics):
-https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48311773278/artifacts/16291440761
+https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48331862381/artifacts/16299127229
 
-The artifact is a debug build, not a production-signed release. GitHub keeps it until 23 December 2026.
+Direct APK and source snapshot are included in the same artifact. GitHub artifact expiry: **23 December 2026**.
 
-## Quality improvements now integrated
+- APK size: **63,441,943 bytes**.
+- APK SHA-256: `c908ac658db54565f939524205493d812d160ed059cc4b142e4113b0fc09efb7`.
+- Source ZIP size: **51,630,403 bytes**.
+- Source ZIP SHA-256: `9f38daab33ef7018ae46c8f38ee13cce94519a055d995d13863ecd9c2214a959`.
+- Artifact archive size: **114,421,763 bytes**.
+- Artifact archive SHA-256: `052dd6b45c80f3c8440291c44e680a989e0a6e5023a947de37a5e5a6fc36a987`.
 
-- Production hero source: Quaternius rigged humanoid with 65 bones and a shared skeleton matching the animation library.
-- Animation source: 43 imported humanoid clips. The playable hero is wired to locomotion, attacks, dodge, hit reaction, jump/land and transformation animation states.
-- Original CC0 nature kit: 18 standard glTF models with their original binary geometry and texture dependencies, all pinned and hash-verified.
-- Forest rendering: spatial MultiMesh batches group repeated models into 70 tested draw batches rather than spawning hundreds of separate visible mesh nodes.
-- Collision: tree trunks and rocks receive collision shapes; the smoke test verified 169 shapes and zero procedural fallback trees/rocks.
-- Existing mobile gameplay, touch controls, landscape presentation, combat, progression and save systems remain part of the tested build.
+This is a **debug-signed test APK**, not a production-signed release or Play Store build.
 
-## Engine and platform
+## Verified gameplay and quality
 
-Godot 4.7.2 Stable with the Mobile renderer remains the selected production engine. The deciding criteria are the working Android ARM64 cloud-export pipeline, reliable import/test/export automation and the ability to target the Adreno 640-class Android device. The quality bottleneck is now production content and optimization, not the engine's name.
+### Hero and animation
+- Imported Quaternius humanoid model with a skinned 65-bone skeleton.
+- Imported animation library with 43 clips sharing the humanoid rig.
+- Runtime animation checks for locomotion, attacks, dodge, hit reaction, jump/land and transformation silhouettes.
+- Weapon attachments to both hand bones.
 
-Target device: Realme X2 Pro, Android 11. The owner has no desktop development machine; repository work and builds are automated through GitHub Actions.
+### Environment art
+- Verdant Reach uses 18 pinned, original Quaternius Stylized Nature MegaKit Standard glTF assets under CC0 1.0, with verified geometry/texture dependencies and license.
+- Verdant Reach forest: 70 spatial MultiMesh batches, 575 instances, 18 unique assets, 127 trees, 42 rocks and 169 collision shapes; zero procedural tree/rock fallbacks in the smoke test.
+- Frostveil now uses the same licensed nature kit for its snow forest: 22 production tree placements and 12 additional natural details, with snowy material treatment, snow caps and trunk collision.
+- Frostveil also contains a frozen lake, cracked-ice hazard zones, a traversable safe bridge, frozen village, Blueglass cave, Icebound Citadel and region-specific snow/blizzard atmosphere.
 
-## Current scope and remaining work
+### Connected world
+Three of the five planned regions are now connected playable slices:
+1. **Verdant Reach** — forest, bridge, Whispering Grove, Riftfall Cascade, Canopy Watchtower, Hamlet, NPCs, Root Vault, quests and the Ancient Verdant Warden.
+2. **Ember Scar** — volcanic terrain, lava hazards, safe bridge, cave, fire temple, Ember Wisps and Cinder Warden.
+3. **Frostveil** — snowfield, lake, frozen forest/village, cave, citadel, Ilara's shard quest, Frost Wraiths, Frost Archers and the Glacial Sentinel.
 
-The current playable slice includes Verdant Reach and a connected Ember Scar vertical slice. Frostveil, Drowned Mire and Hollow Citadel are not complete. The four transformation cinematics have first-pass distinct silhouettes and timing, but their full form-specific ability trees and bespoke choreography remain in progress.
+Frostveil's Glacial Sentinel has three phases and three distinct telegraphed ice attacks. Defeating it grants the Frost Core, stores the victory and unlocks transformation form three.
 
-Still required: more authored armor and character customization, unique enemy and boss models/animations, larger region content, quest and NPC breadth, authored audio/music, deeper combat animation and hit timing, device-side visual review, performance/thermal/memory measurements, cleanup of four ObjectDB leaks, release signing and final Android QA.
+Drowned Mire and Hollow Citadel are still outstanding and are not represented as completed regions.
 
-CI smoke tests do not replace playing the APK on the actual phone. Stable 60 FPS is a target, not a measured result. This is not yet the complete open-world game in the master prompt.
+### Combat, progression and systems
+- Camera-aware target lock-on, melee and ranged combat, enemy telegraphs, guard, dodge invulnerability and parry counter.
+- Six weapon classes, armour sets, upgrades and persistent equipment.
+- XP, levels, six skill branches, attributes, inventory, materials, rewards and save/restore.
+- Day/night and biome-specific weather.
+- Four first-pass transformation silhouettes/cinematic timing profiles. Full unique form-specific ability trees and bespoke final choreography remain incomplete.
+
+## Engine and target platform
+
+- Godot **4.7.2 Stable**, Mobile renderer.
+- Android ARM64, landscape fullscreen, Android 11+ target.
+- Target reference device: Realme X2 Pro / Android 11.
+- Build and tests run through GitHub Actions; no desktop development setup is required from the owner.
+
+## Honest status and remaining work
+
+This is a tested and growing 3D gameplay foundation with three connected regional slices, **not yet the complete five-region open-world RPG in the master prompt**.
+
+Still required:
+- Drowned Mire and Hollow Citadel, with their own traversal, quests, enemies, bosses and story progression.
+- More bespoke original hero armour, enemy/boss models, animation choreography and form-specific abilities.
+- Larger authored environments, richer NPC dialogue/quest content and production audio/music.
+- Physical-device testing on the Realme X2 Pro: installation, touch comfort, safe areas, pause/resume, thermals, memory, battery and extended sessions.
+- Measured frame-time/FPS profiling; 60 FPS remains a target, not a measured result.
+- Investigate the **six ObjectDB instances reported as leaked at Godot headless smoke-test shutdown**.
+- Release signing, production APK/AAB configuration and final Android QA.
+
+CI smoke tests do not substitute for playing the APK on the actual phone.
