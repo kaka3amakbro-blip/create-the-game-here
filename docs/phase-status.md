@@ -1,22 +1,22 @@
 # ECHOES OF THE RIFT — Verified development status
 
 Updated: 2026-12-09 (Asia/Baghdad)  
-Latest verified CI build: **#153 — success**  
-Run: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48268133334  
+Latest verified CI build: **#161 — success**  
+Run: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48276463507  
 Branch: `game-dev/phase-0-foundation`  
-Verified commit: `9a3572c8d7149005726dfd148f4645eb20b37065`
+Verified commit: `4bccefc13c9e6973d3995d5c108a3674430b191d`
 
 ## Latest verification evidence
 
-- Source regression suite: **79 tests passed**.
+- Source regression suite: **91 tests passed**.
 - Clean Godot 4.7.2 project import: passed.
-- Godot headless scene smoke test: passed, including `VERDANT_HAMLET_DUNGEON_SMOKE_OK` and final `SMOKE_TEST_OK`.
+- Godot headless scene smoke test: passed, including `MENU_COMPOSITION_SMOKE_OK`, `WORLD_VISUALS_SMOKE_OK`, `HERO_RIG_SMOKE_OK`, and final `SMOKE_TEST_OK`.
 - Android ARM64 Debug APK export, signing and Godot export-time verification: passed.
 - Clean Godot source snapshot ZIP: integrity check passed and was uploaded.
-- APK size: **28,785,123 bytes**.
-- APK SHA-256: `4f9dacfc717a72d9f811adf098875d9f259dc4e8d90e3b1df561b75c550b2a8a`.
-- Source ZIP size: **249,892 bytes**.
-- Source ZIP SHA-256: `c2a59ed92d26aaa14cec6de8da4db0bd5c65b1e897135a37bc650c5d7f900265`.
+- APK size: **28,851,033 bytes**.
+- APK SHA-256: `b6d61e314b9a9131557b8b36337b2b08f79c960360b7c45afa991004df9d03c4`.
+- Source ZIP size: **298,901 bytes**.
+- Source ZIP SHA-256: `4a99a6b88ed66d9cc6861efd12d06df66443385088e14a3149132e8f8a9d3773`.
 
 ## Mobile controls and camera
 
@@ -47,6 +47,15 @@ Verified commit: `9a3572c8d7149005726dfd148f4645eb20b37065`
 - Aerin herbalist NPC, herb gathering, one-time treasure chest and a three-herb quest with persistent state and rewards.
 - Day/night periods, mist/rain/storm states, HUD clock/weather readout and save/restore.
 - XP, level-ups, six skill branches, attributes, inventory, world materials and the first equipment progression loop.
+
+## Visual foundation overhaul — build #161
+
+- The main menu frames the hero beside an animated menu card and portal diorama instead of obscuring the character.
+- The hero is a procedural articulated model with a 20-bone Skeleton3D and bone-attached layered armour pieces, helm, visor, mantle and weapon equipment.
+- The first animation pass covers idle, locomotion, dodge, heavy combo, hit/block/parry and the four form silhouettes. The dodge test explicitly verifies interruption of a heavy swing.
+- Verdant Reach now uses a procedurally painted terrain texture, a moving shader water surface, layered MultiMesh trees, batched grass and flowers, and floating atmosphere particles.
+- Smoke tests emitted `MENU_COMPOSITION_SMOKE_OK`, `WORLD_VISUALS_SMOKE_OK`, `HERO_RIG_SMOKE_OK` and final `SMOKE_TEST_OK`.
+- These are handcrafted-in-code procedural assets and an early visual-quality foundation, not final production character art, mocap animation, authored environment assets or a finished cinematic.
 
 ## Verdant Hamlet and Ancient Root Vault — build #153
 
@@ -81,8 +90,8 @@ Verified commit: `9a3572c8d7149005726dfd148f4645eb20b37065`
 | 5 — Character progression | **Partial implementation with equipment loop** | Expand crafting, skill effects, loot variety, equipment balance, rewards and long-term progression. |
 | 6 — World expansion | **Not started** | Ember Scar, Frostveil, Drowned Mire and Hollow Citadel remain to be built and connected. |
 | 7 — Advanced transformations and bosses | **Not started** | Forms 2–4, their unique cinematics/abilities and the full boss roster remain. |
-| 8 — Final polish and optimization | **Not started** | Final art/animation/audio, accessibility, device profiling, thermal testing, measured frame rate and extended stability testing. |
-| 9 — Final Android delivery | **Not started** | Build #153 is a debug APK, not a release APK/AAB. Release signing, installation testing and release verification remain. |
+| 8 — Final polish and optimization | **Visual foundation pass started; final polish not started** | Replace procedural prototypes with production art/animation, add impact VFX/audio, accessibility, device profiling, thermal testing, measured frame rate and extended stability testing. |
+| 9 — Final Android delivery | **Not started** | Build #161 is a debug APK, not a release APK/AAB. Release signing, installation testing and release verification remain. |
 
 ## Known limitations
 
@@ -97,7 +106,7 @@ Verified commit: `9a3572c8d7149005726dfd148f4645eb20b37065`
 
 ## Next acceptance gates
 
-1. Install build #153 on the target Android phone and complete the new Nara/Bram/Root Vault quest; check rewards, inventory display and save/restore during real play.
+1. Install build #161 on the target Android phone and review the main menu, player model, terrain, water, HUD fit and heavy-attack-to-dodge animation; then complete the Nara/Bram/Root Vault quest and verify saves.
 2. Verify weapon changes and armour stat changes in hands-on combat; the current Godot smoke checks cover the key wiring and combat paths but do not replace gameplay review.
 3. Expand the playable Verdant Reach beyond the procedural hamlet/vault slice; refine the Warden's pacing, animation, cinematics and audiovisual feedback.
 4. Add remaining crafting and progression systems, then rebalance loot and upgrades.
