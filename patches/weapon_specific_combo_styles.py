@@ -440,7 +440,8 @@ def main() -> None:
         "_melee_attack_knockback_scale = maxf(0.1, knockback_scale)",
         "base_knockback * _melee_attack_knockback_scale",
         "var lateral_spread: float = _melee_probe_shape.radius * _melee_attack_arc_width",
-        '"greatsword": weapon_knockback = 1.42',
+        '"greatsword":',
+        'weapon_knockback = 1.42',
     ):
         if marker not in player:
             raise SystemExit(f"Missing weapon-specific hit logic: {marker}")
