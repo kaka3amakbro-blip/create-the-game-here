@@ -115,6 +115,36 @@ if __name__ == "__main__":
             for index in range(start, min(end, start + 90)):
                 print(f"{index + 1}: {world_lines[index]}")
             print("WORLD_REGION_FUNCTION_END:", function_name)
+    for region_file in ("scripts/world/ember_scar_region.gd", "scripts/world/frostveil_region.gd", "scripts/world/drowned_mire_region.gd"):
+        region_path = ROOT / region_file
+        if not region_path.exists():
+            print("REGION_SCRIPT_NOT_FOUND:", region_file)
+            continue
+        region_lines = region_path.read_text(encoding="utf-8").splitlines()
+        print("REGION_BUILD_DIAGNOSTIC_BEGIN:", region_file)
+        for function_name in ("_ready()", "build(", "set_active("):
+            start = next((i for i, line in enumerate(region_lines) if line.startswith("func " + function_name)), -1)
+            if start < 0:
+                continue
+            end = next((i for i in range(start + 1, len(region_lines)) if region_lines[i].startswith("func ")), min(len(region_lines), start + 80))
+            for index in range(start, min(end, start + 80)):
+                if index - start > 44:
+                    break
+                print(f"{index + 1}: {region_lines[index]}")
+            print("---")
+        for index, line in enumerate(region_lines):
+            if "var built" in line or "built =" in line or "if built" in line:
+                print(f"{index + 1}: {line}")
+        print("REGION_BUILD_DIAGNOSTIC_END:", region_file)
+    smoke_path = ROOT / "tests/godot_smoke.gd"
+    if smoke_path.exists():
+        smoke_lines = smoke_path.read_text(encoding="utf-8").splitlines()
+        smoke_hit = next((i for i, line in enumerate(smoke_lines) if "Ember Scar was not built after its gate was entered" in line), -1)
+        if smoke_hit >= 0:
+            print("EMBER_GATE_SMOKE_ASSERTION_BEGIN")
+            for index in range(max(0, smoke_hit - 20), min(len(smoke_lines), smoke_hit + 12)):
+                print(f"{index + 1}: {smoke_lines[index]}")
+            print("EMBER_GATE_SMOKE_ASSERTION_END")
     print("WEAPON_SWAP_REFRESHES_IMPORTED_READY_STANCE: immediate and priority-safe")
     print("ENERGY_BLADE_IDLE_CLIP_VERIFIED: Spell_Simple_Idle")
 
