@@ -55,6 +55,8 @@ class EquipmentWeaponTests(unittest.TestCase):
         self.assertIn('upgrade_button.name = "WeaponUpgrade_" + weapon_id', hud)
         self.assertIn('action_button.name = "ArmorAction_" + armor_id', hud)
         self.assertIn("func update_equipment(state: Dictionary) -> void:", hud)
+        smoke = (ROOT / "tests/godot_smoke.gd").read_text(encoding="utf-8")
+        self.assertIn('hud.find_child("WeaponAction_bow", true, false) as Button', smoke)
 
     def test_godot_smoke_checks_gear_upgrades_bow_and_save_restore(self):
         smoke = (ROOT / "tests/godot_smoke.gd").read_text(encoding="utf-8")
