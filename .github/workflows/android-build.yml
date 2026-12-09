@@ -241,6 +241,7 @@ jobs:
           # Smoke assertions intentionally wait for landing transitions before checking weapon-ready idles.
           python3 patches/production_forest_asset_integration.py
           python3 patches/advanced_melee_windows.py
+          python3 patches/world_map_fast_travel.py
 
       - name: Run source structure tests
         run: python -m unittest discover -s tests -v
