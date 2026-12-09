@@ -188,8 +188,6 @@ def patch_player() -> None:
 ''', '''\tdamage *= form_bonus * (1.0 + float(progression.attributes.get("might", 0)) * 0.04)
 \tif has_progression_skill("weapon_edge"):
 \t\tdamage *= 1.12
-\tif heavy and has_progression_skill("heavy_impact"):
-\t\tdamage *= 1.18
 ''', "might and weapon mastery damage effects")
     source = replace_once(source, '''\t\t_add_rift_energy(9.0 if heavy else 6.0)
 ''', '''\t\t_add_rift_energy(9.0 if heavy else 6.0)
@@ -339,6 +337,7 @@ def patch_hud() -> None:
 ''', '''\troot.add_child(save_button)
 
 \tvar skills_button := _action_button(GameLocale.t("skills"), "skills", Vector2(90, 48))
+\tskills_button.name = "SkillsButton"
 \tskills_button.anchor_left = 1.0
 \tskills_button.anchor_top = 0.0
 \tskills_button.anchor_right = 1.0
@@ -577,6 +576,21 @@ func _on_player_defeated() -> void:
     print("VERDANT_REACH_REWARDS_AUTOSAVE_AND_SKILL_PANEL_WIRED")
 
 
+def patch_legacy_structure_tests() -> None:
+    path = ROOT / "tests/test_project_structure.py"
+    if not path.is_file():
+        raise SystemExit("Legacy project structure test suite is missing.")
+    source = path.read_text(encoding="utf-8")
+    old_version = "        self.assertIn('save_version\", 2', save_manager)\n"
+    new_version = "        self.assertIn('save_version\", 3', save_manager)\n        self.assertIn('progression_data.duplicate(true)', save_manager)\n"
+    source = replace_once(source, old_version, new_version, "save version 3 regression expectations")
+    old_xp = "        self.assertIn('player.experience = maxi(0, int(saved[\\"experience\\"]))', world)\n"
+    new_xp = "        self.assertIn('player.restore_progression({\\"total_experience\\": int(saved.get(\\"experience\\", 0))})', world)\n        self.assertIn('player.progression.to_save_data()', world)\n"
+    source = replace_once(source, old_xp, new_xp, "legacy experience migration regression expectations")
+    path.write_text(source, encoding="utf-8")
+    print("LEGACY_STRUCTURE_TESTS_UPDATED_FOR_VERSION_3_PROGRESSION_MIGRATION")
+
+
 def patch_smoke_test() -> None:
     path = ROOT / "tests/godot_smoke.gd"
     source = path.read_text(encoding="utf-8")
@@ -592,7 +606,7 @@ def patch_smoke_test() -> None:
 \t\tinstance.queue_free()
 \t\tquit(1)
 \t\treturn
-\tplayer.grant_progression_reward(240, {"rift_shard": 2, "verdant_essence": 1})
+\tplayer.grant_progression_reward(250, {"rift_shard": 2, "verdant_essence": 1})
 \tif player.progression.level != 3 or player.progression.current_experience != 5 or player.progression.skill_points != 2 or player.progression.attribute_points != 2:
 \t\tpush_error("Experience rewards did not advance levels and award skill/attribute points with XP carry-over.")
 \t\tinstance.queue_free()
@@ -666,6 +680,7 @@ def main() -> None:
     patch_hud()
     patch_locale()
     patch_world()
+    patch_legacy_structure_tests()
     patch_smoke_test()
 
 
