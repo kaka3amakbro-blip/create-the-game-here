@@ -62,7 +62,7 @@ class FormSignatureAbilityTests(unittest.TestCase):
         self.assertIn('var signature_target := stalker_scene.instantiate() as RiftStalker', self.smoke)
         self.assertIn('probe_targets.has(signature_target)', self.smoke)
         self.assertIn('player.call("_rift_burst")', self.smoke)
-        self.assertIn("front_target.health >= health_before_signature", self.smoke)
+        self.assertIn("signature_target.health >= health_before_signature", self.smoke)
         self.assertIn('await create_timer(0.78, true).timeout', self.smoke)
 
 
