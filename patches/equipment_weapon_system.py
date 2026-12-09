@@ -27,7 +27,7 @@ def patch_progression() -> None:
 	"rift_blade": {"damage": 1.28, "speed": 1.02, "reach": 0.18, "stamina": 1.12, "range": 2.55, "style": "energy", "combo_steps": 3, "energy_gain": 1.55, "unlock_cost": {"rift_shard": 4, "verdant_essence": 3}}
 }
 const ARMORS: Dictionary = {
-	"trail_leather": {"damage_reduction": 0.02, "max_health": 0, "max_stamina": 0, "speed": 1.02, "unlock_cost": {}},
+	"trail_leather": {"damage_reduction": 0.0, "max_health": 0, "max_stamina": 0, "speed": 1.02, "unlock_cost": {}},
 	"groveguard": {"damage_reduction": 0.10, "max_health": 8, "max_stamina": 4, "speed": 1.0, "unlock_cost": {"verdant_essence": 3, "forest_herb": 2}},
 	"rift_plate": {"damage_reduction": 0.17, "max_health": 22, "max_stamina": -8, "speed": 0.97, "unlock_cost": {"rift_shard": 4, "verdant_essence": 2}}
 }
@@ -351,7 +351,7 @@ func _build_weapon_in_hand(parent: Node3D, weapon_id: String, offhand: bool) -> 
 		shaft.material_override = grip_material
 		root.add_child(shaft)
 		var spear_head := MeshInstance3D.new()
-		var head_mesh := ConeMesh.new()
+		var head_mesh := CylinderMesh.new()
 		head_mesh.top_radius = 0.0
 		head_mesh.bottom_radius = 0.17
 		head_mesh.height = 0.38
