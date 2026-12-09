@@ -926,7 +926,7 @@ def patch_locale() -> None:
 		"mire_discovery_bell": "جرس الأعماق الغارق", "mire_discovery_bell_found": "وجدتِ الجرس القديم تحت الماء واستعدتِ صدى من المدينة الغارقة.", "mire_discovery_fen": "غابة القصب الهامس", "mire_discovery_fen_found": "اكتشفتِ غابة القصب واستعدتِ كهرماناً نادراً.", "mire_discovery_ruins": "أطلال الحارس الغارق", "mire_discovery_ruins_found": "وصلتِ إلى أطلال الحارس واكتشفتِ ختم المدّ القديم.",
 		"bog_reed": "قصب المستنقع", "mire_amber": "كهرمان المستنقع", "drowned_core": "قلب الأعماق", "weather_mire_fog": "ضباب المستنقع", "weather_spore_drift": "ذرات الأبواغ",
 		'''
-    source = replace_once(source, '"frost_shard": "Frost Shard",', arabic + '"frost_shard": "Frost Shard",', "Arabic Drowned Mire locale insertion")
+    source = replace_once(source, '"frost_shard": "شظية صقيع",', arabic + '"frost_shard": "شظية صقيع",', "Arabic Drowned Mire locale insertion")
     english = '''"drowned_mire_gate": "Gate to Drowned Mire", "mire_gate_locked": "Defeat the Glacial Sentinel first to open the Drowned Mire path.", "drowned_mire_entered": "You entered Drowned Mire. Follow the boardwalks and avoid the toxic pools.", "drowned_mire_returned": "You returned to Frostveil.",
 		"mire_objective": "Explore the fen, stilt village and sunken ruins; find the Drowned Warden.", "mire_return_portal": "Return to Frostveil", "mire_boss_altar": "Drowned Warden Throne",
 		"boss_drowned_warden": "Drowned Warden", "mire_boss_activated": "The Drowned Warden awakens! Watch the mud waves and venom spray.", "mire_boss_already_defeated": "The Drowned Warden has fallen and the waters are calm again.", "mire_boss_phase_two": "Drowned Warden: Black Tide!", "mire_boss_phase_three": "Drowned Warden: Undertow!", "mire_boss_defeated": "The mire heart is broken! The fourth form is unlocked.",
@@ -1088,8 +1088,32 @@ def patch_atmosphere() -> None:
 		_apply_day_night()
 		return
 '''
-    source = replace_once(source, '\tif region_style == "frost":\n', mire_weather + '\tif region_style == "frost":\n', "mire weather rendering branch")
-    source = replace_once(source, '\tif region_style == "ember":\n', '\tif spore_particles != null and region_style != "mire":\n\t\tspore_particles.emitting = false\n\tif region_style == "ember":\n', "disable spores outside mire")
+    source = replace_once(source,
+        '''		world_environment.fog_light_color = Color(0.40, 0.15, 0.075)
+		_apply_day_night()
+		return
+	if region_style == "frost":
+''',
+        '''		world_environment.fog_light_color = Color(0.40, 0.15, 0.075)
+		_apply_day_night()
+		return
+''' + mire_weather + '''	if region_style == "frost":
+''',
+        "mire weather rendering branch")
+    source = replace_once(source,
+        '''func _apply_weather() -> void:
+	if world_environment == null:
+		return
+	if region_style == "ember":
+''',
+        '''func _apply_weather() -> void:
+	if world_environment == null:
+		return
+	if spore_particles != null and region_style != "mire":
+		spore_particles.emitting = false
+	if region_style == "ember":
+''',
+        "disable spores outside mire")
     path.write_text(source, encoding="utf-8")
 
 def patch_world() -> None:
@@ -1348,6 +1372,10 @@ func _on_drowned_boss_defeated() -> void:
 
 '''
     source = replace_once(source, 'func _return_to_menu() -> void:\n', callbacks + 'func _return_to_menu() -> void:\n', "Drowned Mire boss callbacks")
+    source = replace_once(source,
+        '\tfrostveil_boss_defeated = true\\n\\tfrostveil_unlocked = true\\n',
+        '\tfrostveil_boss_defeated = true\\n\\tfrostveil_unlocked = true\\n\\tdrowned_mire_unlocked = true\\n',
+        "unlock Drowned Mire after Glacial Sentinel")
     path.write_text(source, encoding="utf-8")
 
 def patch_smoke() -> None:
@@ -1517,8 +1545,10 @@ class DrownedMireRegionTests(unittest.TestCase):
     def test_guide_resources_and_discoveries_are_persisted(self):
         world = (ROOT / "scripts/world/verdant_reach.gd").read_text(encoding="utf-8")
         progression = (ROOT / "scripts/systems/player_progression.gd").read_text(encoding="utf-8")
-        for marker in ("mire_guide_quest_state", "_interact_mire_guide", "_update_mire_guide_objective", "mire_guide_quest", "drowned_mire_boss_defeated", "mire_drowned_ruins"):
+        region = (ROOT / "scripts/world/drowned_mire_region.gd").read_text(encoding="utf-8")
+        for marker in ("mire_guide_quest_state", "_interact_mire_guide", "_update_mire_guide_objective", "mire_guide_quest", "drowned_mire_boss_defeated"):
             self.assertIn(marker, world)
+        self.assertIn("mire_drowned_ruins", region)
         for item in ("bog_reed", "mire_amber", "drowned_core"):
             self.assertIn(f'"{item}"', progression)
 
