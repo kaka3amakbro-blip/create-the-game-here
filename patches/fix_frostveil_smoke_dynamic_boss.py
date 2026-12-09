@@ -26,11 +26,17 @@ def main() -> None:
         smoke,
         'var frost_region := instance.get_node_or_null("FrostveilRegion") as FrostveilRegion\n',
         'var frost_region := instance.get_node_or_null("FrostveilRegion") as FrostveilRegion\n'
-        'var frost_boss: Variant = null\n'
-        'if frost_region != null:\n'
-        '\tfrost_boss = frost_region.get("boss")\n',
+        '\tvar frost_boss: Variant = null\n'
+        '\tif frost_region != null:\n'
+        '\t\tfrost_boss = frost_region.get("boss")\n',
         "dynamic Frostveil boss reference",
     )
+    misplaced_block = (
+        "var frost_boss: Variant = null\n"
+        "if frost_region != null:\n"
+        "\tfrost_boss = frost_region.get(\"boss\")\n"
+    )
+    smoke = smoke.replace(misplaced_block, "", 1)
     smoke = smoke.replace("frost_region.boss", "frost_boss")
     if "frost_region.boss" in smoke:
         raise SystemExit("A statically typed Frostveil boss member reference remains in the smoke test.")
