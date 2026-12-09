@@ -220,6 +220,7 @@ def main() -> None:
         '\t\treturn',
         "dynamic Glacial Sentinel construction",
     )
+    region = replace_once(region, "\\ttree.cast_shadow = false\\n", "", "invalid Node3D shadow assignment")
     region_path.write_text(region, encoding="utf-8")
 
     test_path = ROOT / "tests/test_frostveil_region.py"
