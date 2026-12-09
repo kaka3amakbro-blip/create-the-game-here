@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - game-dev/phase-0-foundation
+      - game-dev/quality-overhaul
   pull_request:
     branches:
       - game-dev/phase-0-foundation
+      - game-dev/quality-overhaul
   workflow_dispatch:
 
 permissions:
@@ -135,8 +137,35 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Fetch pinned Quaternius CC0 character and animation assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          ASSET_DIR="assets/vendor/quaternius"
+          mkdir -p "$ASSET_DIR"
+          BASE_URL="https://raw.githubusercontent.com/Seyamalam/blood-league-kickoff/aa02a4e6d8337a0604d2da131bcbbeb1f01badf0/public/assets/vendor/quaternius"
+          curl -fL --retry 3 "$BASE_URL/night-striker.glb" -o "$ASSET_DIR/night-striker.glb"
+          curl -fL --retry 3 "$BASE_URL/universal-animation-library.glb" -o "$ASSET_DIR/universal-animation-library.glb"
+          curl -fL --retry 3 "$BASE_URL/LICENSE-BASE-CHARACTERS.txt" -o "$ASSET_DIR/LICENSE-BASE-CHARACTERS.txt"
+          curl -fL --retry 3 "$BASE_URL/LICENSE-ANIMATIONS.txt" -o "$ASSET_DIR/LICENSE-ANIMATIONS.txt"
+          python3 ci/verify_quality_assets.py
+
+          if ! grep -q '^quaternius_hero_rig,' assets/asset_manifest.csv; then
+            printf '%s\n' 'quaternius_hero_rig,assets/vendor/quaternius/night-striker.glb,Quaternius Universal Base Characters via pinned public mirror,CC0 1.0 Universal,Imported and rig-validated; runtime integration pending' >> assets/asset_manifest.csv
+          fi
+          if ! grep -q '^quaternius_humanoid_animations,' assets/asset_manifest.csv; then
+            printf '%s\n' 'quaternius_humanoid_animations,assets/vendor/quaternius/universal-animation-library.glb,Quaternius Universal Animation Library via pinned public mirror,CC0 1.0 Universal,Imported and clip-validated; retargeting pending' >> assets/asset_manifest.csv
+          fi
+          python3 ci/verify_quality_assets.py
+
       - name: Run source structure tests
         run: python -m unittest discover -s tests -v
+
+      - name: Run quality asset pipeline tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/test_quality_asset_pipeline.py
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -239,6 +268,14 @@ jobs:
           export PATH="$HOME/.local/bin:$PATH"
           godot --headless --editor --path . --import 2>&1 | tee godot-import.log
 
+      - name: Probe imported production character and animation assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          timeout 90s godot --headless --path . --script ci/quality_asset_probe.gd 2>&1 | tee production-asset-probe.log
+          grep -q 'QUALITY_ASSET_PROBE_OK' production-asset-probe.log
+
       - name: Run Godot scene smoke test
         shell: bash
         run: |
@@ -290,6 +327,7 @@ jobs:
             godot-import.log
             godot-smoke.log
             godot-export.log
+            production-asset-probe.log
             docs/phase-status.md
             docs/complete-master-game-prompt.txt
           if-no-files-found: warn
