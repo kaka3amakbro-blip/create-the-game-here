@@ -134,6 +134,10 @@ jobs:
           python3 patches/upgrade_frostveil_production_art.py
           python3 patches/add_drowned_mire_region.py
           python3 patches/add_hollow_citadel.py
+          base64 --decode ci-payloads/core-feel-overhaul.py.gz.b64 > "$RUNNER_TEMP/core-feel-overhaul.py.gz"
+          echo "3324f8ff387f92615aabd736ebc5c2f75455ac33b29ad1b1388284e8566ac2f3  $RUNNER_TEMP/core-feel-overhaul.py.gz" | sha256sum --check -
+          gzip -dc "$RUNNER_TEMP/core-feel-overhaul.py.gz" > patches/core_feel_overhaul.py
+          python3 patches/core_feel_overhaul.py
           # Restore the repository's current release notes after legacy content patches.
           cp "$RUNNER_TEMP/phase-status-from-repo.md" docs/phase-status.md
           cp "$RUNNER_TEMP/readme-from-repo.md" README.md
