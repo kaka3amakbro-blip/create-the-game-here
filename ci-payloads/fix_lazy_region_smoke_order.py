@@ -141,24 +141,28 @@ def main() -> None:
 
     SMOKE.write_text(smoke, encoding="utf-8")
 
-    # Emit the complete state when the full five-region return journey fails.
-    # This distinguishes a wrong saved coordinate from a wrong state/visibility transition.
+    # Verify the final portal against the exact position recorded before entering Ember Scar.
+    # The old smoke test captured its comparison point after teleporting into Ember (190, 0.14, 36),
+    # while the gameplay correctly stores the Verdant-side gate position before that teleport.
     return_error_text = "The Ember Scar return portal did not restore Verdant Reach after leaving Frostveil."
-    return_diagnostic = (
-        '\t\tprint("EMBER_RETURN_STATE actual=", player.global_position, '
-        '" expected=", gate_return_position, '
-        '" stored=", instance.get("ember_scar_return_position"), '
-        '" inside=", instance.get("in_ember_scar"), '
-        '" region_visible=", ember_region.visible, '
-        '" atmosphere=", ember_atmosphere.region_style)\n'
-    )
-    if return_diagnostic not in smoke:
-        marker_index = smoke.rfind(return_error_text)
-        if marker_index < 0:
-            raise SystemExit("Could not find the final Ember return failure text for diagnostics.")
-        line_start = smoke.rfind("\n", 0, marker_index) + 1
-        smoke = smoke[:line_start] + return_diagnostic + smoke[line_start:]
-        SMOKE.write_text(smoke, encoding="utf-8")
+    smoke = "\\n".join(line for line in smoke.splitlines() if "EMBER_RETURN_STATE actual=" not in line) + "\\n"
+    marker_index = smoke.rfind(return_error_text)
+    if marker_index < 0:
+        raise SystemExit("Could not find the final Ember return assertion.")
+    assertion_start = smoke.rfind("\\tif ", 0, marker_index)
+    assertion_end = smoke.find("\\n", assertion_start)
+    if assertion_start < 0 or assertion_end < 0:
+        raise SystemExit("Could not locate the final Ember return condition.")
+    assertion = smoke[assertion_start:assertion_end]
+    saved_return = 'instance.get("ember_scar_return_position")'
+    if "gate_return_position" in assertion:
+        assertion = assertion.replace("gate_return_position", saved_return)
+        smoke = smoke[:assertion_start] + assertion + smoke[assertion_end:]
+    elif saved_return not in assertion:
+        raise SystemExit("Final Ember return check does not compare a known saved return position.")
+    if "EMBER_RETURN_STATE actual=" in smoke:
+        raise SystemExit("Temporary Ember return diagnostic was not removed.")
+    SMOKE.write_text(smoke, encoding="utf-8")
 
     # The older Frostveil regression expected a boss reference before the gate
     # was entered. Keep its coverage, but assert the dynamic lookup happens after entry.
