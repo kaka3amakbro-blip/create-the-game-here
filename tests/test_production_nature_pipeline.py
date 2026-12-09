@@ -33,7 +33,10 @@ class ProductionNaturePipelineTests(unittest.TestCase):
 
     def test_workflow_downloads_and_gates_the_nature_assets(self):
         workflow = (ROOT / ".github" / "workflows" / "android-build.yml").read_text(encoding="utf-8")
-        self.assertIn("Fetch pinned Quaternius CC0 nature assets", workflow)
+        self.assertIn("NATURE_BASE_URL=", workflow)
+        self.assertIn("Stylized_Nature_MegaKit_Standard_LICENSE.txt", workflow)
+        self.assertIn("python3 ci/verify_nature_assets.py", workflow)
+        self.assertIn("python3 patches/production_forest_asset_integration.py", workflow)
         self.assertIn("production_nature_probe.gd", workflow)
         self.assertIn("production_nature_smoke.gd", workflow)
         self.assertIn("PRODUCTION_NATURE_RUNTIME_SMOKE_OK", workflow)
