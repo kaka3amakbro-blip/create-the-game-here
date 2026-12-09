@@ -1396,6 +1396,16 @@ def patch_drowned_tests_and_smoke() -> None:
 		instance.queue_free()
 		quit(1)
 		return
+	var citadel_enemies: Array = hollow_region.get("enemies")
+	var active_citadel_guard_count: int = 0
+	for citadel_enemy in citadel_enemies:
+		if citadel_enemy is TrainingEnemy and (citadel_enemy as TrainingEnemy).activated:
+			active_citadel_guard_count += 1
+	if active_citadel_guard_count < 2:
+		push_error("Hollow Citadel TrainingEnemy guards were not activated on region entry.")
+		instance.queue_free()
+		quit(1)
+		return
 	ember_atmosphere.set_weather("rift_storm")
 	var rift_particles: Variant = ember_atmosphere.get("rift_particles")
 	if rift_particles == null or not bool(rift_particles.get("emitting")):
@@ -1522,6 +1532,8 @@ class HollowCitadelTests(unittest.TestCase):
         for marker in ("FloatingRiftIsland_", "WestFloatingStair_", "EastFloatingStair_", "NorthFloatingStair_", "FloatingIslandCrown_"):
             self.assertIn(marker, region)
         self.assertIn("cylinder_shape.height = height", region)
+        self.assertIn("if enemy is TrainingEnemy:", region)
+        self.assertIn("(enemy as TrainingEnemy).activated = true", region)
 
     def test_three_persistent_seals_and_secret_chambers_are_real_content(self):
         region = (ROOT / "scripts/world/hollow_citadel_region.gd").read_text(encoding="utf-8")
@@ -1530,7 +1542,7 @@ class HollowCitadelTests(unittest.TestCase):
 
     def test_discovery_rewards_are_granted_exactly_once(self):
         world = (ROOT / "scripts/world/verdant_reach.gd").read_text(encoding="utf-8")
-        discovery_branch = world.split("elif nearest is VerdantDiscovery:", 1)[1].split("\n\telse:", 1)[0]
+        discovery_branch = world.split("elif nearest is VerdantDiscovery:", 1)[1].split("func _handle_shrine_interaction", 1)[0]
         self.assertEqual(discovery_branch.count("player.grant_progression_reward(discovery.experience_reward, discovery.item_rewards)"), 1)
 
     def test_five_region_gate_and_final_form_progression_are_in_order(self):
