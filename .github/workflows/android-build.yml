@@ -122,6 +122,7 @@ jobs:
           python3 patches/fix_damage_label_smoke_target.py
           python3 patches/verdant_world_quality_expansion.py
           python3 patches/fix_runtime_locale_lookup.py
+          python3 patches/four_form_transformation_cinematics.py
           # Restore the repository's current release notes after legacy content patches.
           cp "$RUNNER_TEMP/phase-status-from-repo.md" docs/phase-status.md
           cp "$RUNNER_TEMP/readme-from-repo.md" README.md
