@@ -145,18 +145,18 @@ def main() -> None:
     # This distinguishes a wrong saved coordinate from a wrong state/visibility transition.
     return_error_text = "The Ember Scar return portal did not restore Verdant Reach after leaving Frostveil."
     return_diagnostic = (
-        '\\t\\tprint("EMBER_RETURN_STATE actual=", player.global_position, '
+        '\t\tprint("EMBER_RETURN_STATE actual=", player.global_position, '
         '" expected=", gate_return_position, '
         '" stored=", instance.get("ember_scar_return_position"), '
         '" inside=", instance.get("in_ember_scar"), '
         '" region_visible=", ember_region.visible, '
-        '" atmosphere=", ember_atmosphere.region_style)\\n'
+        '" atmosphere=", ember_atmosphere.region_style)\n'
     )
     if return_diagnostic not in smoke:
         marker_index = smoke.rfind(return_error_text)
         if marker_index < 0:
             raise SystemExit("Could not find the final Ember return failure text for diagnostics.")
-        line_start = smoke.rfind("\\n", 0, marker_index) + 1
+        line_start = smoke.rfind("\n", 0, marker_index) + 1
         smoke = smoke[:line_start] + return_diagnostic + smoke[line_start:]
         SMOKE.write_text(smoke, encoding="utf-8")
 
