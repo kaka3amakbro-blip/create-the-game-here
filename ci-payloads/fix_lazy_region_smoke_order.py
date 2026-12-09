@@ -141,6 +141,23 @@ def main() -> None:
 
     SMOKE.write_text(smoke, encoding="utf-8")
 
+    # Emit the complete state when the full five-region return journey fails.
+    # This distinguishes a wrong saved coordinate from a wrong state/visibility transition.
+    return_error = '\\t\\tpush_error("The Ember Scar return portal did not restore Verdant Reach after leaving Frostveil.")\\n'
+    return_diagnostic = (
+        '\\t\\tprint("EMBER_RETURN_STATE actual=", player.global_position, '
+        '" expected=", gate_return_position, '
+        '" stored=", instance.get("ember_scar_return_position"), '
+        '" inside=", instance.get("in_ember_scar"), '
+        '" region_visible=", ember_region.visible, '
+        '" atmosphere=", ember_atmosphere.region_style)\\n'
+    )
+    if return_diagnostic not in smoke:
+        if smoke.count(return_error) != 1:
+            raise SystemExit("Could not find the final Ember return failure branch for diagnostics.")
+        smoke = smoke.replace(return_error, return_diagnostic + return_error, 1)
+        SMOKE.write_text(smoke, encoding="utf-8")
+
     # The older Frostveil regression expected a boss reference before the gate
     # was entered. Keep its coverage, but assert the dynamic lookup happens after entry.
     frost_test = ROOT / "tests/test_frostveil_region.py"
