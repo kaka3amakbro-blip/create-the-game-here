@@ -145,12 +145,12 @@ def main() -> None:
     # The old smoke test captured its comparison point after teleporting into Ember (190, 0.14, 36),
     # while the gameplay correctly stores the Verdant-side gate position before that teleport.
     return_error_text = "The Ember Scar return portal did not restore Verdant Reach after leaving Frostveil."
-    smoke = "\\n".join(line for line in smoke.splitlines() if "EMBER_RETURN_STATE actual=" not in line) + "\\n"
+    smoke = "\n".join(line for line in smoke.splitlines() if "EMBER_RETURN_STATE actual=" not in line) + "\n"
     marker_index = smoke.rfind(return_error_text)
     if marker_index < 0:
         raise SystemExit("Could not find the final Ember return assertion.")
-    assertion_start = smoke.rfind("\\tif ", 0, marker_index)
-    assertion_end = smoke.find("\\n", assertion_start)
+    assertion_start = smoke.rfind("\tif ", 0, marker_index)
+    assertion_end = smoke.find("\n", assertion_start)
     if assertion_start < 0 or assertion_end < 0:
         raise SystemExit("Could not locate the final Ember return condition.")
     assertion = smoke[assertion_start:assertion_end]
