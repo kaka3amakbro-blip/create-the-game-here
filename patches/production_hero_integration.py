@@ -270,6 +270,14 @@ def main() -> None:
         source,
         'func set_air_state(is_airborne: bool, y_speed: float) -> void:\n\tairborne = is_airborne\n\tvertical_speed = y_speed',
         'func set_air_state(is_airborne: bool, y_speed: float) -> void:\n'
+        '\tif is_airborne and not _was_airborne:\n'
+        '\t\t# Leaving the ground commits the locomotion state and interrupts stale ground-only poses.\n'
+        '\t\t_landing_animation_time = 0.0\n'
+        '\t\tdodge_pose_time = 0.0\n'
+        '\t\thit_flash_time = 0.0\n'
+        '\t\tparry_pose_time = 0.0\n'
+        '\t\tattack_time = 0.0\n'
+        '\t\tblocking_pose = false\n'
         '\tif _was_airborne and not is_airborne:\n'
         '\t\t_landing_animation_time = 0.34\n'
         '\tairborne = is_airborne\n'
