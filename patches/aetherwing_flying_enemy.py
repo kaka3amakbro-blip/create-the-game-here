@@ -124,6 +124,7 @@ var core_material: StandardMaterial3D
 var attack_telegraph: MeshInstance3D
 var telegraph_material: StandardMaterial3D
 var orbiting_crystals: Array[MeshInstance3D] = []
+var wing_nodes: Array[MeshInstance3D] = []
 
 
 func _ready() -> void:
@@ -224,6 +225,7 @@ func _build_character() -> void:
 		wing.material_override = core_material
 		wing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(wing)
+		wing_nodes.append(wing)
 
 		var crystal := MeshInstance3D.new()
 		crystal.name = "OrbitingAetherCrystal"
@@ -289,6 +291,12 @@ func _process(delta: float) -> void:
 	orbit_time += delta
 	if body_visual != null:
 		body_visual.position.y = -0.06 + sin(orbit_time * 2.6) * 0.12
+	for index: int in range(wing_nodes.size()):
+		var wing: MeshInstance3D = wing_nodes[index]
+		if is_instance_valid(wing):
+			var side: float = -1.0 if index == 0 else 1.0
+			wing.rotation.z = side * -0.38 + sin(orbit_time * 9.0 + float(index) * PI) * 0.24
+			wing.rotation.x = deg_to_rad(18.0) + cos(orbit_time * 9.0 + float(index) * PI) * 0.16
 	for index: int in range(orbiting_crystals.size()):
 		var crystal: MeshInstance3D = orbiting_crystals[index]
 		if is_instance_valid(crystal):
@@ -473,7 +481,7 @@ def main() -> None:
         AETHERWING.write_text(AETHERWING_SOURCE_BLOCK, encoding="utf-8")
 
     world = WORLD.read_text(encoding="utf-8")
-    spawn_anchor = "func _enter_root_dungeon() -> void:\n"
+    spawn_anchor = '\t\t\tarcher.defeated.connect(_on_field_enemy_defeated)\n'
     spawn_block = '''\tvar aetherwing_script: Script = load("res://scripts/world/aetherwing_caster.gd") as Script
 \tif aetherwing_script != null:
 \t\tvar aetherwing := aetherwing_script.new() as Node3D
@@ -487,10 +495,27 @@ def main() -> None:
 \t\t\taetherwing.connect("defeated", Callable(self, "_on_field_enemy_defeated"))
 
 '''
-    world = replace_once(world, spawn_anchor, spawn_block + spawn_anchor, "Aetherwing Root Vault spawn integration")
+    world = replace_once(world, spawn_anchor, spawn_anchor + spawn_block, "Aetherwing Root Vault spawn integration")
     WORLD.write_text(world, encoding="utf-8")
 
     smoke = SMOKE.read_text(encoding="utf-8")
+    dungeon_anchor = '''\tif not bool(instance.get("in_root_dungeon")) or player.global_position.y > -15.0 or instance.get_tree().get_nodes_in_group("root_dungeon_enemies").size() < 2:
+\t\tpush_error("The root-vault entrance did not transport the player into the combat-ready dungeon.")
+\t\tinstance.queue_free()
+\t\tquit(1)
+\t\treturn
+'''
+    dungeon_replacement = '''\tvar spawned_aetherwing := instance.get_node_or_null("RootVaultAetherwingCaster") as CharacterBody3D
+\tvar root_enemy_count: int = instance.get_tree().get_nodes_in_group("root_dungeon_enemies").size()
+\tif not bool(instance.get("in_root_dungeon")) or player.global_position.y > -15.0 or root_enemy_count < 3 or spawned_aetherwing == null or spawned_aetherwing.global_position.y < player.global_position.y + 3.0:
+\t\tpush_error("The Root Vault did not spawn its three ground enemies plus the distinct hovering Aetherwing caster.")
+\t\tinstance.queue_free()
+\t\tquit(1)
+\t\treturn
+'''
+    if dungeon_replacement not in smoke:
+        smoke = replace_once(smoke, dungeon_anchor, dungeon_replacement, "live Aetherwing Root Vault spawn smoke")
+        SMOKE.write_text(smoke, encoding="utf-8")
     marker = '\tprint("ENEMY_TELEGRAPH_SMOKE_OK: melee range warning, stagger cancellation, ranged impact marker and dodgeable fixed aim.")\n'
     runtime_test = '''\n\t# The Aetherwing is a flying magical role, not a recoloured ground stalker.
 \tvar aetherwing_script := load("res://scripts/world/aetherwing_caster.gd") as Script
@@ -567,6 +592,8 @@ def main() -> None:
     world_check = WORLD.read_text(encoding="utf-8")
     smoke_check = SMOKE.read_text(encoding="utf-8")
     for marker in (
+        "wing_nodes.append(wing)",
+        "wing.rotation.z = side * -0.38 + sin(orbit_time * 9.0 + float(index) * PI) * 0.24",
         "func _begin_aether_volley() -> void:",
         "func _begin_ground_nova() -> void:",
         "func _fire_aether_volley() -> void:",
