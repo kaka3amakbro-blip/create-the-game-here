@@ -370,7 +370,11 @@ func set_active(value: bool) -> void:
 	set_physics_process(value)
 	if value:
 		for enemy: Node3D in enemies:
-			if is_instance_valid(enemy) and enemy.has_method("activate_against"):
+			if not is_instance_valid(enemy):
+				continue
+			if enemy is TrainingEnemy:
+				(enemy as TrainingEnemy).activated = true
+			elif enemy.has_method("activate_against"):
 				enemy.call("activate_against", player_target)
 
 func activate_boss() -> bool:
@@ -1228,6 +1232,7 @@ func _activate_hollow_boss() -> void:
     source = replace_once(source,
         '''\t\t\tdiscovered_landmarks[discovery.discovery_id] = true
 \t\t\tplayer.grant_progression_reward(discovery.experience_reward, discovery.item_rewards)
+\t\t\tplayer.grant_progression_reward(discovery.experience_reward, discovery.item_rewards)
 ''',
         '''\t\t\tdiscovered_landmarks[discovery.discovery_id] = true
 			player.grant_progression_reward(discovery.experience_reward, discovery.item_rewards)
@@ -1522,6 +1527,11 @@ class HollowCitadelTests(unittest.TestCase):
         region = (ROOT / "scripts/world/hollow_citadel_region.gd").read_text(encoding="utf-8")
         for marker in ("citadel_sigil_west", "citadel_sigil_east", "citadel_sigil_sky", "VerdantDiscovery.new()", "RiftglassCache", "secret_chamber_count: int = 2"):
             self.assertIn(marker, region)
+
+    def test_discovery_rewards_are_granted_exactly_once(self):
+        world = (ROOT / "scripts/world/verdant_reach.gd").read_text(encoding="utf-8")
+        discovery_branch = world.split("elif nearest is VerdantDiscovery:", 1)[1].split("\n\telse:", 1)[0]
+        self.assertEqual(discovery_branch.count("player.grant_progression_reward(discovery.experience_reward, discovery.item_rewards)"), 1)
 
     def test_five_region_gate_and_final_form_progression_are_in_order(self):
         world = (ROOT / "scripts/world/verdant_reach.gd").read_text(encoding="utf-8")
