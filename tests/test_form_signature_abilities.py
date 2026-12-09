@@ -58,6 +58,7 @@ class FormSignatureAbilityTests(unittest.TestCase):
     def test_godot_smoke_exercises_real_enemy_damage_for_all_four_abilities(self):
         self.assertIn("FORM_SIGNATURE_ABILITIES_SMOKE_OK", self.smoke)
         self.assertIn("player.transformation_cinematic = false", self.smoke)
+        self.assertIn("player.rift_power.remaining_duration = 30.0", self.smoke)
         self.assertIn("player.recovering_from_defeat = false", self.smoke)
         self.assertIn('for ability_form: int in range(1, 5)', self.smoke)
         self.assertIn('await physics_frame', self.smoke)

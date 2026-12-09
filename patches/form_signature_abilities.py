@@ -386,6 +386,8 @@ func update_enemy_health(current: float, maximum: float, display_name: String = 
 	player.recovering_from_defeat = false
 	for ability_form: int in range(1, 5):
 		player.rift_power.active_form = ability_form
+		# The transformation autoload expires any form whose remaining duration reaches zero.
+		player.rift_power.remaining_duration = 30.0
 		player.rift_burst_cooldown = 0.0
 		player.stamina = 100.0
 		player.locked_target = signature_target if ability_form == 4 else null
