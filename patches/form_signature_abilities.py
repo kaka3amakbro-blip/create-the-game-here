@@ -380,7 +380,7 @@ func update_enemy_health(current: float, maximum: float, display_name: String = 
 		front_target.velocity = Vector3.ZERO
 		front_target.health = front_target.max_health
 		hud.update_special_ability(ability_form)
-		var expected_ability_label: String = str(GameLocale.call("t", "form_ability_" + str(ability_form)))
+		var expected_ability_label: String = str(locale_node.call("t", "form_ability_" + str(ability_form)))
 		if ability_button == null or ability_button.text != str(expected_ability_label):
 			push_error("The mobile special-action button did not change to the active transformation's named ability.")
 			instance.queue_free()
