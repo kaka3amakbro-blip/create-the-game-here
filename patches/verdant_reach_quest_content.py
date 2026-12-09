@@ -373,7 +373,7 @@ func _build_herbalist() -> void:
 
 	nameplate = Label3D.new()
 	nameplate.name = "HerbalistNameplate"
-	nameplate.text = GameLocale.t("npc_herbalist_name")
+	nameplate.text = "Aerin"
 	nameplate.position.y = 2.45
 	nameplate.font_size = 30
 	nameplate.outline_size = 5
