@@ -232,6 +232,7 @@ jobs:
           # Print the actual hero source block if its generated-node names differ from the patch baseline.
           python3 patches/core_feel_overhaul.py
           python3 ci-payloads/fix_ember_first_entry_build.py
+          python3 ci-payloads/fix_lazy_region_smoke_order.py
           python3 ci-payloads/fix_heavy_finisher_priority.py
           python3 ci-payloads/fix_stale_heavy_smoke_assertion.py
           python3 ci-payloads/fix_energy_blade_idle_clip.py
