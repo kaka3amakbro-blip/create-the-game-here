@@ -399,8 +399,7 @@ func _fire_aether_volley() -> void:
 	for offset: float in [-0.66, 0.0, 0.66]:
 		var destination := locked_target_position + side * offset
 		_launch_aether_shard(origin, destination, 7.5)
-	if is_instance_valid(target) and RiftCombatFX != null:
-		RiftCombatFX.spawn_impact(get_parent(), global_position, Color(0.44, 0.62, 1.0), 0.7)
+	RiftCombatFX.spawn_impact(get_parent(), global_position, Color(0.44, 0.62, 1.0), 0.7)
 
 
 func _fire_ground_nova() -> void:
@@ -408,8 +407,7 @@ func _fire_ground_nova() -> void:
 		var distance_to_mark := target.global_position.distance_to(locked_target_position)
 		if distance_to_mark <= 2.2:
 			target.call("receive_damage", attack_damage + 5.0, global_position)
-	if RiftCombatFX != null:
-		RiftCombatFX.spawn_impact(get_parent(), locked_target_position + Vector3.UP * 0.9, Color(1.0, 0.36, 0.78), 1.45)
+	RiftCombatFX.spawn_impact(get_parent(), locked_target_position + Vector3.UP * 0.9, Color(1.0, 0.36, 0.78), 1.45)
 
 
 func _launch_aether_shard(origin: Vector3, destination: Vector3, hit_damage: float) -> void:
@@ -436,8 +434,7 @@ func apply_knockback(direction: Vector3, strength: float = 3.4) -> void:
 func receive_damage(amount: float) -> void:
 	if health <= 0.0 or amount <= 0.0:
 		return
-	if ClassDB.class_exists("RiftCombatFX"):
-		RiftCombatFX.spawn_impact(get_parent(), global_position, Color(0.54, 0.72, 1.0), clampf(amount / 22.0, 0.65, 1.8))
+	RiftCombatFX.spawn_impact(get_parent(), global_position, Color(0.54, 0.72, 1.0), clampf(amount / 22.0, 0.65, 1.8))
 	health = maxf(0.0, health - amount)
 	if body_visual != null:
 		var hit_tween := create_tween()
@@ -453,8 +450,7 @@ func receive_damage(amount: float) -> void:
 			core_material.emission_energy_multiplier = 1.2
 	health_changed.emit(health, max_health)
 	if health <= 0.0:
-		if ClassDB.class_exists("RiftCombatFX"):
-			RiftCombatFX.spawn_defeat(get_parent(), global_position, Color(0.54, 0.72, 1.0))
+		RiftCombatFX.spawn_defeat(get_parent(), global_position, Color(0.54, 0.72, 1.0))
 		defeated.emit()
 		queue_free()
 '''
