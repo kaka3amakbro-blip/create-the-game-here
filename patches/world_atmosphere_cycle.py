@@ -251,7 +251,7 @@ def patch_hud() -> None:
     source = replace_once(source, "var attribute_buttons: Dictionary = {}\n", "var attribute_buttons: Dictionary = {}\nvar atmosphere_label: Label\n", "HUD atmosphere label state")
     source = replace_once(source, '''\troot.add_child(objective_label)
 
-\tenemy_bar := ProgressBar.new()
+\tvar enemy_bar := ProgressBar.new()
 ''', '''\troot.add_child(objective_label)
 
 \tatmosphere_label = Label.new()
