@@ -43,6 +43,9 @@ EARLY_TEST = '''\troot.add_child(instance)
 \t\tquit(1)
 \t\treturn
 \tinstance.set("shrine_awakened", original_shrine_state_for_map_test)
+	# The early assertion proves that the shrine gate blocks travel. The late test
+	# runs after the smoke journey has logically awakened the shrine.
+	instance.set("shrine_awakened", true)
 \tprint("WORLD_MAP_UI_RUNTIME_SMOKE_OK: five visible regions, lock state, current location and shrine-gated travel.")
 
 \t# Validate the actual root viewport and particle workload when changing saved mobile presets.
