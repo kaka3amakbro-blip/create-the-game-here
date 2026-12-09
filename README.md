@@ -2,16 +2,16 @@
 
 A Godot 4 Android action-RPG in active development on `game-dev/phase-0-foundation`.
 
-## Latest successful build — #191
+## Latest successful build — #197
 
-[Open the successful GitHub Actions run](https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48286040126).
+[Open the successful GitHub Actions run](https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48290536503).
 
-- 113 source regression tests passed.
+- 118 source regression tests passed.
 - Clean Godot 4.7.2 import and full headless gameplay smoke test passed, ending with `SMOKE_TEST_OK`.
 - Android ARM64 Debug APK export, signing check and artifact upload passed.
-- APK size: **28,892,546 bytes**.
-- APK SHA-256: `ccdd53750de95853badd86d580f912a0afdac79f58b4aa98e5c8455c99d8cfd5`.
-- Source ZIP SHA-256: `c9cbf5f30f5a76cb65b88d27e60402d656524124a398c672223a99ef74eaf540`.
+- APK size: **28,925,835 bytes**.
+- APK SHA-256: `83d1b833d2c50be74535c1e2042a9de299d055625e4072dce07464345d78e5f2`.
+- Source ZIP SHA-256: `a4f884f638b6fca5e1c90caa4568708f9b76c8ec8932edfcca3e4d24588663c6`.
 
 Automated smoke tests validate the listed game systems and scene wiring. They do not replace installing and playing on the target Android phone. Stable 60 FPS, heat, battery and long-session memory use are not measured. Godot still reports two ObjectDB instances leaked at headless shutdown.
 
@@ -23,6 +23,8 @@ Automated smoke tests validate the listed game systems and scene wiring. They do
 - Six weapon classes, three armour sets, unlocks/upgrades and persistent equipment; bow uses a real 3D ray query.
 - Floating damage numbers, mobile-capped sparks, emissive impact ring, seven synthesized combat sounds, camera shake and guarded hit-stop.
 - Verdant Reach bridge, Whispering Grove, Riftfall Cascade, Canopy Watchtower and three persistent discovery rewards.
+- Ember Scar is connected through a gate from Verdant Reach, with volcanic collision terrain, separate lava hazards, a safe raised bridge, Cinder Cave, Ashen Fire Temple and two Ember Wisps.
+- The Cinder Warden is triggered by the fire temple; defeating it gives a one-time Ember Core/fragment reward, stores the victory and unlocks transformation form two.
 - Three-phase Ancient Verdant Warden boss with attack telegraphs and exposed-core damage window.
 - Day/night cycle, mist/rain/storm states and persisted clock/weather.
 - Aerin herbalist, gathering, treasure and herb quest.
@@ -43,9 +45,9 @@ Automated smoke tests validate the listed game systems and scene wiring. They do
 - Phase 1 third-person foundation: smoke-tested, device test pending.
 - Phase 2 combat: core slice implemented and smoke-tested.
 - Phase 3 transformations: four distinct first-pass cinematics smoke-tested; unique abilities and final cinematic polish remain.
-- Phase 4 Verdant Reach: expanded vertical slice, Hamlet/Vault quest loop and Warden boss smoke-tested; region is not complete.
+- Phase 4 Verdant Reach: expanded vertical slice, Hamlet/Vault quest loop and Verdant Warden smoke-tested; connected to Ember Scar, while the forest itself remains incomplete.
+- Phase 6 world expansion: first connected volcanic Ember Scar slice smoke-tested, including Cinder Warden reward and second-form unlock; Frostveil, Drowned Mire and Hollow Citadel remain unbuilt.
 - Phase 5 progression: core XP/skills/attributes/equipment implemented; more crafting/content/balance remain.
-- Phase 6 other regions: not started (Ember Scar, Frostveil, Drowned Mire, Hollow Citadel).
 - Phase 7 advanced forms and remaining bosses: not complete.
 - Phase 8 final art, audio, optimization and QA: not complete.
 - Phase 9 production release signing and distribution: not started.
@@ -56,4 +58,4 @@ Open **Actions → ECHOES OF THE RIFT — Godot Android Build**. GitHub Actions 
 
 ## Honest status
 
-This is a growing playable foundation and several tested vertical slices, **not the complete open-world game described in the master prompt**. The other regions, full quest roster, remaining boss encounters, complete form-specific combat abilities, production art/animation, full soundtrack/voice set, measured 60 FPS certification, on-device QA and release-signed APK/AAB remain incomplete.
+This is a growing playable foundation and several tested vertical slices, **not the complete open-world game described in the master prompt**. Frostveil, Drowned Mire and Hollow Citadel, the full quest roster, remaining boss encounters, complete form-specific combat abilities, production art/animation, full soundtrack/voice set, measured 60 FPS certification, on-device QA and release-signed APK/AAB remain incomplete.

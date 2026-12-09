@@ -1,14 +1,14 @@
 # ECHOES OF THE RIFT — Verified development status
 
 Updated: 2026-12-09 (Asia/Baghdad)  
-Latest successful CI build: **#191**  
-Run: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48286040126  
+Latest successful CI build: **#197**  
+Run: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48290536503  
 Branch: `game-dev/phase-0-foundation`  
-Verified commit: `e00ddf3ae1c0432290a1b0083011b8b3b2d51dea`
+Verified commit: `0ff849bd7e430473e28a1dd80542013dd1138c1f`
 
-## Build #191 — verification evidence
+## Build #197 — verification evidence
 
-- Python source regression suite: **113 tests passed**.
+- Python source regression suite: **118 tests passed**.
 - Clean Godot 4.7.2 import: passed with no import errors.
 - Godot headless gameplay smoke test: passed; final marker `SMOKE_TEST_OK`.
 - Landscape/3D menu and articulated hero: passed.
@@ -19,14 +19,16 @@ Verified commit: `e00ddf3ae1c0432290a1b0083011b8b3b2d51dea`
 - Verdant Hamlet, Nara/Bram, Ancient Root Vault, relic quest, reward and save/restore: passed.
 - Day/night clock and mist/rain/storm states: passed.
 - Four transformation forms: distinct articulated charge/recovery poses, different timing, time dilation, camera zoom/orbit and sound/particle profiles: passed.
+- Ember Scar connected region: gate from Verdant Reach, volcanic collision terrain, separate lava hazards, traversable safe bridge, cave, Ashen Fire Temple, two fire enemies and temple-triggered boss: passed.
+- Cinder Warden encounter: boss defeat, one-time Ember Core/fragment reward, persistent victory state and second-form unlock: passed.
 - Android ARM64 Debug APK export and artifact upload: passed.
 
 ### Android artifact
 
-- APK: **28,892,546 bytes** (about 28.9 MB).
-- SHA-256: `ccdd53750de95853badd86d580f912a0afdac79f58b4aa98e5c8455c99d8cfd5`.
-- Source ZIP: **352,828 bytes**.
-- Source ZIP SHA-256: `c9cbf5f30f5a76cb65b88d27e60402d656524124a398c672223a99ef74eaf540`.
+- APK: **28,925,835 bytes** (about 28.9 MB).
+- SHA-256: `83d1b833d2c50be74535c1e2042a9de299d055625e4072dce07464345d78e5f2`.
+- Source ZIP: **366,488 bytes**.
+- Source ZIP SHA-256: `a4f884f638b6fca5e1c90caa4568708f9b76c8ec8932edfcca3e4d24588663c6`.
 - This is a **debug APK**, not a production-signed release package.
 
 ## Controls and camera
@@ -63,6 +65,16 @@ Verified commit: `e00ddf3ae1c0432290a1b0083011b8b3b2d51dea`
 - Nara's Root Sigil quest has active/relic-found/completed states and a one-time reward.
 - Discovery flags, quest state, chest, materials and equipment are persisted.
 
+### Ember Scar — connected volcanic region
+
+- A route gate connects Verdant Reach to Ember Scar and returns the player to the forest.
+- Volcanic basalt terrain, a collision-backed raised causeway, two separate lava hazard zones and a traversable Molten River Bridge create the traversal loop.
+- Cinder Cave and the Ashen Fire Temple provide distinct landmarks and the boss arena.
+- Two Ember Wisp enemies populate the route; entering the temple activates the Cinder Warden encounter.
+- Defeating Cinder Warden awards a one-time Ember Core and fragments, persists the victory state and unlocks transformation form two.
+- Godot emits `EMBER_SCAR_SMOKE_OK` and `EMBER_BOSS_REWARD_SMOKE_OK`, then the connected-world final `SMOKE_TEST_OK`.
+- This is the first connected volcanic vertical slice, not a finished full region; authored assets, wider routes, quests and more encounters remain.
+
 ### Progression
 
 - XP, levels, carry-over, skill/attribute points and save/restore are connected.
@@ -85,17 +97,17 @@ Verified commit: `e00ddf3ae1c0432290a1b0083011b8b3b2d51dea`
 | 1 — 3D gameplay foundation | **CI smoke-tested; phone test pending** | Verify thumb comfort, safe areas, pause/resume, thermals and extended play on the target Android device. |
 | 2 — Combat foundation | **Playable combat slice; core paths smoke-tested** | Improve enemy variety/AI, hit feel, sound/VFX quality and device balance. |
 | 3 — First transformation | **Four distinct form cinematics smoke-tested** | Review on-device presentation; refine model evolution, choreography, ability differences, story staging and authored audio/VFX. |
-| 4 — Verdant Reach | **Expanded vertical slice with Warden boss and Hamlet/Vault quest loop** | Enlarge the forest footprint; add secrets, quests, NPC dialogue, more enemies and finished environment art/audio. |
+| 4 — Verdant Reach | **Expanded vertical slice with Warden boss and Hamlet/Vault quest loop; connected to Ember Scar** | Enlarge the forest footprint; add secrets, quests, NPC dialogue, more enemies and finished environment art/audio. |
 | 5 — Character progression | **Core progression/equipment loop implemented** | Expand crafting, loot variety, skill effects, long-term balance and content rewards. |
-| 6 — World expansion | **Not started** | Ember Scar, Frostveil, Drowned Mire and Hollow Citadel still need to be built and connected. |
+| 6 — World expansion | **First connected region Ember Scar implemented and smoke-tested** | Frostveil, Drowned Mire and Hollow Citadel still need to be built and connected; Ember Scar needs more quests, routes and art polish. |
 | 7 — Advanced transformations and bosses | **Partial foundation only** | Unique combat abilities for each form, later transformation evolution and remaining boss roster/cinematics remain. |
 | 8 — Final polish and optimization | **Foundation pass started; production polish not done** | Replace procedural prototypes with production assets, accessibility, measured performance, thermal/memory profiling and stability passes. |
-| 9 — Final Android delivery | **Not started** | Build #191 is debug-signed, not a release-signed APK/AAB; release QA and distribution remain. |
+| 9 — Final Android delivery | **Debug APK builds are reproducible; release delivery not started** | Build #197 is debug-signed, not a release-signed APK/AAB; release QA and distribution remain. |
 
 ## Known limitations
 
 1. The hero, equipment, villagers, environments and many effects remain procedural prototypes rather than final production art.
-2. Verdant Reach is one expanded vertical slice, not a complete open world; the other four regions remain unbuilt.
+2. Verdant Reach and Ember Scar are connected vertical slices, not a complete open world; Frostveil, Drowned Mire and Hollow Citadel remain unbuilt.
 3. The four transformations have distinct cinematic motion profiles, but their complete separate ability trees/combat identities are not finished.
 4. A full authored soundtrack, complete recorded voice/audio set, bespoke NPC dialogue trees and cinematic narrative sequences remain incomplete.
 5. No physical-device test has been performed. Stable 60 FPS is a target, **not a measured result**.
@@ -104,8 +116,8 @@ Verified commit: `e00ddf3ae1c0432290a1b0083011b8b3b2d51dea`
 
 ## Next acceptance gates
 
-1. Install build #191 on the target Android phone; inspect controls, camera, menus, combat feel, all four transformations and safe-area fit.
+1. Install build #197 on the target Android phone; inspect controls, camera, menus, combat feel, all four transformations, Ember hazards and boss pacing, and safe-area fit.
 2. Test the full Verdant Reach → Hamlet → Root Vault quest and verify save/reload on the phone.
 3. Profile FPS, heat, battery and memory on the actual device; do not claim 60 FPS until measured.
-4. Expand the next world region (Ember Scar) as a connected playable slice, then add its enemies, quest and boss rather than declaring the whole world complete.
+4. Build Frostveil as the next connected playable slice with its own traversal identity, enemies, quest and boss; then continue with Drowned Mire and Hollow Citadel.
 5. Continue production art/audio, ability differentiation, cleanup of the two ObjectDB leaks and release QA.
