@@ -240,6 +240,7 @@ jobs:
           # Emit the exact imported-hero stance branch before the runtime smoke test.
           # Smoke assertions intentionally wait for landing transitions before checking weapon-ready idles.
           python3 patches/production_forest_asset_integration.py
+          python3 patches/advanced_melee_windows.py
 
       - name: Run source structure tests
         run: python -m unittest discover -s tests -v
