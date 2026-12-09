@@ -87,6 +87,7 @@ jobs:
           python3 patches/enemy_attack_telegraphs.py
           python3 patches/progression_inventory_skills.py
           python3 patches/world_atmosphere_cycle.py
+          python3 patches/verdant_reach_quest_content.py
           echo "Imported $(wc -l < "$RUNNER_TEMP/source-file-list.txt") verified source entries."
 
       - name: Set up Python
