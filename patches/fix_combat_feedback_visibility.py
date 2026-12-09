@@ -94,7 +94,40 @@ def main() -> None:
 \t\tquit(1)
 \t\treturn
 '''
-    smoke = replace_once(smoke, old_block, new_block, "split combat audio diagnostics")
+    diagnostic_block = '''\tvar audio_bank: Dictionary = player.get("_combat_audio_bank")
+\tvar audio_voices: Array = player.get("_combat_audio_players")
+\tprint("COMBAT_AUDIO_DIAGNOSTIC damage=", found_damage_number, " sounds=", audio_bank.size(), " voices=", audio_voices.size(), " current_scene=", get_tree().current_scene != null)
+\tif not found_damage_number or audio_bank.size() < 7 or audio_voices.size() < 4:
+\t\tpush_error("Combat hits must show floating true-damage numbers and initialize the seven-sound, four-voice audio bank.")
+\t\tinstance.queue_free()
+\t\tquit(1)
+\t\treturn
+'''
+    new_diagnostic_block = '''\tvar audio_bank: Dictionary = player.get("_combat_audio_bank")
+\tvar audio_voices: Array = player.get("_combat_audio_players")
+\tvar all_damage_labels := instance.find_children("CombatDamageNumber", "Label3D", true, false)
+\tvar damage_label_values := PackedStringArray()
+\tfor label in all_damage_labels:
+\t\tdamage_label_values.append(str(label.text))
+\tprint("COMBAT_AUDIO_DIAGNOSTIC damage_found=", found_damage_number, " labels=", damage_label_values, " sounds=", audio_bank.size(), " voices=", audio_voices.size(), " effect_parent=", player.get_parent().name)
+\tif not found_damage_number:
+\t\tpush_error("A confirmed combat hit did not leave its floating true-damage label in the world tree.")
+\t\tinstance.queue_free()
+\t\tquit(1)
+\t\treturn
+\tif audio_bank.size() < 7 or audio_voices.size() < 4:
+\t\tpush_error("The combat audio bank must initialize seven sounds and four concurrent voices.")
+\t\tinstance.queue_free()
+\t\tquit(1)
+\t\treturn
+'''
+    if diagnostic_block in smoke:
+        smoke = replace_once(smoke, diagnostic_block, new_diagnostic_block, "split existing combat audio diagnostic")
+    elif old_block in smoke:
+        smoke = replace_once(smoke, old_block, new_block, "split combat audio diagnostics")
+    elif new_diagnostic_block not in smoke:
+        raise SystemExit("Could not locate either recognized version of the combat audio smoke block.")
+
     SMOKE.write_text(smoke, encoding="utf-8")
     print("COMBAT_DAMAGE_LABEL_TARGET_ATTACHMENT_OK")
     print("COMBAT_AUDIO_DIAGNOSTICS_SPLIT_OK")
