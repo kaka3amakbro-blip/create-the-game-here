@@ -584,8 +584,8 @@ def patch_legacy_structure_tests() -> None:
     old_version = "        self.assertIn('save_version\", 2', save_manager)\n"
     new_version = "        self.assertIn('save_version\", 3', save_manager)\n        self.assertIn('progression_data.duplicate(true)', save_manager)\n"
     source = replace_once(source, old_version, new_version, "save version 3 regression expectations")
-    old_xp = "        self.assertIn('player.experience = maxi(0, int(saved[\\"experience\\"]))', world)\n"
-    new_xp = "        self.assertIn('player.restore_progression({\\"total_experience\\": int(saved.get(\\"experience\\", 0))})', world)\n        self.assertIn('player.progression.to_save_data()', world)\n"
+    old_xp = '        self.assertIn(\'player.experience = maxi(0, int(saved["experience"]))\', world)\\n'
+    new_xp = '        self.assertIn(\'player.restore_progression({"total_experience": int(saved.get("experience", 0))})\', world)\\n        self.assertIn("player.progression.to_save_data()", world)\\n'
     source = replace_once(source, old_xp, new_xp, "legacy experience migration regression expectations")
     path.write_text(source, encoding="utf-8")
     print("LEGACY_STRUCTURE_TESTS_UPDATED_FOR_VERSION_3_PROGRESSION_MIGRATION")
