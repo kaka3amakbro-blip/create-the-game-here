@@ -61,6 +61,8 @@ class FormSignatureAbilityTests(unittest.TestCase):
         self.assertIn('await physics_frame', self.smoke)
         self.assertIn('var signature_target := stalker_scene.instantiate() as RiftStalker', self.smoke)
         self.assertIn('var probe_targets: Array = player._collect_signature_targets', self.smoke)
+        self.assertIn('signature_target.add_to_group("enemies")', self.smoke)
+        self.assertIn('var probe_center: Vector3 = signature_target.global_position + Vector3.UP * 0.9', self.smoke)
         self.assertIn('probe_targets.has(signature_target)', self.smoke)
         self.assertIn('player.call("_rift_burst")', self.smoke)
         self.assertIn("signature_target.health >= health_before_signature", self.smoke)
