@@ -217,7 +217,7 @@ def main() -> None:
     )
     locale = replace_once(
         locale,
-        '"settings_title": "Game Settings", "sensitivity": "Camera Sensitivity", "vibration": "Vibration",',
+        '"settings_title": "Game Settings", "sensitivity": "Camera sensitivity", "vibration": "Vibration",',
         '"settings_title": "Game Settings", "sensitivity": "Camera Sensitivity", "vibration": "Vibration", "graphics_quality": "Graphics Quality", "quality_performance": "Performance", "quality_balanced": "Balanced", "quality_high": "High", "frame_limit": "Frame Limit", "performance_monitor": "Frame-time Monitor",',
         "English quality labels",
     )
