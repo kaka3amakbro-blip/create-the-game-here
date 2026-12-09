@@ -1,59 +1,46 @@
 # ECHOES OF THE RIFT — أصداء الصدع
 
-A Godot 4 Android action-RPG in active development on `game-dev/phase-0-foundation`.
+An original 3D third-person action RPG for Android, developed on the quality-overhaul branch with a Godot 4.7.2 Mobile-renderer pipeline.
 
-## Latest successful build — #191
+## Latest verified build — #234
 
-[Open the successful GitHub Actions run](https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48286040126).
+Build: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48311773278
 
-- 113 source regression tests passed.
-- Clean Godot 4.7.2 import and full headless gameplay smoke test passed, ending with `SMOKE_TEST_OK`.
-- Android ARM64 Debug APK export, signing check and artifact upload passed.
-- APK size: **28,892,546 bytes**.
-- APK SHA-256: `ccdd53750de95853badd86d580f912a0afdac79f58b4aa98e5c8455c99d8cfd5`.
-- Source ZIP SHA-256: `c9cbf5f30f5a76cb65b88d27e60402d656524124a398c672223a99ef74eaf540`.
+- Branch: game-dev/quality-overhaul
+- Commit: 607d6011c8db261015aa95fc38fc15afd45f0e04
+- 125 source regression tests, 3 quality-pipeline tests and 4 production-nature tests passed.
+- Godot 4.7.2 clean import and 18 original Quaternius Standard glTF nature assets imported successfully.
+- Production hero smoke passed: skinned 65-bone humanoid, 43 imported animation clips, locomotion, attacks, dodge, hit, jump/land, weapon hand mounts and four transformation silhouettes.
+- Forest runtime smoke passed: 70 spatial MultiMesh batches, 575 instances across 18 unique models, 127 tree instances, 42 rock instances, 169 collision shapes and zero procedural tree/rock fallbacks.
+- Full gameplay smoke passed, including connected Verdant Reach and Ember Scar, Cinder Warden, combat, equipment, quests, progression, save flow and four transformation cinematics.
+- Android ARM64 Debug APK exported, verified and uploaded with a source snapshot.
 
-Automated smoke tests validate the listed game systems and scene wiring. They do not replace installing and playing on the target Android phone. Stable 60 FPS, heat, battery and long-session memory use are not measured. Godot still reports two ObjectDB instances leaked at headless shutdown.
+### Download the Android build
 
-## Implemented gameplay slice
+GitHub Actions artifact (APK + source snapshot + diagnostics):
+https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48311773278/artifacts/16291440761
 
-- Genuine 3D third-person player, follow camera, free look and pinch zoom.
-- Landscape Android HUD, right-side movement joystick, left-side combat cluster and expandable More panel.
-- Camera-aware target lock-on, melee/ranged enemies, telegraphs, guard, dodge invulnerability and parry counter.
-- Six weapon classes, three armour sets, unlocks/upgrades and persistent equipment; bow uses a real 3D ray query.
-- Floating damage numbers, mobile-capped sparks, emissive impact ring, seven synthesized combat sounds, camera shake and guarded hit-stop.
-- Verdant Reach bridge, Whispering Grove, Riftfall Cascade, Canopy Watchtower and three persistent discovery rewards.
-- Three-phase Ancient Verdant Warden boss with attack telegraphs and exposed-core damage window.
-- Day/night cycle, mist/rain/storm states and persisted clock/weather.
-- Aerin herbalist, gathering, treasure and herb quest.
-- Verdant Hamlet with four walkable procedural houses, well, forge, Nara and Bram; Ancient Root Vault with enemies, portal, Root Sigil chest and Nara's quest.
-- XP, level-ups, six skill branches, four attributes, inventory, materials, loot, save/restore and mobile progression UI.
-- Procedural articulated hero prototype with 20-bone Skeleton3D, bone-attached armour and first animation pass.
-- Four transformation forms with distinct charge/recovery poses, timing, time dilation, zoom/orbit and audio/particle profiles; these are initial cinematic prototypes, not final authored cinematics.
+The artifact is a debug build, not a production-signed release. GitHub keeps it until 23 December 2026.
 
-## Controls and platform
+## Quality improvements now integrated
 
-- Android landscape fullscreen; Android ARM64 debug export is automated through GitHub Actions.
-- Right joystick for movement; left-side combat controls; expandable panel for advanced actions.
-- Target phone touch comfort, safe-area layout, pause/resume and extended stability still need hands-on testing.
+- Production hero source: Quaternius rigged humanoid with 65 bones and a shared skeleton matching the animation library.
+- Animation source: 43 imported humanoid clips. The playable hero is wired to locomotion, attacks, dodge, hit reaction, jump/land and transformation animation states.
+- Original CC0 nature kit: 18 standard glTF models with their original binary geometry and texture dependencies, all pinned and hash-verified.
+- Forest rendering: spatial MultiMesh batches group repeated models into 70 tested draw batches rather than spawning hundreds of separate visible mesh nodes.
+- Collision: tree trunks and rocks receive collision shapes; the smoke test verified 169 shapes and zero procedural fallback trees/rocks.
+- Existing mobile gameplay, touch controls, landscape presentation, combat, progression and save systems remain part of the tested build.
 
-## Roadmap status
+## Engine and platform
 
-- Phase 0 foundation: CI accepted.
-- Phase 1 third-person foundation: smoke-tested, device test pending.
-- Phase 2 combat: core slice implemented and smoke-tested.
-- Phase 3 transformations: four distinct first-pass cinematics smoke-tested; unique abilities and final cinematic polish remain.
-- Phase 4 Verdant Reach: expanded vertical slice, Hamlet/Vault quest loop and Warden boss smoke-tested; region is not complete.
-- Phase 5 progression: core XP/skills/attributes/equipment implemented; more crafting/content/balance remain.
-- Phase 6 other regions: not started (Ember Scar, Frostveil, Drowned Mire, Hollow Citadel).
-- Phase 7 advanced forms and remaining bosses: not complete.
-- Phase 8 final art, audio, optimization and QA: not complete.
-- Phase 9 production release signing and distribution: not started.
+Godot 4.7.2 Stable with the Mobile renderer remains the selected production engine. The deciding criteria are the working Android ARM64 cloud-export pipeline, reliable import/test/export automation and the ability to target the Adreno 640-class Android device. The quality bottleneck is now production content and optimization, not the engine's name.
 
-## Build from an Android phone
+Target device: Realme X2 Pro, Android 11. The owner has no desktop development machine; repository work and builds are automated through GitHub Actions.
 
-Open **Actions → ECHOES OF THE RIFT — Godot Android Build**. GitHub Actions reconstructs the source, applies the tracked patches, downloads the pinned Godot engine and export templates, runs Python/Godot tests, exports an Android ARM64 Debug APK and uploads diagnostics plus a source snapshot.
+## Current scope and remaining work
 
-## Honest status
+The current playable slice includes Verdant Reach and a connected Ember Scar vertical slice. Frostveil, Drowned Mire and Hollow Citadel are not complete. The four transformation cinematics have first-pass distinct silhouettes and timing, but their full form-specific ability trees and bespoke choreography remain in progress.
 
-This is a growing playable foundation and several tested vertical slices, **not the complete open-world game described in the master prompt**. The other regions, full quest roster, remaining boss encounters, complete form-specific combat abilities, production art/animation, full soundtrack/voice set, measured 60 FPS certification, on-device QA and release-signed APK/AAB remain incomplete.
+Still required: more authored armor and character customization, unique enemy and boss models/animations, larger region content, quest and NPC breadth, authored audio/music, deeper combat animation and hit timing, device-side visual review, performance/thermal/memory measurements, cleanup of four ObjectDB leaks, release signing and final Android QA.
+
+CI smoke tests do not replace playing the APK on the actual phone. Stable 60 FPS is a target, not a measured result. This is not yet the complete open-world game in the master prompt.
