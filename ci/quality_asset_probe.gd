@@ -33,7 +33,7 @@ func _run_probe() -> void:
 		push_error("Animation library contains fewer than 20 imported clips.")
 		quit(1)
 		return
-	if str(hero_metrics.get("bone_signature", "")) != str(animation_metrics.get("bone_signature", "")):
+	if hero_metrics.get("bone_names", []) != animation_metrics.get("bone_names", []):
 		push_error("Hero and animation library skeleton bone names/order differ.")
 		quit(1)
 		return
@@ -57,14 +57,12 @@ func _inspect_scene(path: String, label: String) -> Dictionary:
 		"animations": 0,
 		"animation_names": [],
 		"bone_names": [],
-		"bone_signature": "",
 		"skeleton_paths": [],
 		"animation_player_paths": [],
 		"animation_root_paths": [],
 		"animation_tracks": []
 	}
 	_walk(instance, instance, metrics)
-	metrics["bone_signature"] = "|".join(metrics["bone_names"])
 	print(
 		"QUALITY_ASSET_PROBE ", label,
 		" meshes=", metrics["meshes"],
