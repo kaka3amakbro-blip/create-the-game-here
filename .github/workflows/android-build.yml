@@ -155,6 +155,7 @@ jobs:
             printf '%s\n' 'quaternius_humanoid_animations,assets/vendor/quaternius/universal-animation-library.glb,Quaternius Universal Animation Library via pinned public mirror,CC0 1.0 Universal,Imported and clip-validated; retargeting pending' >> assets/asset_manifest.csv
           fi
           python3 ci/verify_quality_assets.py
+          python3 patches/production_hero_integration.py
 
       - name: Run source structure tests
         run: python -m unittest discover -s tests -v
@@ -274,6 +275,14 @@ jobs:
           timeout 90s godot --headless --path . --script ci/quality_asset_probe.gd 2>&1 | tee production-asset-probe.log
           grep -q 'QUALITY_ASSET_PROBE_OK' production-asset-probe.log
 
+      - name: Run production hero animation and attachment smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          timeout 90s godot --headless --path . --script ci/production_hero_smoke.gd 2>&1 | tee production-hero-smoke.log
+          grep -q 'PRODUCTION_HERO_RUNTIME_SMOKE_OK' production-hero-smoke.log
+
       - name: Run Godot scene smoke test
         shell: bash
         run: |
@@ -326,6 +335,7 @@ jobs:
             godot-smoke.log
             godot-export.log
             production-asset-probe.log
+            production-hero-smoke.log
             docs/phase-status.md
             docs/complete-master-game-prompt.txt
           if-no-files-found: warn
