@@ -342,7 +342,7 @@ func update_enemy_health(current: float, maximum: float, display_name: String = 
     feedback_source = combat_feedback_test.read_text(encoding="utf-8")
     feedback_source = replace_once(
         feedback_source,
-        'self.assertIn("_spawn_combat_hit_feedback(target as Node3D, burst_direction, true)", source)',
+        'self.assertIn("_spawn_combat_hit_feedback(target as Node3D, burst_direction, true, 42.0 + float(form) * 9.0)", source)',
         'self.assertIn("_apply_signature_damage(target, 51.0, direction, 7.2)", source)\n'
         '        self.assertIn("_spawn_combat_hit_feedback(target, push_direction, true, damage)", source)',
         "legacy Rift Burst impact assertion",
