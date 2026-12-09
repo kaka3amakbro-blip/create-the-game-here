@@ -104,6 +104,11 @@ jobs:
           gzip -dc "$RUNNER_TEMP/verdant-warden-tests.py.gz" > tests/test_verdant_warden_boss.py
           python3 patches/verdant_warden_boss.py
           python3 patches/verdant_hamlet_dungeon.py
+          cat ci-payloads/visual-foundation-revamp/part-*.txt > "$RUNNER_TEMP/visual-foundation-revamp.tar.gz.b64"
+          base64 --decode "$RUNNER_TEMP/visual-foundation-revamp.tar.gz.b64" > "$RUNNER_TEMP/visual-foundation-revamp.tar.gz"
+          echo "b21154c8052080de90b2b279e84622e98397247693d3043c809552f3ec72f32a  $RUNNER_TEMP/visual-foundation-revamp.tar.gz" | sha256sum --check -
+          tar -xzf "$RUNNER_TEMP/visual-foundation-revamp.tar.gz" -C "$GITHUB_WORKSPACE"
+          python3 patches/visual_foundation_revamp.py
 
       - name: Set up Python
         uses: actions/setup-python@v5
