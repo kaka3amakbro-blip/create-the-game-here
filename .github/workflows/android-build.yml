@@ -91,6 +91,19 @@ jobs:
           python3 patches/equipment_weapon_system.py
           echo "Imported $(wc -l < "$RUNNER_TEMP/source-file-list.txt") verified source entries."
 
+      - name: Restore and apply Verdant Warden boss patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p patches tests
+          base64 --decode ci-payloads/verdant_warden_boss.py.gz.b64 > "$RUNNER_TEMP/verdant-warden-patch.py.gz"
+          echo "7542e9ed2a31654cffe3f081464e1bd43757f44a37afd76af7803b32548cb5f0  $RUNNER_TEMP/verdant-warden-patch.py.gz" | sha256sum --check -
+          gzip -dc "$RUNNER_TEMP/verdant-warden-patch.py.gz" > patches/verdant_warden_boss.py
+          base64 --decode ci-payloads/test_verdant_warden_boss.py.gz.b64 > "$RUNNER_TEMP/verdant-warden-tests.py.gz"
+          echo "836051c2ef6718381f46316d4b694c455ff72e901965a7fe7feec0101894e64d  $RUNNER_TEMP/verdant-warden-tests.py.gz" | sha256sum --check -
+          gzip -dc "$RUNNER_TEMP/verdant-warden-tests.py.gz" > tests/test_verdant_warden_boss.py
+          python3 patches/verdant_warden_boss.py
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -236,7 +249,7 @@ jobs:
           set -euo pipefail
           test -s project.godot
           mkdir -p build
-          zip -qr build/echoes-of-the-rift-source.zip . -x './.git/*' './.godot/*' './build/*' './source-b64/*' './prompt-parts/*' './gameplay-patch-b64/*' './phase3-patch-b64/*' './equipment-system-bundle-b64-v4/*' './equipment-system-bundle-b64-v3/*' './equipment-system-bundle-b64-v2/*' './equipment-system-bundle-b64-v5/*' './equipment-system-bundle-b64/*' './patches/*.patch.gz'
+          zip -qr build/echoes-of-the-rift-source.zip . -x './.git/*' './.godot/*' './build/*' './source-b64/*' './prompt-parts/*' './gameplay-patch-b64/*' './phase3-patch-b64/*' './equipment-system-bundle-b64-v4/*' './equipment-system-bundle-b64-v3/*' './equipment-system-bundle-b64-v2/*' './equipment-system-bundle-b64-v5/*' './equipment-system-bundle-b64/*' './ci-payloads/*' './patches/*.patch.gz'
           test -s build/echoes-of-the-rift-source.zip
           unzip -tq build/echoes-of-the-rift-source.zip
 
