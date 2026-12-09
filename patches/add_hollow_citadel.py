@@ -1093,15 +1093,15 @@ def patch_world() -> None:
 		in_frostveil = false
 		in_ember_scar = false
 ''', "make loaded Hollow Citadel the exclusive active region")
-    source = replace_once(source,
-        '''\tif in_drowned_mire and world_atmosphere != null:
+    mire_style_anchor = '''\tif in_drowned_mire and world_atmosphere != null:
 \t\tworld_atmosphere.set_region_style("mire")
-''',
-        '''\tif in_drowned_mire and world_atmosphere != null:
-		world_atmosphere.set_region_style("mire")
-	if in_hollow_citadel and world_atmosphere != null:
-		world_atmosphere.set_region_style("citadel")
-''', "restore citadel atmosphere on load")
+'''
+    mire_style_count = source.count(mire_style_anchor)
+    if mire_style_count != 2:
+        raise SystemExit(f"Expected two Drowned Mire atmosphere anchors in the region builders; found {mire_style_count}.")
+    source = source.replace(mire_style_anchor, mire_style_anchor + '''\tif in_hollow_citadel and world_atmosphere != null:
+\t\tworld_atmosphere.set_region_style("citadel")
+''')
     builder = '''func _spawn_hollow_citadel(saved_quests: Dictionary = {}) -> void:
 	var saved_discoveries: Variant = saved_quests.get("discovered_landmarks", {})
 	var saved_chests: Variant = saved_quests.get("opened_chests", {})
