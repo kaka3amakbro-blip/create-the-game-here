@@ -1570,7 +1570,7 @@ class DrownedMireRegionTests(unittest.TestCase):
 
     def test_mire_atmosphere_and_weather_are_region_specific(self):
         atmosphere = (ROOT / "scripts/systems/world_atmosphere.gd").read_text(encoding="utf-8")
-        for marker in ('"mire"', '"mire_fog"', '"spore_drift"', "MireSporeParticles", "region_style == \"mire\"", "weather_id == \"spore_drift\""):
+        for marker in ('"mire"', '"mire_fog"', '"spore_drift"', "MireSporeParticles", 'region_style == "mire"', 'weather_id == "spore_drift"'):
             self.assertIn(marker, atmosphere)
 
     def test_boss_has_three_distinct_phase_attacks_and_exposure(self):
