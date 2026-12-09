@@ -278,7 +278,9 @@ def main() -> None:
         raise SystemExit("Could not locate the existing Rift Burst ability block.")
     if "func _cast_earthbreaker() -> void:" not in player:
         player = player[:start] + ABILITY_METHODS + player[end:]
-        PLAYER.write_text(player, encoding="utf-8")
+    # Keep the knockback direction explicitly typed for Godot's static analyzer.
+    player = player.replace("var impulse := push_direction", "var impulse: Vector3 = push_direction")
+    PLAYER.write_text(player, encoding="utf-8")
 
     hud = HUD.read_text(encoding="utf-8")
     if "func update_special_ability(active_form: int) -> void:" not in hud:
@@ -334,6 +336,28 @@ func update_enemy_health(current: float, maximum: float, display_name: String = 
         "English signature ability labels",
     )
     LOCALE.write_text(locale, encoding="utf-8")
+
+    # Keep older regression checks aligned with the shared impact/knockback helpers.
+    combat_feedback_test = ROOT / "tests/test_combat_hit_feedback.py"
+    feedback_source = combat_feedback_test.read_text(encoding="utf-8")
+    feedback_source = replace_once(
+        feedback_source,
+        'self.assertIn("_spawn_combat_hit_feedback(target as Node3D, burst_direction, true)", source)',
+        'self.assertIn("_apply_signature_damage(target, 51.0, direction, 7.2)", source)\n'
+        '        self.assertIn("_spawn_combat_hit_feedback(target, push_direction, true, damage)", source)',
+        "legacy Rift Burst impact assertion",
+    )
+    combat_feedback_test.write_text(feedback_source, encoding="utf-8")
+
+    typing_test = ROOT / "tests/test_locale_and_player_typing.py"
+    typing_source = typing_test.read_text(encoding="utf-8")
+    typing_source = replace_once(
+        typing_source,
+        'self.assertRegex(source, re.compile(r"^\s*var\s+away\s*=", re.MULTILINE))',
+        'self.assertRegex(source, re.compile(r"^\s*var\s+impulse\s*:\s*Vector3\s*=\s*push_direction", re.MULTILINE))',
+        "legacy away-vector declaration assertion",
+    )
+    typing_test.write_text(typing_source, encoding="utf-8")
 
     smoke = SMOKE.read_text(encoding="utf-8")
     anchor = '''	# Stop one active voice and release every synthesized WAV resource before shutdown.
