@@ -231,6 +231,7 @@ jobs:
           python3 ci-payloads/fix_core_hero_forward_anchor.py
           # Print the actual hero source block if its generated-node names differ from the patch baseline.
           python3 patches/core_feel_overhaul.py
+          python3 ci-payloads/fix_heavy_finisher_priority.py
           python3 patches/production_forest_asset_integration.py
 
       - name: Run source structure tests
