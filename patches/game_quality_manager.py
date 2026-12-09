@@ -13,9 +13,9 @@ MANAGER_SOURCE = '''extends Node
 
 const SETTINGS_PATH: String = "user://echoes_of_the_rift_quality.cfg"
 const PRESETS: Dictionary = {
-	"performance": {"scale": 0.78, "particles": 0.52, "directional_shadows": false},
-	"balanced": {"scale": 0.88, "particles": 0.78, "directional_shadows": true},
-	"high": {"scale": 1.0, "particles": 1.0, "directional_shadows": true}
+	"performance": {"scale": 0.67, "particle_scale": 0.55, "directional_shadows": false},
+	"balanced": {"scale": 0.78, "particle_scale": 0.78, "directional_shadows": true},
+	"high": {"scale": 1.0, "particle_scale": 1.0, "directional_shadows": true}
 }
 
 var active_preset: String = "balanced"
@@ -107,11 +107,22 @@ func apply_to_scene(root: Node) -> void:
 	while not pending.is_empty():
 		var node: Node = pending.pop_back()
 		if node is GPUParticles3D:
-			(node as GPUParticles3D).amount_ratio = float(preset["particles"])
+			_apply_particle_budget(node as GPUParticles3D, float(preset["particle_scale"]))
 		elif node is DirectionalLight3D:
 			(node as DirectionalLight3D).shadow_enabled = bool(preset["directional_shadows"])
 		for child: Node in node.get_children():
 			pending.append(child)
+
+
+func _apply_particle_budget(particles: GPUParticles3D, ratio: float) -> void:
+	if not particles.has_meta("quality_base_particle_amount"):
+		particles.set_meta("quality_base_particle_amount", particles.amount)
+	var base_amount: int = int(particles.get_meta("quality_base_particle_amount"))
+	var desired_amount: int = 0 if base_amount <= 0 else maxi(8, roundi(float(base_amount) * clampf(ratio, 0.1, 1.0)))
+	# amount_ratio only changes emission density and does not reduce allocated GPU work.
+	# Scaling amount changes the actual workload; selecting a preset may restart each emitter once.
+	if particles.amount != desired_amount:
+		particles.amount = desired_amount
 
 
 func _apply_to_current_scene() -> void:
