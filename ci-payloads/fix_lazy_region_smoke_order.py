@@ -9,6 +9,9 @@ OLD_FROST = '''\tvar frost_region := instance.get_node_or_null("FrostveilRegion"
 \tvar frost_boss: Variant = null
 \tif frost_region != null:
 \t\tfrost_boss = frost_region.get("boss")
+\tvar frost_boss: Variant = null
+\tif frost_region != null:
+\t\tfrost_boss = frost_region.get("boss")
 \tvar frost_gate := instance.get_node_or_null("FrostveilGate") as Node3D
 \tif frost_region == null or frost_gate == null or frost_region.ice_hazard_count < 2 or frost_region.chest == null or frost_region.return_portal == null or frost_region.castle_altar == null or frost_region.scout == null:
 \t\tpush_error("Frostveil is missing its connected gate, cracked ice, village scout, cache, return portal or citadel altar.")
