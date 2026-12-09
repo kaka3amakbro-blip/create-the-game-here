@@ -134,7 +134,7 @@ func _apply_to_current_scene() -> void:
 func _on_runtime_node_added(node: Node) -> void:
 	var preset: Dictionary = PRESETS.get(active_preset, PRESETS["balanced"])
 	if node is GPUParticles3D:
-		(node as GPUParticles3D).amount_ratio = float(preset["particles"])
+		_apply_particle_budget(node as GPUParticles3D, float(preset["particle_scale"]))
 	elif node is DirectionalLight3D:
 		(node as DirectionalLight3D).shadow_enabled = bool(preset["directional_shadows"])
 
