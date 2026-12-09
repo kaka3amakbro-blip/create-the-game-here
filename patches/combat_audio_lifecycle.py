@@ -127,6 +127,7 @@ def main() -> None:
         "func _exit_tree() -> void:",
         "_transformation_audio_players.append(player)",
         "_on_transformation_audio_finished.bind(player)",
+        "COMBAT_AUDIO_RESOURCES_RELEASED",
     ):
         if marker not in player_check:
             raise SystemExit(f"Missing combat audio lifecycle implementation: {marker}")
@@ -134,7 +135,6 @@ def main() -> None:
         "COMBAT_AUDIO_LIFECYCLE_SMOKE_OK",
         "audio_voice_streams_before_release <= 0",
         "remaining_voice_streams != 0",
-        "COMBAT_AUDIO_RESOURCES_RELEASED",
     ):
         if marker not in smoke_check:
             raise SystemExit(f"Missing audio cleanup runtime assertion: {marker}")
