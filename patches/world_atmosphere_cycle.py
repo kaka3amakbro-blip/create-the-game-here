@@ -269,7 +269,7 @@ def patch_hud() -> None:
 \tatmosphere_label.add_theme_color_override("font_color", Color(0.81, 0.91, 0.94, 0.92))
 \troot.add_child(atmosphere_label)
 
-\tenemy_bar := ProgressBar.new()
+\tvar enemy_bar := ProgressBar.new()
 ''', "HUD world time and weather label")
     source = replace_once(source, "func update_inventory(items: Dictionary) -> void:\n", '''func update_atmosphere(hour: float, period: String, weather_id: String) -> void:
 \tif atmosphere_label == null:
