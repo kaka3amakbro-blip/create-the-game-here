@@ -326,7 +326,7 @@ def main() -> None:
             )
         indent = lines[candidates[0]][:len(lines[candidates[0]]) - len(lines[candidates[0]].lstrip())]
         lines[candidates[0]] = indent + f'self.assertIn("{expected_feedback}", source)'
-        feedback_test_path.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+        feedback_test_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     player_source = PLAYER.read_text(encoding="utf-8")
     for marker in (
