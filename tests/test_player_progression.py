@@ -64,11 +64,11 @@ class PlayerProgressionTests(unittest.TestCase):
         source = (ROOT / "tests/godot_smoke.gd").read_text(encoding="utf-8")
         for phrase in (
             "PROGRESSION_SMOKE_OK",
-            "grant_progression_reward(240",
+            "grant_progression_reward(250",
             'unlock_progression_skill("swift_step")',
             'upgrade_progression_attribute("vitality")',
             "restored_progression.restore(progression_snapshot)",
-            "ProgressionPanel/ProgressionScroll/VBoxContainer/SkillButtons",
+            "ProgressionPanel/ProgressionScroll/ProgressionColumn/SkillButtons",
         ):
             self.assertIn(phrase, source)
 
