@@ -44,6 +44,21 @@ def main() -> None:
             raise SystemExit(f"Expected one energy blade runtime assertion, found {smoke.count(diagnostic_anchor)}.")
         smoke = smoke.replace(diagnostic_anchor, diagnostic_print + diagnostic_anchor, 1)
         (ROOT / "ci/production_hero_smoke.gd").write_text(smoke, encoding="utf-8")
+    hero_lines = hero.splitlines()
+    update_start = next((i for i, line in enumerate(hero_lines) if line.startswith("func _update_imported_animation")), -1)
+    update_end = next((i for i in range(update_start + 1, len(hero_lines)) if hero_lines[i].startswith("func ")), len(hero_lines)) if update_start >= 0 else -1
+    setter_start = next((i for i, line in enumerate(hero_lines) if line.startswith("func set_equipped_weapon")), -1)
+    setter_end = next((i for i in range(setter_start + 1, len(hero_lines)) if hero_lines[i].startswith("func ")), len(hero_lines)) if setter_start >= 0 else -1
+    print("HERO_SET_WEAPON_FUNCTION_BEGIN")
+    if setter_start >= 0:
+        for index in range(setter_start, setter_end):
+            print(f"{index + 1}: {hero_lines[index]}")
+    print("HERO_SET_WEAPON_FUNCTION_END")
+    print("HERO_UPDATE_IMPORTED_ANIMATION_FUNCTION_BEGIN")
+    if update_start >= 0:
+        for index in range(update_start, update_end):
+            print(f"{index + 1}: {hero_lines[index]}")
+    print("HERO_UPDATE_IMPORTED_ANIMATION_FUNCTION_END")
     for label, content, tokens in [
         ("HERO_WEAPON_STANCE_DIAGNOSTIC", hero, ("rift_blade", "Spell_Simple_Idle", "Sword_Idle", "weapon_ready", "_equipped_weapon_id")),
         ("SMOKE_WEAPON_STANCE_DIAGNOSTIC", smoke, ("rift_blade", "energy blade", "Spell_Simple_Idle", "set_equipped_weapon")),
