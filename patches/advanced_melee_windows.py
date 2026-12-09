@@ -310,13 +310,23 @@ def main() -> None:
 
     feedback_test_path = ROOT / "tests/test_combat_hit_feedback.py"
     feedback_test = feedback_test_path.read_text(encoding="utf-8")
-    old_feedback_assertion = '        self.assertIn("_spawn_combat_hit_feedback(target as Node3D, attack_direction, heavy, damage)", source)\\n'
-    new_feedback_assertion = '        self.assertIn("_spawn_combat_hit_feedback(target_node as Node3D, forward, _melee_attack_is_heavy, _melee_attack_damage)", source)\\n'
-    if new_feedback_assertion not in feedback_test:
-        if feedback_test.count(old_feedback_assertion) != 1:
-            raise SystemExit("Could not locate the legacy immediate-melee feedback assertion.")
-        feedback_test = feedback_test.replace(old_feedback_assertion, new_feedback_assertion, 1)
-        feedback_test_path.write_text(feedback_test, encoding="utf-8")
+    expected_feedback = '_spawn_combat_hit_feedback(target_node as Node3D, forward, _melee_attack_is_heavy, _melee_attack_damage)'
+    if expected_feedback not in feedback_test:
+        lines = feedback_test.splitlines()
+        candidates = [
+            index for index, line in enumerate(lines)
+            if "self.assertIn(" in line
+            and "_spawn_combat_hit_feedback(" in line
+            and "target as Node3D, attack_direction" in line
+        ]
+        if len(candidates) != 1:
+            raise SystemExit(
+                "Expected one legacy direct-melee feedback assertion to migrate; "
+                f"found {len(candidates)}."
+            )
+        indent = lines[candidates[0]][:len(lines[candidates[0]]) - len(lines[candidates[0]].lstrip())]
+        lines[candidates[0]] = indent + f'self.assertIn("{expected_feedback}", source)'
+        feedback_test_path.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
 
     player_source = PLAYER.read_text(encoding="utf-8")
     for marker in (
