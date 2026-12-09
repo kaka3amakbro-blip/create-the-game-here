@@ -1542,6 +1542,14 @@ class DrownedMireRegionTests(unittest.TestCase):
         for marker in ("DeadTree_1.gltf", "TwistedTree_1.gltf", "CommonTree_3.gltf", "Bush_Common.gltf", "Fern_1.gltf", "Mushroom_Common.gltf", "CypressTrunkCollision_", "DROWNED_MIRE_PRODUCTION_NATURE_READY"):
             self.assertIn(marker, region)
 
+    def test_mire_stalker_and_archer_use_their_real_enemy_base_classes(self):
+        region = (ROOT / "scripts/world/drowned_mire_region.gd").read_text(encoding="utf-8")
+        self.assertIn("var enemies: Array[Node3D] = []", region)
+        self.assertIn("stalker_script.new() as RiftStalker", region)
+        self.assertIn("archer_script.new() as ThornArcher", region)
+        self.assertNotIn("stalker_script.new() as TrainingEnemy", region)
+        self.assertNotIn("archer_script.new() as TrainingEnemy", region)
+
     def test_guide_resources_and_discoveries_are_persisted(self):
         world = (ROOT / "scripts/world/verdant_reach.gd").read_text(encoding="utf-8")
         progression = (ROOT / "scripts/systems/player_progression.gd").read_text(encoding="utf-8")
