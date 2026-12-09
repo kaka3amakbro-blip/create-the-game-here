@@ -381,6 +381,9 @@ func update_enemy_health(current: float, maximum: float, display_name: String = 
 	ability_direction.y = 0.0
 	ability_direction = ability_direction.normalized()
 	var ability_button := hud.find_child("Secondary_Special", true, false) as Button
+	# This smoke starts after the transformation cutscene; prove the real post-cinematic input path.
+	player.transformation_cinematic = false
+	player.recovering_from_defeat = false
 	for ability_form: int in range(1, 5):
 		player.rift_power.active_form = ability_form
 		player.rift_burst_cooldown = 0.0
