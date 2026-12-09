@@ -164,6 +164,26 @@ def main() -> None:
         raise SystemExit("Temporary Ember return diagnostic was not removed.")
     SMOKE.write_text(smoke, encoding="utf-8")
 
+    # The final return must be compared with the position captured when Ember was entered.
+    # gate_return_position is a different earlier checkpoint and is not the Ember return target.
+    old_leave = '\\tinstance.call("_leave_ember_scar")\\n'
+    new_leave = (
+        '\\tvar expected_ember_return_position: Vector3 = instance.get("ember_scar_return_position")\\n'
+        + old_leave
+    )
+    if "var expected_ember_return_position: Vector3" not in smoke:
+        if smoke.count(old_leave) != 1:
+            raise SystemExit("Could not locate the final Ember return call.")
+        smoke = smoke.replace(old_leave, new_leave, 1)
+
+    old_return_check = 'if bool(instance.get("in_ember_scar")) or ember_region.visible or ember_atmosphere.region_style != "verdant" or not player.global_position.is_equal_approx(gate_return_position):'
+    new_return_check = 'if bool(instance.get("in_ember_scar")) or ember_region.visible or ember_atmosphere.region_style != "verdant" or not player.global_position.is_equal_approx(expected_ember_return_position):'
+    if new_return_check not in smoke:
+        if smoke.count(old_return_check) != 1:
+            raise SystemExit("Could not locate the final Ember return-position assertion.")
+        smoke = smoke.replace(old_return_check, new_return_check, 1)
+        SMOKE.write_text(smoke, encoding="utf-8")
+
     # The older Frostveil regression expected a boss reference before the gate
     # was entered. Keep its coverage, but assert the dynamic lookup happens after entry.
     frost_test = ROOT / "tests/test_frostveil_region.py"
