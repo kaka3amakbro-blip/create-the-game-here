@@ -119,6 +119,7 @@ jobs:
           python3 patches/combat_audio_feedback.py
           python3 patches/fix_combat_feedback_pool.py
           python3 patches/fix_combat_feedback_visibility.py
+          python3 patches/fix_damage_label_smoke_target.py
           python3 patches/verdant_world_quality_expansion.py
           python3 patches/fix_runtime_locale_lookup.py
           # Restore the repository's current release notes after legacy content patches.
