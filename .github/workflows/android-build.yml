@@ -247,6 +247,7 @@ jobs:
           python3 patches/weapon_specific_combo_styles.py
           python3 patches/aetherwing_flying_enemy.py
           python3 patches/combat_audio_lifecycle.py
+          python3 patches/form_signature_abilities.py
 
       - name: Run source structure tests
         run: python -m unittest discover -s tests -v
