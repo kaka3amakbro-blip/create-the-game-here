@@ -105,7 +105,7 @@ func _walk(node: Node, scene_root: Node, metrics: Dictionary) -> void:
 		metrics["animations"] = int(metrics["animations"]) + node.get_animation_list().size()
 		var track_dump: Array = metrics["animation_tracks"]
 		for clip_name in CLIPS_TO_INSPECT:
-			var animation := node.get_animation(clip_name)
+			var animation: Animation = node.get_animation(clip_name)
 			if animation == null:
 				continue
 			var tracks: Array[String] = []
