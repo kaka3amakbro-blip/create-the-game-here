@@ -531,6 +531,7 @@ def main() -> None:
 \t\tinstance.queue_free()
 \t\tquit(1)
 \t\treturn
+\taetherwing.name = "AetherwingSmokeProbe"
 \tinstance.add_child(aetherwing)
 \taetherwing.global_position = player.global_position + Vector3(0.0, 4.35, -10.0)
 \taetherwing.call("activate_against", player)
