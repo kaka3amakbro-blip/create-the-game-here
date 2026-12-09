@@ -61,7 +61,7 @@ class EquipmentWeaponTests(unittest.TestCase):
             "EQUIPMENT_SMOKE_OK",
             'unlock_weapon("greatsword")',
             'upgrade_weapon("greatsword")',
-            'get_weapon_profile().get("style", "") != "ranged"',
+            'str(player.progression.get_weapon_profile().get("style", "")) != "ranged"',
             "player._attack(false)",
             'unlock_armor("groveguard")',
             "equipment_restore.restore(equipment_snapshot)",
