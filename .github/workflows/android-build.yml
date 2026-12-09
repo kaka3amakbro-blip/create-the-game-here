@@ -244,6 +244,7 @@ jobs:
           python3 patches/world_map_fast_travel.py
           python3 patches/game_quality_manager.py
           python3 patches/runtime_feature_smoke.py
+          python3 patches/weapon_specific_combo_styles.py
 
       - name: Run source structure tests
         run: python -m unittest discover -s tests -v
