@@ -1,0 +1,54 @@
+"""Use explicit Vector3 typing and dynamic boss access in Frostveil smoke checks."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def replace_once(source: str, old: str, new: str, label: str) -> str:
+    if new in source:
+        return source
+    count = source.count(old)
+    if count != 1:
+        raise SystemExit(f"Expected exactly one {label} anchor; found {count}.")
+    return source.replace(old, new, 1)
+
+
+def main() -> None:
+    smoke_path = ROOT / "tests/godot_smoke.gd"
+    smoke = smoke_path.read_text(encoding="utf-8")
+    smoke = replace_once(
+        smoke,
+        "var player_position_before_locked_gate := player.global_position",
+        "var player_position_before_locked_gate: Vector3 = player.global_position",
+        "locked Frost gate player-position type",
+    )
+    smoke = replace_once(
+        smoke,
+        'var frost_region := instance.get_node_or_null("FrostveilRegion") as FrostveilRegion\n',
+        'var frost_region := instance.get_node_or_null("FrostveilRegion") as FrostveilRegion\n'
+        'var frost_boss: Variant = null\n'
+        'if frost_region != null:\n'
+        '\tfrost_boss = frost_region.get("boss")\n',
+        "dynamic Frostveil boss reference",
+    )
+    smoke = smoke.replace("frost_region.boss", "frost_boss")
+    if "frost_region.boss" in smoke:
+        raise SystemExit("A statically typed Frostveil boss member reference remains in the smoke test.")
+    smoke_path.write_text(smoke, encoding="utf-8")
+
+    test_path = ROOT / "tests/test_frostveil_region.py"
+    test_source = test_path.read_text(encoding="utf-8")
+    anchor = '        self.assertIn("LOCKED_FROST_GATE_SMOKE_OK", smoke)\n'
+    additions = (
+        anchor
+        + '        self.assertIn("var player_position_before_locked_gate: Vector3 =", smoke)\n'
+        + '        self.assertIn("var frost_boss: Variant = null", smoke)\n'
+        + '        self.assertNotIn("frost_region.boss", smoke)\n'
+    )
+    test_source = replace_once(test_source, anchor, additions, "Frostveil dynamic boss regression")
+    test_path.write_text(test_source, encoding="utf-8")
+    print("FROSTVEIL_SMOKE_DYNAMIC_BOSS_REFERENCE_FIXED")
+
+
+if __name__ == "__main__":
+    main()
