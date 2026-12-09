@@ -20,6 +20,18 @@ def main() -> None:
         (ROOT / "ci/production_hero_smoke.gd").write_text(smoke, encoding="utf-8")
     if expected_hero not in hero or expected_smoke not in smoke:
         raise SystemExit("The imported energy-blade idle clip must use Godot's normalized name Spell_Simple_Idle.")
+    for label, content, tokens in [
+        ("HERO_WEAPON_STANCE_DIAGNOSTIC", hero, ("rift_blade", "Spell_Simple_Idle", "Sword_Idle", "weapon_ready", "_equipped_weapon_id")),
+        ("SMOKE_WEAPON_STANCE_DIAGNOSTIC", smoke, ("rift_blade", "energy blade", "Spell_Simple_Idle", "set_equipped_weapon")),
+    ]:
+        lines = content.splitlines()
+        matching = [i for i, line in enumerate(lines) if any(token in line for token in tokens)]
+        print(label + "_BEGIN")
+        for index in matching:
+            for nearby in range(max(0, index - 2), min(len(lines), index + 3)):
+                print(f"{nearby + 1}: {lines[nearby]}")
+            print("---")
+        print(label + "_END")
     print("ENERGY_BLADE_IDLE_CLIP_VERIFIED: Godot imports Spell_Simple_Idle from source Spell_Simple_Idle_Loop")
 
 if __name__ == "__main__":
