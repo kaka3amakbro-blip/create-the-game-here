@@ -113,6 +113,7 @@ jobs:
           python3 patches/fix_visual_terrain_texture.py
           python3 patches/fix_visual_forest_motes.py
           python3 patches/fix_visual_dodge_priority.py
+          python3 patches/combat_hit_feedback.py
 
       - name: Set up Python
         uses: actions/setup-python@v5
