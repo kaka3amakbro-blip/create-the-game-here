@@ -31,11 +31,11 @@ class WeaponFamilyComboTests(unittest.TestCase):
         self.assertIn("_melee_attack_arc_width = clampf(sweep_width, 0.12, 1.15)", self.player)
         self.assertIn("var lateral_spread: float = _melee_probe_shape.radius * _melee_attack_arc_width", self.player)
         self.assertIn('"dual_blades":', self.player)
-        self.assertIn("weapon_knockback_scale = 0.72", self.player)
+        self.assertIn("weapon_knockback = 0.72", self.player)
         self.assertIn('"greatsword":', self.player)
         self.assertIn("weapon_knockback = 1.42", self.player)
         self.assertIn('"spear":', self.player)
-        self.assertIn("weapon_knockback_scale = 1.12", self.player)
+        self.assertIn("weapon_knockback = 1.12", self.player)
         self.assertIn("_melee_attack_knockback_scale = maxf(0.1, knockback_scale)", self.player)
         self.assertIn("base_knockback * _melee_attack_knockback_scale", self.player)
 
