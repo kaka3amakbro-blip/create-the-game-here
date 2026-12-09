@@ -48,7 +48,7 @@ def patch_regression_test() -> None:
     if "test_damage_feedback_smoke_uses_a_fresh_live_target" in source:
         print("DAMAGE_LABEL_SMOKE_TARGET_REGRESSION_TEST_ALREADY_PRESENT")
         return
-    anchor = "    def test_class_scripts_resolve_locale_through_the_live_scene_tree(self):\n"
+    anchor = "    def test_godot_smoke_tests_cover_expansion_discovery_and_impact_fx(self):\n"
     block = '''    def test_damage_feedback_smoke_uses_a_fresh_live_target(self):
         smoke = (ROOT / "tests/godot_smoke.gd").read_text(encoding="utf-8")
         player = (ROOT / "scripts/player/player_controller.gd").read_text(encoding="utf-8")
