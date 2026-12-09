@@ -117,6 +117,7 @@ jobs:
           python3 patches/fix_visual_dodge_priority.py
           python3 patches/combat_hit_feedback.py
           python3 patches/combat_audio_feedback.py
+          python3 patches/fix_combat_feedback_pool.py
           # Restore the repository's current release notes after legacy content patches.
           cp "$RUNNER_TEMP/phase-status-from-repo.md" docs/phase-status.md
           cp "$RUNNER_TEMP/readme-from-repo.md" README.md
