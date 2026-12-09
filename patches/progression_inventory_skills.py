@@ -607,7 +607,8 @@ def patch_smoke_test() -> None:
 \t\tinstance.queue_free()
 \t\tquit(1)
 \t\treturn
-\tplayer.grant_progression_reward(250, {"rift_shard": 2, "verdant_essence": 1})
+\tvar starting_experience: int = player.progression.current_experience
+\tplayer.grant_progression_reward(250 - starting_experience, {"rift_shard": 2, "verdant_essence": 1})
 \tif player.progression.level != 3 or player.progression.current_experience != 5 or player.progression.skill_points != 2 or player.progression.attribute_points != 2:
 \t\tpush_error("Experience rewards did not advance levels and award skill/attribute points with XP carry-over.")
 \t\tinstance.queue_free()
