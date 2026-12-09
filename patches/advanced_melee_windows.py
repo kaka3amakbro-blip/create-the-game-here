@@ -317,7 +317,7 @@ def main() -> None:
             index for index, line in enumerate(lines)
             if "self.assertIn(" in line
             and "_spawn_combat_hit_feedback(" in line
-            and "target as Node3D, attack_direction" in line
+            and ("_spawn_combat_hit_feedback(target as Node3D, attack_direction, heavy)" in line or "_spawn_combat_hit_feedback(target as Node3D, attack_direction, heavy, damage)" in line)
         ]
         if len(candidates) != 1:
             raise SystemExit(
