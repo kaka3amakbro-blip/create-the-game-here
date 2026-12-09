@@ -34,6 +34,8 @@ class FormSignatureAbilityTests(unittest.TestCase):
         self.assertIn("[2.4, 5.2, 8.0, 10.8, 13.6, 16.4]", self.player)
         self.assertIn("_collect_signature_targets(origin + direction * distance, 0.92, 24)", self.player)
         self.assertIn("create_timer(0.66, true, false, true)", self.player)
+        self.assertIn("func _spawn_void_detonation_flash(center: Vector3)", self.player)
+        self.assertIn("_spawn_void_detonation_flash(impact_center)", self.player)
         self.assertIn("_collect_signature_targets(impact_center, 7.0, 48)", self.player)
         for damage in ("51.0", "68.0", "84.0", "118.0"):
             self.assertIn(damage, self.player)
