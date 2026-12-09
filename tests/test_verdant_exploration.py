@@ -15,17 +15,17 @@ class VerdantExplorationTests(unittest.TestCase):
 
     def test_herb_resources_collect_once_and_grant_inventory(self):
         source = (ROOT / "scripts/world/verdant_resource_node.gd").read_text(encoding="utf-8")
-        self.assertIn("func collect_for_player(player: PlayerController) -> bool:", source)
+        self.assertIn("func collect_for_player(player: Node) -> bool:", source)
         self.assertIn("if collected or player == null", source)
-        self.assertIn('player.grant_progression_reward(experience_reward, {resource_id: resource_amount})', source)
+        self.assertIn('player.call("grant_progression_reward", experience_reward, {resource_id: resource_amount})', source)
         self.assertIn("add_to_group(\"world_interactables\")", source)
 
     def test_treasure_chests_grant_one_time_loot_and_xp(self):
         source = (ROOT / "scripts/world/verdant_treasure_chest.gd").read_text(encoding="utf-8")
-        self.assertIn("func open_for_player(player: PlayerController) -> bool:", source)
+        self.assertIn("func open_for_player(player: Node) -> bool:", source)
         self.assertIn("func restore_opened() -> void:", source)
         self.assertIn("if opened or player == null", source)
-        self.assertIn("player.grant_progression_reward(experience_reward, loot)", source)
+        self.assertIn("player.call("grant_progression_reward", experience_reward, loot)", source)
         self.assertIn('lid.name = "ChestLidPivot"', source)
 
     def test_quest_consumes_three_herbs_and_awards_reward_once(self):
