@@ -81,6 +81,9 @@ func _run() -> void:
 		push_error("Hit reaction did not select the imported Hit_Chest clip.")
 		quit(1)
 		return
+	# The hit reaction and preceding dodge are intentional priority states.
+	# Let their authored windows finish before asserting airborne locomotion.
+	await create_timer(0.56).timeout
 	hero.call("set_air_state", true, 2.0)
 	await process_frame
 	if animation_player.current_animation != "Jump":
