@@ -119,6 +119,7 @@ jobs:
           python3 patches/fix_visual_dodge_priority.py
           python3 patches/combat_hit_feedback.py
           python3 patches/combat_audio_feedback.py
+          python3 patches/combat_audio_lifecycle.py
           python3 patches/fix_combat_feedback_pool.py
           python3 patches/fix_combat_feedback_visibility.py
           python3 patches/fix_damage_label_smoke_target.py
