@@ -581,7 +581,7 @@ func _update_herbalist_objective() -> void:
     source = replace_once(
         source,
         "world_atmosphere.get_state() if world_atmosphere != null else {}\n\t)",
-        "world_atmosphere.get_state() if world_atmosphere != null else {},\n\t\t{\"herbalist\": herbalist_quest_state}\n\t)",
+        "world_atmosphere.get_state() if world_atmosphere != null else {},\n\t\t{\"herbalist\": herbalist_quest_state, \"opened_chests\": opened_chests.duplicate(true), \"collected_resources\": collected_resources.duplicate(true)}\n\t)",
         "persist herbalist quest progress with autosave",
     )
     path.write_text(source, encoding="utf-8")
