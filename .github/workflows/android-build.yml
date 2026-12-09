@@ -103,6 +103,7 @@ jobs:
           echo "ffdf1ba5e91706b68034b34d05afbc143cddf37bd3ba5e3a815a8452873f3ef4  $RUNNER_TEMP/verdant-warden-tests.py.gz" | sha256sum --check -
           gzip -dc "$RUNNER_TEMP/verdant-warden-tests.py.gz" > tests/test_verdant_warden_boss.py
           python3 patches/verdant_warden_boss.py
+          python3 patches/verdant_hamlet_dungeon.py
 
       - name: Set up Python
         uses: actions/setup-python@v5
