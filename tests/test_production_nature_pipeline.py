@@ -8,17 +8,17 @@ ROOT = Path(__file__).resolve().parents[1]
 class ProductionNaturePipelineTests(unittest.TestCase):
     def test_pinned_cc0_assets_and_license_are_verified(self):
         verifier = (ROOT / "ci" / "verify_nature_assets.py").read_text(encoding="utf-8")
-        self.assertIn("214dec451d66358af7be4df42ad44c9bdf0a8cb8", verifier)
+        self.assertIn("1e8806a1263124a5985ccaed095b129a3435ff2d", verifier)
         self.assertIn("CC0 1.0 Universal", verifier)
-        self.assertIn("TwistedTree_1.glb", verifier)
-        self.assertIn("Rock_Medium_1.glb", verifier)
+        self.assertIn("TwistedTree_1.gltf", verifier)
+        self.assertIn("Rock_Medium_1.gltf", verifier)
 
     def test_world_uses_mesh_batches_and_keeps_collision_fallbacks(self):
         patch = (ROOT / "patches" / "production_forest_asset_integration.py").read_text(encoding="utf-8")
         for token in (
             "MultiMesh.new()", "production_nature_batches", "_queue_nature_instance",
             "_add_nature_tree_collision", "_add_nature_rock_collision",
-            "CommonTree_1.gltf", "Pine_1.glb", "Fern_1.glb",
+            "CommonTree_1.gltf", "Pine_1.gltf", "Fern_1.gltf",
             "_spawn_tree_procedural_fallback", "_spawn_rock_procedural_fallback",
         ):
             self.assertIn(token, patch)
