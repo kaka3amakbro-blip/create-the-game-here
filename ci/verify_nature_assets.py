@@ -115,7 +115,7 @@ def register_manifest_rows() -> None:
 
 
 def main() -> None:
-    licence_data = (ASSET_DIR.parent / "licenses" / LICENSE_PATH.name).read_bytes() if False else LICENSE_PATH.read_bytes()
+    licence_data = LICENSE_PATH.read_bytes()
     if len(licence_data) != LICENSE_EXPECTED[0] or git_blob_sha1(licence_data) != LICENSE_EXPECTED[1]:
         raise SystemExit("Quaternius Standard licence text does not match the pinned source.")
     licence_text = licence_data.decode("utf-8")
