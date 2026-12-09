@@ -60,6 +60,7 @@ class FormSignatureAbilityTests(unittest.TestCase):
         self.assertIn('for ability_form: int in range(1, 5)', self.smoke)
         self.assertIn('await physics_frame', self.smoke)
         self.assertIn('var signature_target := stalker_scene.instantiate() as RiftStalker', self.smoke)
+        self.assertIn('var probe_targets: Array = player._collect_signature_targets', self.smoke)
         self.assertIn('probe_targets.has(signature_target)', self.smoke)
         self.assertIn('player.call("_rift_burst")', self.smoke)
         self.assertIn("signature_target.health >= health_before_signature", self.smoke)
