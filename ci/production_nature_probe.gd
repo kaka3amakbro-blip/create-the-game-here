@@ -1,13 +1,13 @@
 extends SceneTree
 
 const NATURE_FILES := PackedStringArray([
-	"Bush_Common.glb", "Bush_Common_Flowers.glb",
-	"CommonTree_1.glb", "CommonTree_2.glb", "CommonTree_3.glb",
-	"DeadTree_1.glb", "Fern_1.glb", "Flower_3_Group.glb",
-	"Flower_4_Group.glb", "Grass_Common_Short.glb", "Mushroom_Common.glb",
-	"Pine_1.glb", "Pine_2.glb", "RockPath_Round_Small_1.glb",
-	"Rock_Medium_1.glb", "Rock_Medium_2.glb", "TwistedTree_1.glb",
-	"TwistedTree_2.glb"
+	"Bush_Common.gltf", "Bush_Common_Flowers.gltf",
+	"CommonTree_1.gltf", "CommonTree_2.gltf", "CommonTree_3.gltf",
+	"DeadTree_1.gltf", "Fern_1.gltf", "Flower_3_Group.gltf",
+	"Flower_4_Group.gltf", "Grass_Common_Short.gltf", "Mushroom_Common.gltf",
+	"Pine_1.gltf", "Pine_2.gltf", "RockPath_Round_Small_1.gltf",
+	"Rock_Medium_1.gltf", "Rock_Medium_2.gltf", "TwistedTree_1.gltf",
+	"TwistedTree_2.gltf"
 ])
 
 func _initialize() -> void:
