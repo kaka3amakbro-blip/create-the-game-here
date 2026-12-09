@@ -38,6 +38,7 @@ class CombatAudioLifecycleTests(unittest.TestCase):
         self.assertIn('player.call("_play_combat_sound", "heavy_swing", 1.0)', self.smoke)
         self.assertIn('player.call("_release_combat_audio")', self.smoke)
         self.assertIn("remaining_voice_streams != 0", self.smoke)
+        self.assertIn('instance.queue_free()\\n\\tawait process_frame\\n\\tquit(0)', self.smoke)
 
 
 if __name__ == "__main__":
