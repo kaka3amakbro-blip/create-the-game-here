@@ -280,6 +280,7 @@ func _request_combat_hit_stop(duration: float, slow_scale: float) -> void:
         '\t\t\tbreak\n'
         '\tvar audio_bank: Dictionary = player.get("_combat_audio_bank")\n'
         '\tvar audio_voices: Array = player.get("_combat_audio_players")\n'
+        '\tprint("COMBAT_AUDIO_DIAGNOSTIC damage=", found_damage_number, " sounds=", audio_bank.size(), " voices=", audio_voices.size(), " current_scene=", get_tree().current_scene != null)\n'
         '\tif not found_damage_number or audio_bank.size() < 7 or audio_voices.size() < 4:\n'
         '\t\tpush_error("Combat hits must show floating true-damage numbers and initialize the seven-sound, four-voice audio bank.")\n'
         '\t\tinstance.queue_free()\n'
