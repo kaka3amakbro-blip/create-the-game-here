@@ -353,8 +353,8 @@ func update_enemy_health(current: float, maximum: float, display_name: String = 
     typing_source = typing_test.read_text(encoding="utf-8")
     typing_source = replace_once(
         typing_source,
-        'self.assertRegex(source, re.compile(r"^\s*var\s+away\s*=", re.MULTILINE))',
-        'self.assertRegex(source, re.compile(r"^\s*var\s+impulse\s*:\s*Vector3\s*=\s*push_direction", re.MULTILINE))',
+        'self.assertRegex(source, re.compile(r"^\\s*var\\s+away\\s*=", re.MULTILINE))',
+        'self.assertRegex(source, re.compile(r"^\\s*var\\s+impulse\\s*:\\s*Vector3\\s*=\\s*push_direction", re.MULTILINE))',
         "legacy away-vector declaration assertion",
     )
     typing_test.write_text(typing_source, encoding="utf-8")
@@ -380,7 +380,7 @@ func update_enemy_health(current: float, maximum: float, display_name: String = 
 		front_target.velocity = Vector3.ZERO
 		front_target.health = front_target.max_health
 		hud.update_special_ability(ability_form)
-		var expected_ability_label := GameLocale.call("t", "form_ability_" + str(ability_form))
+		var expected_ability_label: String = str(GameLocale.call("t", "form_ability_" + str(ability_form)))
 		if ability_button == null or ability_button.text != str(expected_ability_label):
 			push_error("The mobile special-action button did not change to the active transformation's named ability.")
 			instance.queue_free()
