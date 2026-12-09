@@ -62,7 +62,7 @@ EARLY_TEST = '''\troot.add_child(instance)
 \tvar original_mote_amount: int = int(world_motes.get_meta("quality_base_particle_amount", world_motes.amount))
 \tquality_manager.call("apply_preset", "performance")
 \tawait process_frame
-\tif not is_equal_approx(root.scaling_3d_scale, 0.67) or world_motes.amount >= original_mote_amount:
+\tif root.scaling_3d_mode != Viewport.SCALING_3D_MODE_BILINEAR or not is_equal_approx(root.scaling_3d_scale, 0.67) or world_motes.amount >= original_mote_amount:
 \t\tpush_error("Performance preset did not reduce the root 3D scale and actual forest particle count.")
 \t\tinstance.queue_free()
 \t\tquit(1)
@@ -103,7 +103,7 @@ EARLY_TEST = '''\troot.add_child(instance)
 \tquality_manager.call("set_target_fps", original_quality_fps)
 \tquality_manager.call("apply_preset", original_quality_preset)
 \tquality_probe_particles.queue_free()
-\tprint("MOBILE_QUALITY_RUNTIME_SMOKE_OK: FSR render scale, real particle budgets, dynamic emitters, 30/60 FPS cap and frame-time overlay.")
+\tprint("MOBILE_QUALITY_RUNTIME_SMOKE_OK: mobile bilinear render scale, real particle budgets, dynamic emitters, 30/60 FPS cap and frame-time overlay.")
 
 \tvar terrain_visual: MeshInstance3D = instance.find_child("TerrainSurface", true, false) as MeshInstance3D
 '''
