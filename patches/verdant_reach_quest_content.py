@@ -129,6 +129,13 @@ func configure(reward_xp: int, reward_items: Dictionary) -> void:
 	experience_reward = maxi(0, reward_xp)
 	loot = reward_items.duplicate(true)
 
+func restore_opened() -> void:
+	opened = true
+	if lid != null:
+		lid.rotation.x = deg_to_rad(-72.0)
+	if glow != null:
+		glow.visible = false
+
 func open_for_player(player: PlayerController) -> bool:
 	if opened or player == null or player.progression == null:
 		return false
@@ -421,6 +428,10 @@ def patch_world() -> None:
 ''', "spawn NPC chests and collectible resources")
     source = replace_once(source, "func _spawn_hud() -> void:\n", '''func _spawn_world_interactables(saved_quests: Dictionary = {}) -> void:
 	herbalist_quest_state = str(saved_quests.get("herbalist", "not_started"))
+	var stored_chests: Variant = saved_quests.get("opened_chests", {})
+	var stored_resources: Variant = saved_quests.get("collected_resources", {})
+	opened_chests = stored_chests.duplicate(true) if stored_chests is Dictionary else {}
+	collected_resources = stored_resources.duplicate(true) if stored_resources is Dictionary else {}
 	if not ["not_started", "active", "completed"].has(herbalist_quest_state):
 		herbalist_quest_state = "not_started"
 	herbalist = VerdantHerbalist.new()
@@ -438,6 +449,8 @@ def patch_world() -> None:
 	for index: int in range(herb_positions.size()):
 		var herb := VerdantResourceNode.new()
 		herb.name = "VerdantHerb_%02d" % (index + 1)
+		if bool(collected_resources.get(herb.name, false)):
+			continue
 		herb.position = herb_positions[index]
 		herb.resource_id = "forest_herb"
 		herb.resource_amount = 1
@@ -449,12 +462,16 @@ def patch_world() -> None:
 	first_chest.position = Vector3(-7.0, 0.0, -17.6)
 	first_chest.configure(14, {"rift_shard": 2, "verdant_essence": 1})
 	add_child(first_chest)
+	if bool(opened_chests.get(first_chest.name, false)):
+		first_chest.restore_opened()
 
 	var second_chest := VerdantTreasureChest.new()
 	second_chest.name = "RuinsTreasureChest_B"
 	second_chest.position = Vector3(7.0, 0.0, -17.6)
 	second_chest.configure(18, {"rift_shard": 1, "verdant_essence": 2})
 	add_child(second_chest)
+	if bool(opened_chests.get(second_chest.name, false)):
+		second_chest.restore_opened()
 
 func _spawn_hud() -> void:
 ''', "spawn functional exploration content")
@@ -491,14 +508,18 @@ func _spawn_hud() -> void:
 		_interact_herbalist()
 	elif nearest is VerdantResourceNode:
 		var resource_node := nearest as VerdantResourceNode
+		var collected_resource_name := resource_node.name
 		if resource_node.collect_for_player(player):
+			collected_resources[collected_resource_name] = true
 			if resource_node.resource_id == "forest_herb" and herbalist_quest_state == "active":
 				_update_herbalist_objective()
 			hud.show_message(GameLocale.t("resource_collected") + " " + GameLocale.t(resource_node.resource_id))
 			_save_progress(false)
 	elif nearest is VerdantTreasureChest:
 		var chest := nearest as VerdantTreasureChest
+		var chest_name := chest.name
 		if chest.open_for_player(player):
+			opened_chests[chest_name] = true
 			hud.show_message(GameLocale.t("chest_opened"))
 			_save_progress(false)
 		else:
@@ -605,72 +626,91 @@ def patch_smoke_test() -> None:
 '''
     if anchor not in source:
         raise SystemExit("Could not find the atmosphere smoke completion marker.")
-    block = anchor + '''\tvar world_interactables := instance.get_tree().get_nodes_in_group("world_interactables")
-\tif herbalist_quest_not_available(instance):
-\t\tpush_error("The Verdant Herbalist NPC did not spawn in the region.")
-\t\tinstance.queue_free()
-\t\tquit(1)
-\t\treturn
-\tvar resource_nodes: Array[VerdantResourceNode] = []
-\tvar treasure_chests: Array[VerdantTreasureChest] = []
-\tfor interactable: Node in world_interactables:
-\t\tif interactable is VerdantResourceNode:
-\t\t\tresource_nodes.append(interactable as VerdantResourceNode)
-\t\telif interactable is VerdantTreasureChest:
-\t\t\ttreasure_chests.append(interactable as VerdantTreasureChest)
-\tif resource_nodes.size() < 5 or treasure_chests.size() != 2:
-\t\tpush_error("The region did not spawn its five herb nodes and two treasure chests.")
-\t\tinstance.queue_free()
-\t\tquit(1)
-\t\treturn
-\tvar herb_before: int = int(player.progression.inventory.get("forest_herb", 0))
-\tif not resource_nodes[0].collect_for_player(player) or int(player.progression.inventory.get("forest_herb", 0)) != herb_before + 1:
-\t\tpush_error("A collectible herb did not enter the player's inventory.")
-\t\tinstance.queue_free()
-\t\tquit(1)
-\t\treturn
-\tvar shards_before_chest: int = int(player.progression.inventory.get("rift_shard", 0))
-\tvar xp_before_chest: int = player.progression.total_experience
-\tif not treasure_chests[0].open_for_player(player):
-\t\tpush_error("The first treasure chest could not be opened.")
-\t\tinstance.queue_free()
-\t\tquit(1)
-\t\treturn
-\tif treasure_chests[0].open_for_player(player) or int(player.progression.inventory.get("rift_shard", 0)) != shards_before_chest + 2 or player.progression.total_experience <= xp_before_chest:
-\t\tpush_error("A treasure chest did not grant its loot exactly once.")
-\t\tinstance.queue_free()
-\t\tquit(1)
-\t\treturn
-\tinstance._interact_herbalist()
-\tif instance.herbalist_quest_state != "active":
-\t\tpush_error("Talking to Aerin did not accept the herb-gathering side quest.")
-\t\tinstance.queue_free()
-\t\tquit(1)
-\t\treturn
-\tplayer.progression.add_item("forest_herb", 3)
-\tvar xp_before_quest: int = player.progression.total_experience
-\tvar shards_before_quest: int = int(player.progression.inventory.get("rift_shard", 0))
-\tinstance._interact_herbalist()
-\tif instance.herbalist_quest_state != "completed" or int(player.progression.inventory.get("forest_herb", 0)) != herb_before + 1 or player.progression.total_experience < xp_before_quest + 65 or int(player.progression.inventory.get("rift_shard", 0)) != shards_before_quest + 2:
-\t\tpush_error("Aerin did not consume the requested herbs and grant the one-time side quest rewards.")
-\t\tinstance.queue_free()
-\t\tquit(1)
-\t\treturn
-\tvar xp_after_quest: int = player.progression.total_experience
-\tinstance._interact_herbalist()
-\tif player.progression.total_experience != xp_after_quest:
-\t\tpush_error("The completed herbalist quest granted its reward more than once.")
-\t\tinstance.queue_free()
-\t\tquit(1)
-\t\treturn
-\tinstance._save_progress(false)
-\tvar quest_save: Dictionary = SaveManager.load_game()
-\tif str(quest_save.get("quests", {}).get("herbalist", "")) != "completed":
-\t\tpush_error("The completed side quest was not persisted in the save file.")
-\t\tinstance.queue_free()
-\t\tquit(1)
-\t\treturn
-\tprint("VERDANT_QUEST_SMOKE_OK: Aerin NPC, herb gathering, one-time chest loot, three-herb turn-in, XP/material reward and saved quest completion.")
+    block = anchor + '''	var world_interactables := instance.get_tree().get_nodes_in_group("world_interactables")
+	if instance.get_node_or_null("ElderAerin") == null:
+		push_error("The Verdant Herbalist NPC did not spawn in the region.")
+		instance.queue_free()
+		quit(1)
+		return
+	var resource_nodes: Array[VerdantResourceNode] = []
+	var treasure_chests: Array[VerdantTreasureChest] = []
+	for interactable: Node in world_interactables:
+		if interactable is VerdantResourceNode:
+			resource_nodes.append(interactable as VerdantResourceNode)
+		elif interactable is VerdantTreasureChest:
+			treasure_chests.append(interactable as VerdantTreasureChest)
+	if resource_nodes.size() < 5 or treasure_chests.size() != 2:
+		push_error("The region did not spawn its five herb nodes and two treasure chests.")
+		instance.queue_free()
+		quit(1)
+		return
+	var original_player_position: Vector3 = player.global_position
+	var herb_name: String = resource_nodes[0].name
+	var herb_before: int = int(player.progression.inventory.get("forest_herb", 0))
+	player.global_position = resource_nodes[0].global_position
+	instance.call("_handle_interaction")
+	await process_frame
+	if int(player.progression.inventory.get("forest_herb", 0)) != herb_before + 1 or not bool(instance.get("collected_resources").get(herb_name, false)):
+		push_error("Interacting with a glowing herb did not collect and record it.")
+		instance.queue_free()
+		quit(1)
+		return
+	var chest_name: String = treasure_chests[0].name
+	var shards_before_chest: int = int(player.progression.inventory.get("rift_shard", 0))
+	var xp_before_chest: int = player.progression.total_experience
+	player.global_position = treasure_chests[0].global_position
+	instance.call("_handle_interaction")
+	if not treasure_chests[0].opened or int(player.progression.inventory.get("rift_shard", 0)) != shards_before_chest + 2 or player.progression.total_experience <= xp_before_chest:
+		push_error("The first chest did not grant its configured treasure.")
+		instance.queue_free()
+		quit(1)
+		return
+	var xp_after_chest: int = player.progression.total_experience
+	instance.call("_handle_interaction")
+	if player.progression.total_experience != xp_after_chest:
+		push_error("An opened treasure chest granted its reward more than once.")
+		instance.queue_free()
+		quit(1)
+		return
+	player.global_position = herbalist.global_position
+	instance.call("_handle_interaction")
+	if str(instance.get("herbalist_quest_state")) != "active":
+		push_error("Talking to Aerin did not accept the herb-gathering side quest.")
+		instance.queue_free()
+		quit(1)
+		return
+	player.progression.add_item("forest_herb", 3)
+	var xp_before_quest: int = player.progression.total_experience
+	var shards_before_quest: int = int(player.progression.inventory.get("rift_shard", 0))
+	instance.call("_handle_interaction")
+	if str(instance.get("herbalist_quest_state")) != "completed" or int(player.progression.inventory.get("forest_herb", 0)) != herb_before + 1 or player.progression.total_experience < xp_before_quest + 65 or int(player.progression.inventory.get("rift_shard", 0)) != shards_before_quest + 2:
+		push_error("Aerin did not consume the requested herbs and grant the one-time side quest rewards.")
+		instance.queue_free()
+		quit(1)
+		return
+	var xp_after_quest: int = player.progression.total_experience
+	instance.call("_handle_interaction")
+	if player.progression.total_experience != xp_after_quest:
+		push_error("The completed herbalist quest granted its reward more than once.")
+		instance.queue_free()
+		quit(1)
+		return
+	player.global_position = original_player_position
+	instance.call("_save_progress", false)
+	var save_manager := root.get_node_or_null("SaveManager")
+	if save_manager == null:
+		push_error("SaveManager autoload is unavailable from the smoke-test root.")
+		instance.queue_free()
+		quit(1)
+		return
+	var quest_save: Dictionary = save_manager.call("load_game")
+	var saved_quests: Dictionary = quest_save.get("quests", {})
+	if str(saved_quests.get("herbalist", "")) != "completed" or not bool(saved_quests.get("opened_chests", {}).get(chest_name, false)) or not bool(saved_quests.get("collected_resources", {}).get(herb_name, false)):
+		push_error("The completed quest, opened chest and collected resource were not all persisted.")
+		instance.queue_free()
+		quit(1)
+		return
+	print("VERDANT_QUEST_SMOKE_OK: Aerin NPC, nearest-target interaction, herb gathering, one-time treasure, three-herb turn-in, XP/material reward and persistent quest/chest/resource state.")
 '''
     block = block.replace("herbalist_quest_not_available(instance)", 'instance.get_node_or_null("ElderAerin") == null')
     source = source.replace(anchor, block, 1)
