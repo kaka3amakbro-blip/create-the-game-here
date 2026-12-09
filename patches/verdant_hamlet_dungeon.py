@@ -703,7 +703,7 @@ def patch_smoke_test() -> None:
 \tplayer.global_position = vault_entrance.global_position
 \tinstance.call("_handle_interaction")
 \tawait process_frame
-\tif not bool(instance.get("in_root_dungeon")) or player.global_position.y > -15.0 or get_tree().get_nodes_in_group("root_dungeon_enemies").size() < 2:
+\tif not bool(instance.get("in_root_dungeon")) or player.global_position.y > -15.0 or instance.get_tree().get_nodes_in_group("root_dungeon_enemies").size() < 2:
 \t\tpush_error("The root-vault entrance did not transport the player into the combat-ready dungeon.")
 \t\tinstance.queue_free()
 \t\tquit(1)
