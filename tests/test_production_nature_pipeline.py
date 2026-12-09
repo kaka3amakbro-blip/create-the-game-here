@@ -18,7 +18,7 @@ class ProductionNaturePipelineTests(unittest.TestCase):
         for token in (
             "MultiMesh.new()", "production_nature_batches", "_queue_nature_instance",
             "_add_nature_tree_collision", "_add_nature_rock_collision",
-            "CommonTree_1.glb", "Pine_1.glb", "Fern_1.glb",
+            "CommonTree_1.gltf", "Pine_1.glb", "Fern_1.glb",
             "_spawn_tree_procedural_fallback", "_spawn_rock_procedural_fallback",
         ):
             self.assertIn(token, patch)
