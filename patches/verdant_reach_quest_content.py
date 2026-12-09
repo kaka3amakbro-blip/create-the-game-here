@@ -43,11 +43,11 @@ func _process(delta: float) -> void:
 	if glow_orb != null:
 		glow_orb.scale = Vector3.ONE * (1.0 + sin(bob_time * 2.6) * 0.08)
 
-func collect_for_player(player: PlayerController) -> bool:
-	if collected or player == null or player.progression == null:
+func collect_for_player(player: Node) -> bool:
+	if collected or player == null or player.get("progression") == null:
 		return false
 	collected = true
-	player.grant_progression_reward(experience_reward, {resource_id: resource_amount})
+	player.call("grant_progression_reward", experience_reward, {resource_id: resource_amount})
 	var tween := create_tween()
 	tween.set_parallel(true)
 	tween.tween_property(self, "scale", Vector3.ZERO, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
@@ -136,8 +136,8 @@ func restore_opened() -> void:
 	if glow != null:
 		glow.visible = false
 
-func open_for_player(player: PlayerController) -> bool:
-	if opened or player == null or player.progression == null:
+func open_for_player(player: Node) -> bool:
+	if opened or player == null or player.get("progression") == null:
 		return false
 	opened = true
 	if lid != null:
@@ -145,7 +145,7 @@ func open_for_player(player: PlayerController) -> bool:
 		tween.tween_property(lid, "rotation", Vector3(deg_to_rad(-72.0), 0.0, 0.0), 0.48).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if glow != null:
 		glow.visible = false
-	player.grant_progression_reward(experience_reward, loot)
+	player.call("grant_progression_reward", experience_reward, loot)
 	return true
 
 func _build_chest() -> void:
