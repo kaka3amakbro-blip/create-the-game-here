@@ -419,7 +419,7 @@ def patch_save_manager() -> None:
 def patch_world() -> None:
     path = ROOT / "scripts/world/verdant_reach.gd"
     source = path.read_text(encoding="utf-8")
-    source = replace_once(source, "var world_atmosphere: WorldAtmosphere\n", "var world_atmosphere: WorldAtmosphere\nvar herbalist: VerdantHerbalist\nvar herbalist_quest_state: String = \"not_started\"\n", "side quest world state")
+    source = replace_once(source, "var world_atmosphere: WorldAtmosphere\n", "var world_atmosphere: WorldAtmosphere\nvar herbalist: VerdantHerbalist\nvar herbalist_quest_state: String = \"not_started\"\nvar opened_chests: Dictionary = {}\nvar collected_resources: Dictionary = {}\n", "side quest world state")
     source = replace_once(source, '''	_spawn_shrine()
 	_spawn_hud()
 ''', '''	_spawn_shrine()
