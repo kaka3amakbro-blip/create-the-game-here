@@ -378,6 +378,8 @@ func update_enemy_health(current: float, maximum: float, display_name: String = 
 		var ability_distance: float = 3.5 if ability_form == 1 else (5.2 if ability_form == 2 else (12.5 if ability_form == 3 else 7.5))
 		front_target.global_position = player.global_position + ability_direction * ability_distance
 		front_target.velocity = Vector3.ZERO
+		# Synchronize moved CharacterBody3D transforms with the physics broadphase before overlap queries.
+		await physics_frame
 		front_target.health = front_target.max_health
 		hud.update_special_ability(ability_form)
 		var expected_ability_label: String = str(locale_node.call("t", "form_ability_" + str(ability_form)))
