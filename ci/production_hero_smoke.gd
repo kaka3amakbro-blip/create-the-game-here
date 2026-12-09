@@ -86,6 +86,7 @@ func _run() -> void:
 	await create_timer(0.56).timeout
 	hero.call("set_air_state", true, 2.0)
 	await process_frame
+	print("PRODUCTION_AIR_DEBUG current=", animation_player.current_animation, " airborne=", hero.get("airborne"), " vertical_speed=", hero.get("vertical_speed"), " dodge=", hero.get("dodge_pose_time"), " hit=", hero.get("hit_flash_time"), " attack=", hero.get("attack_time"), " parry=", hero.get("parry_pose_time"), " blocking=", hero.get("blocking_pose"), " transform=", hero.get("transformation_time"), " finish=", hero.get("transformation_finish_time"), " landing=", hero.get("_landing_animation_time"))
 	if animation_player.current_animation != "Jump":
 		push_error("Airborne state did not select the imported Jump clip.")
 		quit(1)
