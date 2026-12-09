@@ -43,7 +43,10 @@ def main() -> None:
     count = smoke.count(ASSERTION)
     if count != 1:
         raise SystemExit(f"Expected exactly one Ember first-entry assertion, found {count}.")
-    if ENTRY_CALL not in smoke:
+    assertion_index = smoke.find(ASSERTION)
+    if assertion_index < 0:
+        raise SystemExit("Ember first-entry assertion was not found.")
+    if ENTRY_CALL not in smoke[:assertion_index]:
         smoke = smoke.replace(ASSERTION, ENTRY_CALL + ASSERTION, 1)
         SMOKE.write_text(smoke, encoding="utf-8")
 
