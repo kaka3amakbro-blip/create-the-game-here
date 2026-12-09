@@ -23,6 +23,7 @@ class VerdantExplorationTests(unittest.TestCase):
     def test_treasure_chests_grant_one_time_loot_and_xp(self):
         source = (ROOT / "scripts/world/verdant_treasure_chest.gd").read_text(encoding="utf-8")
         self.assertIn("func open_for_player(player: PlayerController) -> bool:", source)
+        self.assertIn("func restore_opened() -> void:", source)
         self.assertIn("if opened or player == null", source)
         self.assertIn("player.grant_progression_reward(experience_reward, loot)", source)
         self.assertIn('lid.name = "ChestLidPivot"', source)
@@ -49,7 +50,8 @@ class VerdantExplorationTests(unittest.TestCase):
         self.assertIn('data.set_value("quests", "state", quest_data.duplicate(true))', save)
         self.assertIn('data.get_value("quests", "state", {})', save)
         self.assertIn('data.set_value("meta", "save_version", 5)', save)
-        self.assertIn('{"herbalist": herbalist_quest_state}', world)
+        self.assertIn('"opened_chests": opened_chests.duplicate(true)', world)
+        self.assertIn('"collected_resources": collected_resources.duplicate(true)', world)
 
     def test_godot_smoke_test_exercises_npc_chests_gathering_and_quest(self):
         source = (ROOT / "tests/godot_smoke.gd").read_text(encoding="utf-8")
@@ -57,10 +59,11 @@ class VerdantExplorationTests(unittest.TestCase):
             "VERDANT_QUEST_SMOKE_OK",
             'get_node_or_null("ElderAerin")',
             "resource_nodes.size() < 5",
-            "treasure_chests[0].open_for_player(player)",
-            'instance._interact_herbalist()',
+            'instance.call("_handle_interaction")',
+            'root.get_node_or_null("SaveManager")',
             'player.progression.add_item("forest_herb", 3)',
-            'quest_save.get("quests", {}).get("herbalist", "")',
+            'saved_quests.get("opened_chests", {}).get(chest_name, false)',
+            'saved_quests.get("collected_resources", {}).get(herb_name, false)',
         ):
             self.assertIn(marker, source)
 
