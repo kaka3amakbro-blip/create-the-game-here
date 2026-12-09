@@ -140,6 +140,23 @@ def main() -> None:
     )
 
     SMOKE.write_text(smoke, encoding="utf-8")
+
+    # The older Frostveil regression expected a boss reference before the gate
+    # was entered. Keep its coverage, but assert the dynamic lookup happens after entry.
+    frost_test = ROOT / "tests/test_frostveil_region.py"
+    frost_test_source = frost_test.read_text(encoding="utf-8")
+    old_boss_assertion = '        self.assertIn("var frost_boss: Variant = null", smoke)\\n'
+    new_boss_assertion = (
+        '        self.assertIn(\'var frost_boss: Variant = frost_region.get("boss")\', smoke)\\n'
+        '        self.assertLess(smoke.index(\'instance.call("_handle_interaction")\\\\n\\\\tif not bool(instance.get("in_frostveil"))\'), smoke.index(\'var frost_boss: Variant = frost_region.get("boss")\'))\\n'
+        '        self.assertNotIn("var frost_boss: Variant = null", smoke)\\n'
+    )
+    if new_boss_assertion not in frost_test_source:
+        if frost_test_source.count(old_boss_assertion) != 1:
+            raise SystemExit("Could not locate the legacy Frostveil boss-reference regression assertion.")
+        frost_test_source = frost_test_source.replace(old_boss_assertion, new_boss_assertion, 1)
+        frost_test.write_text(frost_test_source, encoding="utf-8")
+
     verify = SMOKE.read_text(encoding="utf-8")
     assertions = (
         ('var frost_boss: Variant = frost_region.get("boss")', "Frostveil"),
