@@ -1,22 +1,22 @@
 # ECHOES OF THE RIFT — Verified development status
 
 Updated: 2026-12-09 (Asia/Baghdad)  
-Latest verified CI build: **#139 — success**  
-Run: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48230356229  
+Latest verified CI build: **#146 — success**  
+Run: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48232122108  
 Branch: `game-dev/phase-0-foundation`  
-Verified commit: `27c469d432f65817a511b36a94b6962fbe14f2d2`
+Verified commit: `447c51387954b781ad0e840cbe8343c92fee8f68`
 
 ## Latest verification evidence
 
-- Source regression suite: **69 tests passed**.
+- Source regression suite: **74 tests passed**.
 - Clean Godot 4.7.2 project import: passed.
 - Godot headless scene smoke test: passed.
 - Android ARM64 Debug APK export, signing and Godot export-time verification: passed.
 - Clean Godot source snapshot ZIP: integrity check passed and was uploaded.
-- APK size: **28,756,266 bytes**.
-- APK SHA-256: `5f74f464afa400384d11a466e61129b2c54d745217a7123fdc09101692dff32f`.
-- Source ZIP size: **214,567 bytes**.
-- Source ZIP SHA-256: `fe1b3f93880c33ccb0f70b391a934efa65b4e3448a29764c664a7fb8b033e00a`.
+- APK size: **28,764,458 bytes**.
+- APK SHA-256: `788582015e501775311283d2995b7494338b8ca8b3a060b60c03917b698d4a39`.
+- Source ZIP size: **227,056 bytes**.
+- Source ZIP SHA-256: `c923af8bf1f6520411cfc6399a590a030d325d6f80e5c912a546a79276f51b5c`.
 
 ## Mobile controls and camera
 
@@ -48,6 +48,16 @@ Verified commit: `27c469d432f65817a511b36a94b6962fbe14f2d2`
 - Day/night periods, mist/rain/storm states, HUD clock/weather readout and save/restore.
 - XP, level-ups, six skill branches, attributes, inventory, world materials and the first equipment progression loop.
 
+## Verdant Warden boss encounter — build #146
+
+- The dormant training guardian is now the **Ancient Verdant Warden**, a three-phase boss with phase transitions at 65% and 30% health.
+- Three attacks have different ranges, damage, warning durations and colour-coded ground telegraphs: Thorn Sweep, Root Slam and Rift Burst.
+- The player takes damage only if still inside the marked radius when the wind-up resolves, leaving an explicit dodge window.
+- After a missed attack or a stagger, the Warden exposes its glowing chest core for a short vulnerability window; incoming damage is multiplied by 1.65 during this opening.
+- Procedural forest armour, antler-like shoulder thorns and an emerald core distinguish the boss silhouette from the earlier guardian.
+- A localized boss nameplate and Arabic/English phase-transition messages are connected to the HUD.
+- Godot smoke test confirms all three phases, phase-three Rift Burst, visible telegraph, exposed-core damage multiplier and boss nameplate. This verifies implementation wiring, not final boss animation/art quality or a hands-on play balance pass.
+
 ## Phase assessment
 
 | Phase | Current status | Remaining acceptance work |
@@ -56,12 +66,12 @@ Verified commit: `27c469d432f65817a511b36a94b6962fbe14f2d2`
 | 1 — 3D gameplay foundation | **CI smoke-tested; phone test pending** | Verify thumb comfort, camera framing, safe-area fit, pause/resume and extended stability on the target Android phone. |
 | 2 — Combat foundation | **Playable combat slice; core mechanics smoke-tested** | Improve hit-stop, impact VFX/audio, enemy behaviours, attack variety and device play testing. |
 | 3 — First transformation | **Early implementation; smoke-tested** | Complete cinematic choreography, camera work, visibly richer model evolution, VFX, audio and in-game quality review. |
-| 4 — Verdant Reach | **Early vertical slice** | Add a designed village, caves/dungeon, secrets, broader NPC dialogue, environmental audio and a proper boss/quest chain. |
+| 4 — Verdant Reach | **Early vertical slice with a tested three-phase Warden boss prototype** | Add a designed village, caves/dungeon, secrets, broader NPC dialogue, environmental audio, cinematic boss staging and additional boss encounters. |
 | 5 — Character progression | **Partial implementation with equipment loop** | Expand crafting, skill effects, loot variety, equipment balance, rewards and long-term progression. |
 | 6 — World expansion | **Not started** | Ember Scar, Frostveil, Drowned Mire and Hollow Citadel remain to be built and connected. |
 | 7 — Advanced transformations and bosses | **Not started** | Forms 2–4, their unique cinematics/abilities and the full boss roster remain. |
 | 8 — Final polish and optimization | **Not started** | Final art/animation/audio, accessibility, device profiling, thermal testing, measured frame rate and extended stability testing. |
-| 9 — Final Android delivery | **Not started** | Build #139 is a debug APK, not a release APK/AAB. Release signing, installation testing and release verification remain. |
+| 9 — Final Android delivery | **Not started** | Build #146 is a debug APK, not a release APK/AAB. Release signing, installation testing and release verification remain. |
 
 ## Known limitations
 
@@ -76,9 +86,9 @@ Verified commit: `27c469d432f65817a511b36a94b6962fbe14f2d2`
 
 ## Next acceptance gates
 
-1. Install build #139 on the target Android phone and verify joystick comfort, camera movement, HUD fit, equipment panel and landscape orientation.
+1. Install build #146 on the target Android phone and verify joystick comfort, camera movement, HUD fit, equipment panel and landscape orientation.
 2. Verify weapon changes and armour stat changes in hands-on combat; the current Godot smoke checks cover the key wiring and combat paths but do not replace gameplay review.
-3. Expand Verdant Reach with a real explorable village/dungeon/boss progression rather than declaring the blockout complete.
+3. Expand Verdant Reach with a real explorable village and dungeon, then refine the Warden's pacing, animation and audiovisual feedback.
 4. Add remaining crafting and progression systems, then rebalance loot and upgrades.
 5. Profile actual FPS, heat, battery and memory; do not label 60 FPS as achieved until measured.
 6. Fix the two ObjectDB cleanup warnings and continue boss, quest, save/recovery and extended stability testing.
