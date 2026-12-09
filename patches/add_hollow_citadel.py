@@ -59,11 +59,13 @@ func _build_character() -> void:
 	rift_edge.emission_enabled = true
 	rift_edge.emission = Color(0.48, 0.08, 0.95)
 	rift_edge.emission_energy_multiplier = 3.0
+	var previous_eye_material: StandardMaterial3D = eye_material
 	for child: Node in get_children():
 		var mesh_part: MeshInstance3D = child as MeshInstance3D
 		if mesh_part == null:
 			continue
-		mesh_part.material_override = rift_edge if mesh_part == eye_mesh else void_armor
+		mesh_part.material_override = rift_edge if mesh_part.material_override == previous_eye_material else void_armor
+	eye_material = rift_edge
 	var lance: MeshInstance3D = MeshInstance3D.new()
 	lance.name = "RiftLancerSpear"
 	var lance_mesh: CylinderMesh = CylinderMesh.new()
@@ -351,6 +353,7 @@ func build(target: Node3D, defeated: bool, cache_opened: bool, saved_discoveries
 	_build_citadel_causeway()
 	_build_floating_isles()
 	_build_fortress()
+	_spawn_final_altar()
 	_build_secret_chambers()
 	_build_rift_obelisks()
 	_spawn_guide()
@@ -636,6 +639,41 @@ func _build_rift_obelisks() -> void:
 		rune.material_override = violet
 		rune.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		obelisks.add_child(rune)
+
+func _spawn_final_altar() -> void:
+	boss_altar = Node3D.new()
+	boss_altar.name = "RiftSovereignAltar"
+	boss_altar.position = Vector3(0.0, 0.0, -36.0)
+	boss_altar.add_to_group("world_interactables")
+	var obsidian: StandardMaterial3D = StandardMaterial3D.new()
+	obsidian.albedo_color = Color(0.055, 0.04, 0.085)
+	obsidian.metallic = 0.78
+	obsidian.roughness = 0.30
+	var violet: StandardMaterial3D = StandardMaterial3D.new()
+	violet.albedo_color = Color(0.67, 0.25, 0.96)
+	violet.emission_enabled = true
+	violet.emission = Color(0.45, 0.08, 0.92)
+	violet.emission_energy_multiplier = 3.2
+	_cylinder_piece(boss_altar, "SovereignAltarLowerPlinth", Vector3(0.0, 0.42, 0.0), 2.25, 0.84, obsidian, false)
+	_cylinder_piece(boss_altar, "SovereignAltarUpperPlinth", Vector3(0.0, 0.92, 0.0), 1.72, 0.20, violet, false)
+	var heart: MeshInstance3D = MeshInstance3D.new()
+	heart.name = "SovereignAltarHeart"
+	var heart_mesh: PrismMesh = PrismMesh.new()
+	heart_mesh.size = Vector3(0.78, 1.32, 0.68)
+	heart.mesh = heart_mesh
+	heart.position = Vector3(0.0, 1.95, -0.12)
+	heart.material_override = violet
+	heart.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	boss_altar.add_child(heart)
+	var label: Label3D = Label3D.new()
+	label.name = "RiftSovereignAltarLabel"
+	label.text = _locale_text("citadel_final_altar")
+	label.position.y = 3.05
+	label.font_size = 23
+	label.outline_size = 5
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	boss_altar.add_child(label)
+	add_child(boss_altar)
 
 func _spawn_guide() -> void:
 	guide = VerdantVillageNPC.new()
