@@ -110,6 +110,9 @@ jobs:
           tar -xzf "$RUNNER_TEMP/visual-foundation-revamp.tar.gz" -C "$GITHUB_WORKSPACE"
           python3 patches/visual_foundation_revamp.py
           python3 patches/fix_visual_foundation_gdscript.py
+          tar -xzf "$RUNNER_TEMP/visual-world-fixes.tar.gz" -C "$GITHUB_WORKSPACE"
+          python3 patches/fix_visual_terrain_texture.py
+          python3 patches/fix_visual_forest_motes.py
           python3 patches/fix_visual_terrain_texture.py
           python3 patches/fix_visual_forest_motes.py
 
