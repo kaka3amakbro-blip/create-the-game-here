@@ -775,22 +775,7 @@ def patch_root_sigil_inventory() -> None:
         hud_path.write_text(hud, encoding="utf-8")
     print("APPLIED: Root Sigil visible in mobile inventory HUD")
 
-    locale_path = ROOT / "scripts/systems/game_locale.gd"
-    locale = locale_path.read_text(encoding="utf-8")
-    arabic_old = '"rift_shard": "شظية الصدع", "verdant_essence": "جوهر الغابة", "forest_herb": "عشبة الغابة",'
-    arabic_new = '"rift_shard": "شظية الصدع", "verdant_essence": "جوهر الغابة", "forest_herb": "عشبة الغابة", "root_sigil": "ختم الجذر",'
-    english_old = '"rift_shard": "Rift Shard", "verdant_essence": "Verdant Essence", "forest_herb": "Forest Herb",'
-    english_new = '"rift_shard": "Rift Shard", "verdant_essence": "Verdant Essence", "forest_herb": "Forest Herb", "root_sigil": "Root Sigil",'
-    if arabic_new not in locale:
-        if arabic_old not in locale:
-            raise SystemExit("Could not locate Arabic inventory item localization.")
-        locale = locale.replace(arabic_old, arabic_new, 1)
-    if english_new not in locale:
-        if english_old not in locale:
-            raise SystemExit("Could not locate English inventory item localization.")
-        locale = locale.replace(english_old, english_new, 1)
-    locale_path.write_text(locale, encoding="utf-8")
-    print("APPLIED: Root Sigil inventory localization")
+
 
 
 def main() -> None:
