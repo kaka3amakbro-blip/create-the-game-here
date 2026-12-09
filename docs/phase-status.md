@@ -2,37 +2,38 @@
 
 Updated: 9 December 2026 (Asia/Baghdad)
 
-Latest successful gameplay validation: **GitHub Actions Build #239**  
-Run: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48331862381  
-Validated PR source commit: `1e6d41e60f9d8e73f27fb21bbb1d89737bbd95f6`  
-Merged branch commit: `8c4151337eaa0478981e3bd588d996c1abdc4c11`  
+Latest successful gameplay validation: **GitHub Actions Build #248**  
+Run: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48335606984  
+Validated PR: https://github.com/kaka3amakbro-blip/create-the-game-here/pull/4  
+Merged branch commit: `5e93df3f602a4e913fd2250bfe4014558cfa561c`  
 Branch: `game-dev/quality-overhaul`
 
-## Build #239 — verification evidence
+## Build #248 — verification evidence
 
-- Python source regression suite: **133 tests passed**.
+- Python source regression suite: **141 tests passed**.
 - Quality asset pipeline: **3 tests passed**.
 - Production nature pipeline: **4 tests passed**.
 - Godot 4.7.2 clean project import: passed.
 - Production hero probe and runtime animation/attachment smoke: passed.
 - Production nature asset probe and batching/collision smoke: passed.
 - Full gameplay scene smoke: passed; final marker `SMOKE_TEST_OK`.
+- Drowned Mire gate, region transition, bog hazards, boardwalks, resource quest, spore atmosphere, boss phases, fourth-form unlock, return and save checks: passed.
 - Android ARM64 Debug APK export: passed.
-- Package archive integrity check: passed.
+- APK and source ZIP package integrity checks: passed.
 
 ### Android artifact
 
-GitHub Actions artifact: `echoes-of-the-rift-android-arm64-239`  
-Artifact ID: `16299127229`  
-Download: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48331862381/artifacts/16299127229  
+GitHub Actions artifact: `echoes-of-the-rift-android-arm64-248`  
+Artifact ID: `16301570366`  
+Download: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48335606984/artifacts/16301570366  
 Artifact expiry: **23 December 2026**
 
-- Artifact archive size: **114,421,763 bytes**.
-- Artifact archive SHA-256: `052dd6b45c80f3c8440291c44e680a989e0a6e5023a947de37a5e5a6fc36a987`.
-- Android APK size: **63,441,943 bytes**.
-- APK SHA-256: `c908ac658db54565f939524205493d812d160ed059cc4b142e4113b0fc09efb7`.
-- Source ZIP size: **51,630,403 bytes**.
-- Source ZIP SHA-256: `9f38daab33ef7018ae46c8f38ee13cce94519a055d995d13863ecd9c2214a959`.
+- Artifact archive size: **114,494,091 bytes**.
+- Artifact archive SHA-256: `2e50e3eeb84b4c81714f656f38fa238d6b894625399be91d02bf3f8e14e56293`.
+- Android APK size: **63,479,509 bytes**.
+- APK SHA-256: `e2d6f99cbb59baf1f81856049a9affaba733d11df2af0a304e8a79002de0892e`.
+- Source ZIP size: **51,666,747 bytes**.
+- Source ZIP SHA-256: `c62481939025885e49dfb1b8186b1bcc980302926c436eafc41fc581929e01f7`.
 
 This is a **debug-signed test APK**, not a production-signed release package or Play Store build.
 
@@ -63,24 +64,35 @@ This is a **debug-signed test APK**, not a production-signed release package or 
 - Ember Wisp enemies and multi-phase Cinder Warden boss.
 - Boss reward, persistent victory and second transformation unlock.
 
-### Frostveil — newly integrated
+### Frostveil
 - Snowfield and region-specific snow/blizzard weather palette and particle system.
 - Mirrorfrost frozen lake, cracked-ice hazard zones and marked safe bridge.
-- Whisperpine snow forest now uses the pinned Quaternius production nature assets: **22 tree placements and 12 natural detail placements**, snow-tinted materials, snow caps and trunk collision.
+- Whisperpine snow forest with pinned Quaternius nature assets: **22 tree placements and 12 natural detail placements**, snow-tinted materials, snow caps and trunk collision.
 - Frozen village, Blueglass Ice Cave and Icebound Citadel.
 - Ilara scout quest, Frost Shards/materials, cache and persistent exploration discoveries.
 - Frost Wraith and Frost Archer enemies.
 - Three-phase Glacial Sentinel boss with ice lance, frost wave and glacial burst telegraphed attacks.
 - Boss reward and saved victory unlock transformation form three.
-- Full Godot smoke checks the Frostveil entry/return path, quest, hazards, region atmosphere, boss phases, reward and save state.
+
+### Drowned Mire — newly integrated
+- Peat terrain, four toxic bog-pool hazard zones, and collision-backed wooden boardwalk paths.
+- Blackwater Cypress Fen with **18 production Quaternius tree placements and 9 natural detail placements**, wet-biome material treatment and trunk collisions.
+- Rotwood stilt village, Sunken Reliquary, Drowned Reliquary Ruins and Drowned Warden altar.
+- Reina guide NPC and persistent Bog Reed gathering quest; Mire Amber discoveries and Mireheart cache.
+- Mire Stalker and Marsh Archer enemies use their correct existing combat base classes.
+- Drowned Warden has three phases and distinct venom spit, brackish wave and undertow crash telegraphed attacks.
+- Mire Fog and Spore Drift atmosphere with mobile-capped particle system.
+- Region gate remains locked until the Glacial Sentinel is defeated; return portal restores Frostveil position and weather.
+- Drowned Warden reward grants Drowned Core and unlocks transformation form four.
+- Godot smoke test checks gate, quest, enemy spawn, boss phases, reward, form-four unlock, cache, save/restore and return.
 
 ### World count
-**3 of 5 planned regions** have connected playable slices: Verdant Reach, Ember Scar and Frostveil.  
-**Drowned Mire and Hollow Citadel remain unbuilt** and must not be considered complete.
+**4 of 5 planned regions** have connected playable slices: Verdant Reach, Ember Scar, Frostveil and Drowned Mire.  
+**Hollow Citadel is the one remaining planned region** and is not implemented yet.
 
 ### Transformations and atmosphere
 - Four initial transformation silhouettes/cinematic timing profiles and time dilation/camera/audio/particle variation.
-- Day/night cycle and biome-specific weather.
+- Day/night cycle and biome-specific weather for forest, volcanic, frozen and mire regions.
 - The four forms' complete unique ability trees and final bespoke cinematography remain incomplete.
 
 ## Phase assessment
@@ -93,16 +105,16 @@ This is a **debug-signed test APK**, not a production-signed release package or 
 | 3 — Transformations | **Four first-pass forms integrated** | Unique form abilities/trees, final bespoke animation, armour evolution, VFX/audio and narrative choreography. |
 | 4 — Verdant Reach | **Expanded playable slice with production nature assets** | More authored interiors, NPC dialogue, quests, secrets, props and audio. |
 | 5 — Character progression | **Core progression/equipment loop implemented** | Expand loot/crafting, skill effects, balancing and long-term rewards. |
-| 6 — World expansion | **3/5 connected regions implemented** | Build Drowned Mire and Hollow Citadel; expand all regional content beyond vertical slices. |
-| 7 — Advanced forms and bosses | **Partial foundation** | Full form-specific ability systems and remaining major boss encounters. |
+| 6 — World expansion | **4/5 connected regions implemented** | Build Hollow Citadel; expand each regional slice into broader authored content. |
+| 7 — Advanced forms and bosses | **Partial foundation** | Full form-specific ability systems and final boss roster/choreography. |
 | 8 — Final art, polish and optimization | **Production asset pipeline started, not complete** | Bespoke art/audio, LOD/visibility tuning, frame-time/FPS, memory/thermal profiling and leak cleanup. |
 | 9 — Final Android delivery | **Debug APK built for testing; release not started** | Physical-device QA, production signing, release APK/AAB and distribution. |
 
 ## Known limitations
 
 1. The current protagonist is an imported licensed base model with project-specific additions, not the final bespoke hero/armor design.
-2. Only three of the five planned regions have connected playable slices; the remaining two are not implemented.
-3. The current Godot headless smoke shutdown reports **six ObjectDB instances leaked**. The cause is still open and must be investigated.
+2. The world has four connected regional slices, not the full five-region open-world RPG; Hollow Citadel is still outstanding.
+3. The Godot headless smoke shutdown reports **two ObjectDB instances leaked**. The cause is still open and must be investigated.
 4. No physical-device test was performed. Stable **60 FPS**, temperature, battery and memory use are **not measured**.
 5. The four transformations have first-pass silhouettes/cinematics, not complete unique ability trees or final authored cinematics/audio.
 6. Full soundtrack, voice, authored SFX library, narrative cutscenes and complete NPC dialogue breadth remain incomplete.
@@ -110,9 +122,8 @@ This is a **debug-signed test APK**, not a production-signed release package or 
 
 ## Next acceptance gates
 
-1. Install Build #239 on the Realme X2 Pro and review installation, character model/animations, controls, Verdant/Ember/Frostveil traversal, combat, bosses, transformation presentation and Arabic rendering.
+1. Install Build #248 on the Realme X2 Pro and review installation, character model/animations, controls, all four regions, combat, bosses, fourth-form presentation and Arabic rendering.
 2. Measure frame time/FPS, RAM, temperature, battery and extended-play stability on the actual device; do not claim 60 FPS until measured.
-3. Resolve the six ObjectDB leak warnings and add repeated-load/unload stability coverage.
-4. Continue with Drowned Mire as the next connected region using the same CC0 asset verification, mobile budgets, quests, boss, weather and save-state gates.
-5. Build Hollow Citadel and complete the story/boss progression after the fourth region is validated.
-6. Continue unique form-specific abilities, bespoke art/audio, accessibility, release signing and full Android QA.
+3. Resolve the two ObjectDB leak warnings and add repeated-load/unload stability coverage.
+4. Build Hollow Citadel with a distinct traversal identity, region quest, enemy roster, boss, atmosphere and reward that completes the fifth-region arc.
+5. Continue unique form-specific abilities, bespoke art/audio, accessibility, release signing and full Android QA.
