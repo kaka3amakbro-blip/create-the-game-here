@@ -145,7 +145,7 @@ func _is_nature_scatter_position_open(x: float, z: float) -> bool:
 
 func _get_nature_asset_profile(asset_name: String) -> Dictionary:
 	if _nature_asset_profiles.has(asset_name):
-		return _nature_asset_profiles[asset_name] as Dictionary
+		return _nature_asset_profiles[asset_name]
 	var packed_scene: PackedScene = load(QUATERNIUS_NATURE_ROOT + asset_name) as PackedScene
 	if packed_scene == null:
 		push_warning("Missing Quaternius nature asset: " + asset_name)
@@ -233,12 +233,12 @@ func _flush_nature_batches() -> void:
 		var profile: Dictionary = _get_nature_asset_profile(asset_name)
 		if profile.is_empty():
 			continue
-		var cell: Vector2i = _nature_batch_cells[key] as Vector2i
+		var cell: Vector2i = _nature_batch_cells[key]
 		var instances: Array = _nature_batch_transforms[key]
 		var parts: Array = profile["parts"]
 		for part_index in range(parts.size()):
 			var part: Dictionary = parts[part_index]
-			var source_mesh: Mesh = part["mesh"] as Mesh
+			var source_mesh: Mesh = part["mesh"]
 			if source_mesh == null:
 				continue
 			var multimesh := MultiMesh.new()
@@ -249,15 +249,15 @@ func _flush_nature_batches() -> void:
 				Vector3(float(cell.x) * NATURE_BATCH_CELL_SIZE - 74.0, -3.0, float(cell.y) * NATURE_BATCH_CELL_SIZE - 74.0),
 				Vector3(NATURE_BATCH_CELL_SIZE + 4.0, 36.0, NATURE_BATCH_CELL_SIZE + 4.0)
 			)
-			var local_transform: Transform3D = part["transform"] as Transform3D
+			var local_transform: Transform3D = part["transform"]
 			for instance_index in range(instances.size()):
-				var base_transform: Transform3D = instances[instance_index] as Transform3D
+				var base_transform: Transform3D = instances[instance_index]
 				multimesh.set_instance_transform(instance_index, base_transform * local_transform)
 			var batch := MultiMeshInstance3D.new()
 			batch.name = "Quaternius_" + asset_name.get_basename() + "_Cell_%d_%d_Part_%d" % [cell.x, cell.y, part_index]
 			batch.multimesh = multimesh
 			batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(part.get("cast_shadow", true)) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var override_material: Material = part.get("material_override") as Material
+			var override_material: Material = part.get("material_override")
 			if override_material != null:
 				batch.material_override = override_material
 			batch.add_to_group("production_nature_batches")
