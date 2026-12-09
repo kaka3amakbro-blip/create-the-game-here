@@ -1,4 +1,4 @@
-"""Attach floating damage feedback to the hit target and normalize spark gating."""
+"""Attach floating damage feedback to the hit target and normalize smoke diagnostics."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -6,16 +6,12 @@ PLAYER = ROOT / "scripts/player/player_controller.gd"
 SMOKE = ROOT / "tests/godot_smoke.gd"
 
 
-def replace_once(source: str, old: str, new: str, label: str) -> str:
-    count = source.count(old)
-    if count != 1:
-        raise SystemExit(f"Expected exactly one {label} anchor; found {count}.")
-    return source.replace(old, new, 1)
-
-
 def main() -> None:
     source = PLAYER.read_text(encoding="utf-8")
-    start = source.find("\tif allow_impact_sparks:\n", source.find("func _spawn_combat_hit_feedback("))
+    fn_start = source.find("func _spawn_combat_hit_feedback(")
+    if fn_start < 0:
+        raise SystemExit("Combat feedback helper is missing.")
+    start = source.find("\tif allow_impact_sparks:\n", fn_start)
     ring_anchor = "\n\t# The ring expands and fades in a quarter second, then frees itself.\n"
     end = source.find(ring_anchor, start)
     if start < 0 or end < 0:
@@ -59,24 +55,22 @@ def main() -> None:
 \t\tsparks.finished.connect(sparks.queue_free)
 '''
     source = source[:start] + spark_block + source[end:]
-    source = replace_once(
-        source,
-        "\teffect_parent.add_child(damage_number)\n\tdamage_number.global_position = impact_position + Vector3.UP * 0.55\n",
-        "\ttarget.add_child(damage_number)\n\tdamage_number.global_position = impact_position + Vector3.UP * 0.55\n",
-        "damage label target attachment",
-    )
+    old_parent = "\teffect_parent.add_child(damage_number)\n\tdamage_number.global_position = impact_position + Vector3.UP * 0.55\n"
+    new_parent = "\ttarget.add_child(damage_number)\n\tdamage_number.global_position = impact_position + Vector3.UP * 0.55\n"
+    if old_parent in source:
+        source = source.replace(old_parent, new_parent, 1)
+    elif new_parent not in source:
+        raise SystemExit("Damage label must be attached to the hit target.")
     PLAYER.write_text(source, encoding="utf-8")
 
     smoke = SMOKE.read_text(encoding="utf-8")
-    old_block = '''\tvar audio_bank: Dictionary = player.get("_combat_audio_bank")
-\tvar audio_voices: Array = player.get("_combat_audio_players")
-\tif not found_damage_number or audio_bank.size() < 7 or audio_voices.size() < 4:
-\t\tpush_error("Combat hits must show floating true-damage numbers and initialize the seven-sound, four-voice audio bank.")
-\t\tinstance.queue_free()
-\t\tquit(1)
-\t\treturn
-'''
-    new_block = '''\tvar audio_bank: Dictionary = player.get("_combat_audio_bank")
+    if "COMBAT_AUDIO_DIAGNOSTIC damage_found=" not in smoke:
+        start = smoke.find('\tvar audio_bank: Dictionary = player.get("_combat_audio_bank")')
+        play_anchor = '\tplayer.call("_play_combat_sound", "parry", 1.0)'
+        end = smoke.find(play_anchor, start)
+        if start < 0 or end < 0:
+            raise SystemExit("Could not locate audio/damage smoke assertion region.")
+        new_block = '''\tvar audio_bank: Dictionary = player.get("_combat_audio_bank")
 \tvar audio_voices: Array = player.get("_combat_audio_players")
 \tvar all_damage_labels := instance.find_children("CombatDamageNumber", "Label3D", true, false)
 \tvar damage_label_values := PackedStringArray()
@@ -94,40 +88,9 @@ def main() -> None:
 \t\tquit(1)
 \t\treturn
 '''
-    diagnostic_block = '''\tvar audio_bank: Dictionary = player.get("_combat_audio_bank")
-\tvar audio_voices: Array = player.get("_combat_audio_players")
-\tprint("COMBAT_AUDIO_DIAGNOSTIC damage=", found_damage_number, " sounds=", audio_bank.size(), " voices=", audio_voices.size(), " current_scene=", get_tree().current_scene != null)
-\tif not found_damage_number or audio_bank.size() < 7 or audio_voices.size() < 4:
-\t\tpush_error("Combat hits must show floating true-damage numbers and initialize the seven-sound, four-voice audio bank.")
-\t\tinstance.queue_free()
-\t\tquit(1)
-\t\treturn
-'''
-    new_diagnostic_block = '''\tvar audio_bank: Dictionary = player.get("_combat_audio_bank")
-\tvar audio_voices: Array = player.get("_combat_audio_players")
-\tvar all_damage_labels := instance.find_children("CombatDamageNumber", "Label3D", true, false)
-\tvar damage_label_values := PackedStringArray()
-\tfor label in all_damage_labels:
-\t\tdamage_label_values.append(str(label.text))
-\tprint("COMBAT_AUDIO_DIAGNOSTIC damage_found=", found_damage_number, " labels=", damage_label_values, " sounds=", audio_bank.size(), " voices=", audio_voices.size(), " effect_parent=", player.get_parent().name)
-\tif not found_damage_number:
-\t\tpush_error("A confirmed combat hit did not leave its floating true-damage label in the world tree.")
-\t\tinstance.queue_free()
-\t\tquit(1)
-\t\treturn
-\tif audio_bank.size() < 7 or audio_voices.size() < 4:
-\t\tpush_error("The combat audio bank must initialize seven sounds and four concurrent voices.")
-\t\tinstance.queue_free()
-\t\tquit(1)
-\t\treturn
-'''
-    if diagnostic_block in smoke:
-        smoke = replace_once(smoke, diagnostic_block, new_diagnostic_block, "split existing combat audio diagnostic")
-    elif old_block in smoke:
-        smoke = replace_once(smoke, old_block, new_block, "split combat audio diagnostics")
-    elif new_diagnostic_block not in smoke:
-        raise SystemExit("Could not locate either recognized version of the combat audio smoke block.")
-
+        smoke = smoke[:start] + new_block + smoke[end:]
+    elif "damage_label_values" not in smoke:
+        raise SystemExit("Existing combat diagnostic line does not include label enumeration.")
     SMOKE.write_text(smoke, encoding="utf-8")
     print("COMBAT_DAMAGE_LABEL_TARGET_ATTACHMENT_OK")
     print("COMBAT_AUDIO_DIAGNOSTICS_SPLIT_OK")
