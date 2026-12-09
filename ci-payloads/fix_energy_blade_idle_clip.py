@@ -35,6 +35,15 @@ def main() -> None:
             raise SystemExit(f"Expected one energy-blade equip check after transformation, found {smoke.count(energy_anchor)}.")
         smoke = smoke.replace(energy_anchor, energy_wait, 1)
         (ROOT / "ci/production_hero_smoke.gd").write_text(smoke, encoding="utf-8")
+    diagnostic_anchor = '''\tif animation_player.current_animation != "Spell_Simple_Idle":
+'''
+    diagnostic_print = '''\tprint("ENERGY_BLADE_RUNTIME_STATE weapon=", hero.get("_equipped_weapon_id"), " current=", animation_player.current_animation, " transform=", hero.get("transformation_time"), " finish=", hero.get("transformation_finish_time"), " motion=", hero.get("motion_amount"), " airborne=", hero.get("airborne"), " attack=", hero.get("attack_time"), " block=", hero.get("blocking_pose"), " parry=", hero.get("parry_pose_time"), " dodge=", hero.get("dodge_pose_time"), " wait_frames=", rift_blade_wait_frames)
+'''
+    if diagnostic_print not in smoke:
+        if smoke.count(diagnostic_anchor) != 1:
+            raise SystemExit(f"Expected one energy blade runtime assertion, found {smoke.count(diagnostic_anchor)}.")
+        smoke = smoke.replace(diagnostic_anchor, diagnostic_print + diagnostic_anchor, 1)
+        (ROOT / "ci/production_hero_smoke.gd").write_text(smoke, encoding="utf-8")
     for label, content, tokens in [
         ("HERO_WEAPON_STANCE_DIAGNOSTIC", hero, ("rift_blade", "Spell_Simple_Idle", "Sword_Idle", "weapon_ready", "_equipped_weapon_id")),
         ("SMOKE_WEAPON_STANCE_DIAGNOSTIC", smoke, ("rift_blade", "energy blade", "Spell_Simple_Idle", "set_equipped_weapon")),
