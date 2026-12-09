@@ -111,6 +111,7 @@ jobs:
           python3 patches/visual_foundation_revamp.py
           python3 patches/fix_visual_foundation_gdscript.py
           python3 patches/fix_visual_terrain_texture.py
+          python3 patches/fix_visual_forest_motes.py
 
       - name: Set up Python
         uses: actions/setup-python@v5
