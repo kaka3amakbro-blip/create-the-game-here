@@ -1232,12 +1232,11 @@ func _activate_hollow_boss() -> void:
     source = replace_once(source,
         '''\t\t\tdiscovered_landmarks[discovery.discovery_id] = true
 \t\t\tplayer.grant_progression_reward(discovery.experience_reward, discovery.item_rewards)
-\t\t\tplayer.grant_progression_reward(discovery.experience_reward, discovery.item_rewards)
 ''',
         '''\t\t\tdiscovered_landmarks[discovery.discovery_id] = true
-			player.grant_progression_reward(discovery.experience_reward, discovery.item_rewards)
-			if in_hollow_citadel and discovery.discovery_id.begins_with("citadel_sigil_"):
-				_update_hollow_citadel_objective()
+\t\t\tplayer.grant_progression_reward(discovery.experience_reward, discovery.item_rewards)
+\t\t\tif in_hollow_citadel and discovery.discovery_id.begins_with("citadel_sigil_"):
+\t\t\t\t_update_hollow_citadel_objective()
 ''', "update citadel quest when a seal discovery is claimed")
     quest_functions = '''func _interact_hollow_guide() -> void:
 	match hollow_citadel_quest_state:
