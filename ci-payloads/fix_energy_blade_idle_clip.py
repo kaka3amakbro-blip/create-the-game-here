@@ -102,6 +102,19 @@ class WeaponReadyRefreshTests(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 ''', encoding="utf-8")
+    world_path = ROOT / "scripts/world/verdant_reach.gd"
+    if world_path.exists():
+        world_lines = world_path.read_text(encoding="utf-8").splitlines()
+        for function_name in ("_spawn_ember_scar", "_enter_ember_scar", "_leave_ember_scar", "_spawn_frostveil", "_enter_frostveil", "_spawn_drowned_mire", "_enter_drowned_mire"):
+            start = next((i for i, line in enumerate(world_lines) if line.startswith(f"func {function_name}")), -1)
+            if start < 0:
+                print("WORLD_REGION_FUNCTION_MISSING:", function_name)
+                continue
+            end = next((i for i in range(start + 1, len(world_lines)) if world_lines[i].startswith("func ")), min(len(world_lines), start + 90))
+            print("WORLD_REGION_FUNCTION_BEGIN:", function_name)
+            for index in range(start, min(end, start + 90)):
+                print(f"{index + 1}: {world_lines[index]}")
+            print("WORLD_REGION_FUNCTION_END:", function_name)
     print("WEAPON_SWAP_REFRESHES_IMPORTED_READY_STANCE: immediate and priority-safe")
     print("ENERGY_BLADE_IDLE_CLIP_VERIFIED: Spell_Simple_Idle")
 
