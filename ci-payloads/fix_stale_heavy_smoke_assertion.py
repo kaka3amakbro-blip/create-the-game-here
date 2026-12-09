@@ -23,8 +23,24 @@ def main() -> None:
         return
     if source.count(old) != 1:
         raise SystemExit(f"Expected one stale heavy Sword_Attack assertion, found {source.count(old)}.")
-    SMOKE.write_text(source.replace(old, new, 1), encoding="utf-8")
-    print("HEAVY_FINISHER_SMOKE_ASSERTION_UPDATED")
+    source = source.replace(old, new, 1)
+    bow_anchor = '''\thero.call("set_equipped_weapon", "bow")
+\thero.call("set_motion", 0.0)
+\tawait process_frame
+\tif animation_player.current_animation != "Pistol_Aim_Neutral":
+'''
+    bow_replacement = '''\thero.call("set_equipped_weapon", "bow")
+\thero.call("set_motion", 0.0)
+\t# Allow the intentional landing pose to finish before checking the bow-ready idle.
+\tawait create_timer(0.40).timeout
+\tif animation_player.current_animation != "Pistol_Aim_Neutral":
+'''
+    if bow_replacement not in source:
+        if source.count(bow_anchor) != 1:
+            raise SystemExit(f"Expected one bow-ready assertion after landing, found {source.count(bow_anchor)}.")
+        source = source.replace(bow_anchor, bow_replacement, 1)
+    SMOKE.write_text(source, encoding="utf-8")
+    print("HEAVY_FINISHER_AND_WEAPON_READY_SMOKE_ASSERTIONS_UPDATED")
 
 if __name__ == "__main__":
     main()
