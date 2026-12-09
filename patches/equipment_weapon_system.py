@@ -741,8 +741,8 @@ def patch_tests() -> None:
 		quit(1)
 		return
 	hud.update_equipment(player.progression.get_state())
-	var weapon_action_button := hud.get_node_or_null("HUDRoot/EquipmentPanel/EquipmentScroll/EquipmentColumn/WeaponAction_bow")
-	var armor_action_button := hud.get_node_or_null("HUDRoot/EquipmentPanel/EquipmentScroll/EquipmentColumn/ArmorAction_groveguard")
+	var weapon_action_button := hud.find_child("WeaponAction_bow", true, false) as Button
+	var armor_action_button := hud.find_child("ArmorAction_groveguard", true, false) as Button
 	if weapon_action_button == null or armor_action_button == null or not weapon_action_button.disabled or not armor_action_button.disabled:
 		push_error("The equipment panel did not display the equipped bow and armor state.")
 		instance.queue_free()
