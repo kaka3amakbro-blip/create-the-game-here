@@ -1337,6 +1337,15 @@ func _on_citadel_boss_defeated() -> void:
     path.write_text(source, encoding="utf-8")
 
 def patch_drowned_tests_and_smoke() -> None:
+    frost_test_path = ROOT / "tests/test_frostveil_region.py"
+    frost_test = frost_test_path.read_text(encoding="utf-8")
+    frost_test = replace_once(
+        frost_test,
+        '["verdant", "ember", "frost", "mire"]',
+        '["verdant", "ember", "frost", "mire", "citadel"]',
+        "Frostveil atmosphere supports the fifth citadel biome",
+    )
+    frost_test_path.write_text(frost_test, encoding="utf-8")
     smoke_path = ROOT / "tests/godot_smoke.gd"
     smoke = smoke_path.read_text(encoding="utf-8")
     smoke = replace_once(smoke,
@@ -1430,6 +1439,16 @@ def patch_drowned_tests_and_smoke() -> None:
 		quit(1)
 		return
 	var citadel_seals: Array = hollow_region.get("seals")
+	var citadel_seal_ids: Array[String] = []
+	for seal_node in citadel_seals:
+		if seal_node is VerdantDiscovery:
+			citadel_seal_ids.append((seal_node as VerdantDiscovery).discovery_id)
+	for required_seal_id: String in ["citadel_sigil_west", "citadel_sigil_east", "citadel_sigil_sky"]:
+		if not citadel_seal_ids.has(required_seal_id):
+			push_error("Hollow Citadel is missing a required Rift Seal: " + required_seal_id)
+			instance.queue_free()
+			quit(1)
+			return
 	for citadel_seal in citadel_seals:
 		if not is_instance_valid(citadel_seal):
 			continue
