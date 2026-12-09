@@ -31,7 +31,8 @@ class LazyRegionSmokeOrderTests(unittest.TestCase):
                            'if int(hollow_region.get("floating_island_count")) < 3')
 
     def test_final_ember_return_compares_the_saved_verdant_gate_position(self):
-        self.assertIn('instance.get("ember_scar_return_position")', self.source)
+        self.assertIn('is_equal_approx(instance.get("ember_scar_return_position"))', self.source)
+        self.assertNotIn("is_equal_approx(gate_return_position)", self.source)
         self.assertNotIn("EMBER_RETURN_STATE actual=", self.source)
         self.assertIn("The Ember Scar return portal did not restore Verdant Reach", self.source)
     def test_lazy_shells_remain_checked_before_region_content(self):
