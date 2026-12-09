@@ -234,7 +234,7 @@ jobs:
           python3 ci-payloads/fix_heavy_finisher_priority.py
           python3 ci-payloads/fix_stale_heavy_smoke_assertion.py
           python3 ci-payloads/fix_energy_blade_idle_clip.py
-          # Inspect lazy region creation and first-entry transition methods after source assembly.
+          # Inspect the lazy region ensure-built functions after source assembly.
           # Emit the exact imported-hero stance branch before the runtime smoke test.
           # Smoke assertions intentionally wait for landing transitions before checking weapon-ready idles.
           python3 patches/production_forest_asset_integration.py
