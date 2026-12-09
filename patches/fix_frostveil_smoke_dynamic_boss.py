@@ -1,4 +1,4 @@
-"""Use explicit Vector3 typing and dynamic boss access in Frostveil smoke checks."""
+"""Use explicit Vector3 typing and dynamic service access in Frostveil smoke checks."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,6 +40,12 @@ def main() -> None:
     smoke = smoke.replace("frost_region.boss", "frost_boss")
     if "frost_region.boss" in smoke:
         raise SystemExit("A statically typed Frostveil boss member reference remains in the smoke test.")
+    smoke = replace_once(
+        smoke,
+        "var frost_save: Dictionary = SaveManager.load_game()",
+        'var frost_save: Dictionary = save_manager.call("load_game")',
+        "dynamic SaveManager access in Frostveil save verification",
+    )
     smoke_path.write_text(smoke, encoding="utf-8")
 
     test_path = ROOT / "tests/test_frostveil_region.py"
@@ -50,10 +56,12 @@ def main() -> None:
         + '        self.assertIn("var player_position_before_locked_gate: Vector3 =", smoke)\n'
         + '        self.assertIn("var frost_boss: Variant = null", smoke)\n'
         + '        self.assertNotIn("frost_region.boss", smoke)\n'
+        + "        self.assertIn('save_manager.call(\"load_game\")', smoke)\n"
+        + '        self.assertNotIn("SaveManager.load_game()", smoke)\n'
     )
-    test_source = replace_once(test_source, anchor, additions, "Frostveil dynamic boss regression")
+    test_source = replace_once(test_source, anchor, additions, "Frostveil dynamic service regression")
     test_path.write_text(test_source, encoding="utf-8")
-    print("FROSTVEIL_SMOKE_DYNAMIC_BOSS_REFERENCE_FIXED")
+    print("FROSTVEIL_SMOKE_DYNAMIC_BOSS_AND_SAVE_REFERENCE_FIXED")
 
 
 if __name__ == "__main__":
