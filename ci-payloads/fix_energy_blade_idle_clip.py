@@ -20,6 +20,21 @@ def main() -> None:
         (ROOT / "ci/production_hero_smoke.gd").write_text(smoke, encoding="utf-8")
     if expected_hero not in hero or expected_smoke not in smoke:
         raise SystemExit("The imported energy-blade idle clip must use Godot's normalized name Spell_Simple_Idle.")
+    energy_anchor = '''\thero.call("set_equipped_weapon", "rift_blade")
+\tawait process_frame
+'''
+    energy_wait = '''\thero.call("set_equipped_weapon", "rift_blade")
+\tvar rift_blade_wait_frames: int = 0
+\twhile float(hero.get("transformation_finish_time")) > 0.0 and rift_blade_wait_frames < 120:
+\t\trift_blade_wait_frames += 1
+\t\tawait process_frame
+\tawait process_frame
+'''
+    if energy_wait not in smoke:
+        if smoke.count(energy_anchor) != 1:
+            raise SystemExit(f"Expected one energy-blade equip check after transformation, found {smoke.count(energy_anchor)}.")
+        smoke = smoke.replace(energy_anchor, energy_wait, 1)
+        (ROOT / "ci/production_hero_smoke.gd").write_text(smoke, encoding="utf-8")
     for label, content, tokens in [
         ("HERO_WEAPON_STANCE_DIAGNOSTIC", hero, ("rift_blade", "Spell_Simple_Idle", "Sword_Idle", "weapon_ready", "_equipped_weapon_id")),
         ("SMOKE_WEAPON_STANCE_DIAGNOSTIC", smoke, ("rift_blade", "energy blade", "Spell_Simple_Idle", "set_equipped_weapon")),
