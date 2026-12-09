@@ -366,10 +366,16 @@ func update_enemy_health(current: float, maximum: float, display_name: String = 
     smoke = SMOKE.read_text(encoding="utf-8")
     anchor = '''	# Stop one active voice and release every synthesized WAV resource before shutdown.
 '''
-    block = '''	# Each transformation now owns a distinct signature ability, tested against a live enemy.
-	front_target.max_health = 1500.0
-	front_target.health = front_target.max_health
-	front_target.set_physics_process(false)
+    block = '''	# Each transformation owns a distinct signature ability; use a fresh enemy unaffected by earlier combat tests.
+	var signature_target := stalker_scene.instantiate() as RiftStalker
+	if signature_target == null:
+		push_error("A fresh signature-ability test enemy could not be instantiated.")
+		instance.queue_free()
+		quit(1)
+		return
+	signature_target.max_health = 1500.0
+	instance.add_child(signature_target)
+	signature_target.set_physics_process(false)
 	var ability_direction: Vector3 = -player.visual.global_basis.z
 	ability_direction.y = 0.0
 	ability_direction = ability_direction.normalized()
@@ -378,26 +384,35 @@ func update_enemy_health(current: float, maximum: float, display_name: String = 
 		player.rift_power.active_form = ability_form
 		player.rift_burst_cooldown = 0.0
 		player.stamina = 100.0
-		player.locked_target = front_target if ability_form == 4 else null
+		player.locked_target = signature_target if ability_form == 4 else null
 		var ability_distance: float = 3.5 if ability_form == 1 else (5.2 if ability_form == 2 else (12.5 if ability_form == 3 else 7.5))
-		front_target.global_position = player.global_position + ability_direction * ability_distance
-		front_target.velocity = Vector3.ZERO
-		# Synchronize moved CharacterBody3D transforms with the physics broadphase before overlap queries.
+		signature_target.global_position = player.global_position + ability_direction * ability_distance
+		signature_target.velocity = Vector3.ZERO
 		await physics_frame
-		front_target.health = front_target.max_health
-		hud.update_special_ability(ability_form)
-		var expected_ability_label: String = str(locale_node.call("t", "form_ability_" + str(ability_form)))
-		if ability_button == null or ability_button.text != str(expected_ability_label):
-			push_error("The mobile special-action button did not change to the active transformation's named ability.")
+		signature_target.health = signature_target.max_health
+		var signature_shape := signature_target.find_child("CollisionShape3D", true, false) as CollisionShape3D
+		var probe_targets: Array[Node3D] = player._collect_signature_targets(signature_shape.global_position, 0.05, 32) if signature_shape != null else []
+		if signature_shape == null or not probe_targets.has(signature_target):
+			push_error("The fresh signature-ability target was not present in the live enemy collision-centre query for form %d." % ability_form)
+			player.call("_release_combat_audio")
 			instance.queue_free()
 			quit(1)
 			return
-		var health_before_signature: float = front_target.health
+		hud.update_special_ability(ability_form)
+		var expected_ability_label: String = str(locale_node.call("t", "form_ability_" + str(ability_form)))
+		if ability_button == null or ability_button.text != expected_ability_label:
+			push_error("The mobile special-action button did not change to the active transformation's named ability.")
+			player.call("_release_combat_audio")
+			instance.queue_free()
+			quit(1)
+			return
+		var health_before_signature: float = signature_target.health
 		player.call("_rift_burst")
 		if ability_form == 4:
 			await create_timer(0.78, true).timeout
-		if front_target.health >= health_before_signature:
-			push_error("Transformation signature ability %d did not damage a real enemy." % ability_form)
+		if signature_target.health >= health_before_signature:
+			push_error("Transformation signature ability %d did not damage its fresh live enemy." % ability_form)
+			player.call("_release_combat_audio")
 			instance.queue_free()
 			quit(1)
 			return
@@ -405,8 +420,9 @@ func update_enemy_health(current: float, maximum: float, display_name: String = 
 	player.locked_target = null
 	player.stamina = 100.0
 	player.rift_burst_cooldown = 0.0
+	signature_target.queue_free()
 	hud.update_special_ability(0)
-	print("FORM_SIGNATURE_ABILITIES_SMOKE_OK: Rift Burst radial blast, Earthbreaker forward ground sweep, Astral Spear piercing line, Void Impact delayed marked detonation and contextual localized mobile button.")
+	print("FORM_SIGNATURE_ABILITIES_SMOKE_OK: fresh live target, collision-centre validation, Rift Burst radial blast, Earthbreaker sweep, Astral Spear piercing line, Void Impact delayed detonation and localized mobile button.")
 
 '''
     smoke = replace_once(smoke, anchor, block + anchor, "form-specific signature ability runtime smoke")
