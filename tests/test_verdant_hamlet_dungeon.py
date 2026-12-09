@@ -26,6 +26,13 @@ class VerdantHamletDungeonTests(unittest.TestCase):
 
     def test_root_vault_is_a_real_3d_room_with_combat_and_portals(self):
         world = (ROOT / "scripts/world/verdant_reach.gd").read_text(encoding="utf-8")
+        progression = (ROOT / "scripts/systems/player_progression.gd").read_text(encoding="utf-8")
+        hud = (ROOT / "scripts/ui/mobile_hud.gd").read_text(encoding="utf-8")
+        locale = (ROOT / "scripts/systems/game_locale.gd").read_text(encoding="utf-8")
+        self.assertIn('"root_sigil"]', progression)
+        self.assertIn('items.get("root_sigil", 0)', hud)
+        self.assertIn('"root_sigil": "ختم الجذر"', locale)
+        self.assertIn('"root_sigil": "Root Sigil"', locale)
         self.assertIn('room.name = "AncientRootVault"', world)
         self.assertIn('structure.name = "RootVaultArchitecture"', world)
         self.assertIn('"RootVaultEntrance"', world)
