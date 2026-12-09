@@ -1,22 +1,22 @@
 # ECHOES OF THE RIFT — Verified development status
 
 Updated: 2026-12-09 (Asia/Baghdad)  
-Latest verified CI build: **#161 — success**  
-Run: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48276463507  
+Latest verified CI build: **#163 — success**  
+Run: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48277950236  
 Branch: `game-dev/phase-0-foundation`  
-Verified commit: `4bccefc13c9e6973d3995d5c108a3674430b191d`
+Verified commit: `2448127a854d46da9e1fafed80627ce8160f11ee`
 
 ## Latest verification evidence
 
-- Source regression suite: **91 tests passed**.
+- Source regression suite: **94 tests passed**.
 - Clean Godot 4.7.2 project import: passed.
-- Godot headless scene smoke test: passed, including `MENU_COMPOSITION_SMOKE_OK`, `WORLD_VISUALS_SMOKE_OK`, `HERO_RIG_SMOKE_OK`, and final `SMOKE_TEST_OK`.
-- Android ARM64 Debug APK export, signing and Godot export-time verification: passed.
-- Clean Godot source snapshot ZIP: integrity check passed and was uploaded.
+- Godot headless smoke suite: passed, including `MENU_COMPOSITION_SMOKE_OK`, `WORLD_VISUALS_SMOKE_OK`, `COMBAT_IMPACT_VFX_SMOKE_OK`, `VERDANT_HAMLET_DUNGEON_SMOKE_OK`, `HERO_RIG_SMOKE_OK` and final `SMOKE_TEST_OK`.
+- Confirmed real melee hits spawn GPU impact sparks and an expanding emissive ring; bow and Rift Burst use the same mobile-capped effect system.
+- Android ARM64 Debug APK export, signing and artifact upload: passed.
 - APK size: **28,851,033 bytes**.
-- APK SHA-256: `b6d61e314b9a9131557b8b36337b2b08f79c960360b7c45afa991004df9d03c4`.
-- Source ZIP size: **298,901 bytes**.
-- Source ZIP SHA-256: `4a99a6b88ed66d9cc6861efd12d06df66443385088e14a3149132e8f8a9d3773`.
+- APK SHA-256: `1ca31b907b4119aa0b3addb35b892661f2ddb282cc72e7128dfa2ead3385ca6a`.
+- Source ZIP size: **306,060 bytes**.
+- Source ZIP SHA-256: `45fcefbdd50db888e3c2f7502c15915b95cf2d59f637bf9544eb90a91fc62904`.
 
 ## Mobile controls and camera
 
@@ -68,6 +68,15 @@ Verified commit: `4bccefc13c9e6973d3995d5c108a3674430b191d`
 - Godot smoke test verifies the NPCs, portal transitions, enemies, chest reward, quest turn-in and saved state.
 - This is a procedural environment/quest vertical slice; final handcrafted art, bespoke villager animation, full dialogue trees and audio remain open.
 
+## Combat impact feedback — build #163
+
+- Confirmed melee damage creates short GPU sparks and a 0.26-second expanding emissive contact ring.
+- Light hits use a cool accent, heavy hits use a warm accent, and active Rift forms use an emerald accent.
+- Bow and Rift Burst call the same helper after confirmed damage.
+- A six-burst concurrent cap protects mobile performance during multi-target hits.
+- Godot smoke checks find both effect nodes immediately after a real melee hit and emit `COMBAT_IMPACT_VFX_SMOKE_OK`.
+- This is an initial procedural feedback layer; full hit-stop, authored VFX, layered sound, and device balance tests are still open.
+
 ## Verdant Warden boss encounter — build #146
 
 - The dormant training guardian is now the **Ancient Verdant Warden**, a three-phase boss with phase transitions at 65% and 30% health.
@@ -91,7 +100,7 @@ Verified commit: `4bccefc13c9e6973d3995d5c108a3674430b191d`
 | 6 — World expansion | **Not started** | Ember Scar, Frostveil, Drowned Mire and Hollow Citadel remain to be built and connected. |
 | 7 — Advanced transformations and bosses | **Not started** | Forms 2–4, their unique cinematics/abilities and the full boss roster remain. |
 | 8 — Final polish and optimization | **Visual foundation pass started; final polish not started** | Replace procedural prototypes with production art/animation, add impact VFX/audio, accessibility, device profiling, thermal testing, measured frame rate and extended stability testing. |
-| 9 — Final Android delivery | **Not started** | Build #161 is a debug APK, not a release APK/AAB. Release signing, installation testing and release verification remain. |
+| 9 — Final Android delivery | **Not started** | Build #163 is a debug APK, not a release APK/AAB. Release signing, installation testing and release verification remain. |
 
 ## Known limitations
 

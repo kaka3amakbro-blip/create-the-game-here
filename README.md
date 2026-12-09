@@ -2,20 +2,21 @@
 
 A Godot 4 mobile action-RPG with a genuine 3D third-person foundation. Active development is isolated on `game-dev/phase-0-foundation`; `main` is not used for active development.
 
-## Latest verified build — #161
+## Latest verified build — #163
 
-[GitHub Actions build #161 completed successfully](https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48276463507).
+[GitHub Actions build #163 completed successfully](https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48277950236).
 
-- 91 source regression tests passed.
-- Clean Godot 4.7.2 project import and full headless scene smoke test passed.
-- Menu composition, forest visuals and articulated hero/dodge animation tests all passed.
+- 94 source regression tests passed.
+- Clean Godot 4.7.2 import and full headless scene smoke test passed.
+- Menu, forest, articulated hero/dodge, Verdant Hamlet/root vault and new melee impact VFX checks all passed.
+- Confirmed light/heavy melee hits spawn short-lived GPU sparks and an expanding emissive impact ring; bow and Rift Burst use the same effect with a six-burst simultaneous cap.
 - Android ARM64 Debug APK export, signing verification and artifact upload passed.
 - APK size: **28,851,033 bytes**.
-- APK SHA-256: `b6d61e314b9a9131557b8b36337b2b08f79c960360b7c45afa991004df9d03c4`.
-- Source ZIP size: **298,901 bytes**.
-- Source ZIP SHA-256: `4a99a6b88ed66d9cc6861efd12d06df66443385088e14a3149132e8f8a9d3773`.
+- APK SHA-256: `1ca31b907b4119aa0b3addb35b892661f2ddb282cc72e7128dfa2ead3385ca6a`.
+- Source ZIP size: **306,060 bytes**.
+- Source ZIP SHA-256: `45fcefbdd50db888e3c2f7502c15915b95cf2d59f637bf9544eb90a91fc62904`.
 
-The smoke tests validate game logic and scene wiring. They do not replace installing and testing on the target Android phone or measuring frame rate, thermals and memory during real play. Two ObjectDB instances are still reported as leaked during headless smoke-test shutdown.
+These automated checks validate import, scene wiring and tested combat feedback. They do not replace installing and playing on the target Android phone. Stable 60 FPS, thermals, battery use and memory during extended play remain unmeasured. Two ObjectDB instances are still reported as leaked during headless smoke-test shutdown.
 
 ## Current implemented slice
 
@@ -23,6 +24,7 @@ The smoke tests validate game logic and scene wiring. They do not replace instal
 - Landscape Android HUD with right movement joystick and compact left-side combat controls.
 - Camera-aware target lock-on with a visible 3D target ring.
 - Automated combat checks for real hit detection, light/heavy attacks, stamina, guard, dodge invulnerability, parry counter and melee/ranged enemy telegraphs.
+- Mobile-budget impact feedback: short GPU spark bursts and expanding emissive contact rings for confirmed melee, bow and Rift Burst hits; simultaneous bursts are capped.
 - Six weapon classes: sword, dual blades, greatsword, spear, bow and Rift blade.
 - Three armour sets with unlocks, stat changes and upgrade ranks.
 - Weapon and armour upgrades consume gathered materials; the mobile equipment panel allows unlock/equip/upgrade actions.
@@ -71,6 +73,16 @@ The smoke tests validate game logic and scene wiring. They do not replace instal
 - The Godot smoke test completed the full sequence and emitted `VERDANT_HAMLET_DUNGEON_SMOKE_OK`.
 
 These environment structures and characters are procedural vertical-slice assets, not final handcrafted production art.
+
+## Combat impact feedback — build #163
+
+- Confirmed light/heavy melee hits create a short burst of bright sparks and an expanding emissive contact ring.
+- Bow hits use a smaller cool-coloured impact; heavy hits and Rift Burst use a stronger warm/active-form accent.
+- The effect is spawned only after a real damage hit, not on a miss.
+- A six-burst concurrency cap limits effect creation during multi-target Rift Burst to protect mobile frame time.
+- Godot smoke test confirms both effect nodes are spawned after a real melee hit and emits `COMBAT_IMPACT_VFX_SMOKE_OK`.
+
+This is a procedural combat-feedback pass. Hit-stop, camera shake, full animation polish, authored VFX assets and recorded sound design remain future work.
 
 ## Build from an Android phone
 
