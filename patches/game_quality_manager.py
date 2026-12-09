@@ -75,10 +75,9 @@ func apply_preset(preset_id: String, save: bool = true) -> bool:
 	var preset: Dictionary = PRESETS[preset_id]
 	var viewport := get_tree().root
 	var scale_value: float = float(preset["scale"])
-	if scale_value < 0.999:
-		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
-	else:
-		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	# Android uses Godot's Mobile renderer. FSR1 is Forward+-only.
+	# Use the supported bilinear path instead of triggering a silent fallback.
+	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	viewport.scaling_3d_scale = scale_value
 	Engine.max_fps = target_fps
 	apply_to_scene(get_tree().root)
