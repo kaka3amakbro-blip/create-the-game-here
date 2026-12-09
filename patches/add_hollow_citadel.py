@@ -1490,7 +1490,7 @@ def patch_drowned_tests_and_smoke() -> None:
     drowned_test = replace_once(drowned_test,
         '''        self.assertIn("player.unlock_transformation(4)", world)
 ''',
-        '''        drowned_callback = world.split("func _on_drowned_boss_defeated() -> void:", 1)[1].split("\\\\nfunc ", 1)[0]
+        '''        drowned_callback = world.split("func _on_drowned_boss_defeated() -> void:", 1)[1].split("func _on_hollow_citadel_enemy_defeated", 1)[0]
         self.assertIn("hollow_citadel_unlocked = true", drowned_callback)
         self.assertNotIn("unlock_transformation(4)", drowned_callback)
         self.assertIn("player.unlock_transformation(4)", world)
@@ -1525,8 +1525,8 @@ class HollowCitadelTests(unittest.TestCase):
 
     def test_five_region_gate_and_final_form_progression_are_in_order(self):
         world = (ROOT / "scripts/world/verdant_reach.gd").read_text(encoding="utf-8")
-        drowned_callback = world.split("func _on_drowned_boss_defeated() -> void:", 1)[1].split("\\\\nfunc ", 1)[0]
-        final_callback = world.split("func _on_citadel_boss_defeated() -> void:", 1)[1].split("\\\\nfunc ", 1)[0]
+        drowned_callback = world.split("func _on_drowned_boss_defeated() -> void:", 1)[1].split("func _on_hollow_citadel_enemy_defeated", 1)[0]
+        final_callback = world.split("func _on_citadel_boss_defeated() -> void:", 1)[1].split("func _return_to_menu()", 1)[0]
         self.assertIn("not hollow_citadel_unlocked or not drowned_mire_boss_defeated", world)
         self.assertIn("hollow_citadel_unlocked = true", drowned_callback)
         self.assertNotIn("unlock_transformation(4)", drowned_callback)
@@ -1540,7 +1540,7 @@ class HollowCitadelTests(unittest.TestCase):
 
     def test_citadel_uses_its_own_biome_and_weather(self):
         atmosphere = (ROOT / "scripts/systems/world_atmosphere.gd").read_text(encoding="utf-8")
-        for marker in ('"citadel"', '"rift_storm"', '"void_ash"', "HollowCitadelRiftParticles", "region_style == \\"citadel\\""):
+        for marker in ('"citadel"', '"rift_storm"', '"void_ash"', "HollowCitadelRiftParticles", 'region_style == "citadel"'):
             self.assertIn(marker, atmosphere)
 
     def test_arabic_and_english_citadel_localization_is_present(self):
