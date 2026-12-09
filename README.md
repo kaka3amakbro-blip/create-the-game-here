@@ -2,18 +2,19 @@
 
 A Godot 4 mobile action-RPG with a genuine 3D third-person foundation. Active development is isolated on `game-dev/phase-0-foundation`; `main` is not used for active development.
 
-## Latest verified build — #146
+## Latest verified build — #153
 
-[GitHub Actions build #146 completed successfully](https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48232122108).
+[GitHub Actions build #153 completed successfully](https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48268133334).
 
-- 74 source regression tests passed.
-- Clean Godot 4.7.2 project import and headless scene smoke test passed.
+- 79 source regression tests passed.
+- Clean Godot 4.7.2 project import and full headless scene smoke test passed, including the Verdant Hamlet and Ancient Root Vault quest loop.
 - Android ARM64 Debug APK export, signing verification and artifact upload passed.
-- The APK contains the ARM64 Godot runtime; size: **28,764,458 bytes**.
-- APK SHA-256: `788582015e501775311283d2995b7494338b8ca8b3a060b60c03917b698d4a39`.
-- Source ZIP SHA-256: `c923af8bf1f6520411cfc6399a590a030d325d6f80e5c912a546a79276f51b5c`.
+- The APK contains the ARM64 Godot runtime; size: **28,785,123 bytes**.
+- APK SHA-256: `4f9dacfc717a72d9f811adf098875d9f259dc4e8d90e3b1df561b75c550b2a8a`.
+- Source ZIP size: **249,892 bytes**.
+- Source ZIP SHA-256: `c2a59ed92d26aaa14cec6de8da4db0bd5c65b1e897135a37bc650c5d7f900265`.
 
-The smoke tests validate game logic and scene wiring. They do not replace testing touch comfort, thermal behaviour, memory use or actual frame rate on the target Android phone. Two ObjectDB instances are still reported as leaked during headless smoke-test shutdown.
+The smoke tests validate game logic and scene wiring. They do not replace installing and testing on the target Android phone or measuring frame rate, thermals and memory during real play. Two ObjectDB instances are still reported as leaked during headless smoke-test shutdown.
 
 ## Current implemented slice
 
@@ -29,6 +30,9 @@ The smoke tests validate game logic and scene wiring. They do not replace testin
 - Procedural articulated hero prototype and first Rift Awakening form with charge/finish pose, aura and Rift Burst groundwork.
 - Verdant Reach forest blockout, shrine, training guardian, Rift Stalker and Thorn Archer prototypes.
 - Aerin herbalist, herb gathering, a one-time treasure chest and a three-herb quest with persistent state and rewards.
+- Verdant Hamlet with four walkable procedural houses, a well, a forge, lantern lighting, localized village keeper Nara and blacksmith Bram.
+- Ancient Root Vault as a separate explorable 3D room with an entrance/return portal, two Rift Stalkers, a Thorn Archer and a relic chest.
+- Nara's Root Sigil quest and Bram's one-time supply reward; chest loot, inventory, quest state and return position are saved. Root Sigil is accepted by the item inventory and shown in the HUD.
 - Day/night cycle, named time periods, mist/rain/storm states, HUD clock/weather readout and save/restore.
 - XP, level-ups, six skill branches, attributes and inventory groundwork.
 - Arabic-first interface scaffolding and Android ARM64 GitHub Actions export.
@@ -42,6 +46,18 @@ The smoke tests validate game logic and scene wiring. They do not replace testin
 - The HUD shows the localized boss name and phase-transition messages in Arabic and English.
 - Godot smoke tests pass the phase transitions, Rift Burst telegraph, exposed-core damage and nameplate checks.
 
+## Verdant Hamlet and Ancient Root Vault — build #153
+
+- Four walkable cabin structures, a central village square, stone well, blacksmith forge and four lantern points extend Verdant Reach.
+- Nara and Bram are separate interactable NPCs with Arabic and English names, dialogue and localized prompts.
+- Bram grants a one-time welcome supply reward.
+- A portal leads to the Ancient Root Vault, a 3D underground chamber with stone architecture, crystals, enemy encounters and a Root Sigil relic chest.
+- The player can return to the hamlet and turn in the Root Sigil to Nara for a one-time quest reward.
+- The vault entry/exit, opened relic chest, smith reward, quest state and return position persist through save/restore.
+- The Godot smoke test completed the full sequence and emitted `VERDANT_HAMLET_DUNGEON_SMOKE_OK`.
+
+These environment structures and characters are procedural vertical-slice assets, not final handcrafted production art.
+
 ## Build from an Android phone
 
 Open **Actions → ECHOES OF THE RIFT — Godot Android Build**. The workflow reconstructs the checked-in source archive, applies tracked gameplay patches, downloads the pinned Godot engine and matching export templates, imports the project, runs Python and Godot smoke tests, then exports a debug ARM64 APK. Each successful run uploads the APK, source snapshot and diagnostics.
@@ -50,4 +66,4 @@ Open **Actions → ECHOES OF THE RIFT — Godot Android Build**. The workflow re
 
 This is an early playable foundation and the beginning of a combat/world vertical slice, not the full game described in the master prompt. The other four regions, complete villages and dungeons, the remaining boss roster and final Warden cinematic/art pass, finished transformation cinematics, a production character rig and animation library, full crafting/progression balance, original audio, final QA and device performance certification remain incomplete.
 
-A successful CI build is not a substitute for installing and testing on the target Android phone. Stable 60 FPS is a target, not a measured result. Build #146 is a debug APK, not a release APK/AAB.
+A successful CI build is not a substitute for installing and testing on the target Android phone. Stable 60 FPS is a target, not a measured result. Build #153 is a debug APK, not a release APK/AAB.

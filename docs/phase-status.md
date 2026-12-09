@@ -1,22 +1,22 @@
 # ECHOES OF THE RIFT — Verified development status
 
 Updated: 2026-12-09 (Asia/Baghdad)  
-Latest verified CI build: **#146 — success**  
-Run: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48232122108  
+Latest verified CI build: **#153 — success**  
+Run: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48268133334  
 Branch: `game-dev/phase-0-foundation`  
-Verified commit: `447c51387954b781ad0e840cbe8343c92fee8f68`
+Verified commit: `9a3572c8d7149005726dfd148f4645eb20b37065`
 
 ## Latest verification evidence
 
-- Source regression suite: **74 tests passed**.
+- Source regression suite: **79 tests passed**.
 - Clean Godot 4.7.2 project import: passed.
-- Godot headless scene smoke test: passed.
+- Godot headless scene smoke test: passed, including `VERDANT_HAMLET_DUNGEON_SMOKE_OK` and final `SMOKE_TEST_OK`.
 - Android ARM64 Debug APK export, signing and Godot export-time verification: passed.
 - Clean Godot source snapshot ZIP: integrity check passed and was uploaded.
-- APK size: **28,764,458 bytes**.
-- APK SHA-256: `788582015e501775311283d2995b7494338b8ca8b3a060b60c03917b698d4a39`.
-- Source ZIP size: **227,056 bytes**.
-- Source ZIP SHA-256: `c923af8bf1f6520411cfc6399a590a030d325d6f80e5c912a546a79276f51b5c`.
+- APK size: **28,785,123 bytes**.
+- APK SHA-256: `4f9dacfc717a72d9f811adf098875d9f259dc4e8d90e3b1df561b75c550b2a8a`.
+- Source ZIP size: **249,892 bytes**.
+- Source ZIP SHA-256: `c2a59ed92d26aaa14cec6de8da4db0bd5c65b1e897135a37bc650c5d7f900265`.
 
 ## Mobile controls and camera
 
@@ -48,6 +48,17 @@ Verified commit: `447c51387954b781ad0e840cbe8343c92fee8f68`
 - Day/night periods, mist/rain/storm states, HUD clock/weather readout and save/restore.
 - XP, level-ups, six skill branches, attributes, inventory, world materials and the first equipment progression loop.
 
+## Verdant Hamlet and Ancient Root Vault — build #153
+
+- Four walkable cabin structures, a central square, a stone well, blacksmith forge and four lantern light points expand Verdant Reach.
+- Nara (Village Keeper) and Bram (Blacksmith) are separate world interactables with Arabic/English localization and simple idle animations.
+- Bram's starter supply reward can only be claimed once.
+- The Root Vault is a separate underground 3D room with architecture, crystal details, an entrance/return portal, two Rift Stalkers and a Thorn Archer.
+- The Root Sigil relic chest gives the quest item and resources. Nara's quest progresses through active, relic-found and completed states and pays a one-time reward.
+- Root Sigil is registered in the player's valid inventory item list, displayed in the mobile HUD, localized, and persisted with save/restore.
+- Godot smoke test verifies the NPCs, portal transitions, enemies, chest reward, quest turn-in and saved state.
+- This is a procedural environment/quest vertical slice; final handcrafted art, bespoke villager animation, full dialogue trees and audio remain open.
+
 ## Verdant Warden boss encounter — build #146
 
 - The dormant training guardian is now the **Ancient Verdant Warden**, a three-phase boss with phase transitions at 65% and 30% health.
@@ -66,12 +77,12 @@ Verified commit: `447c51387954b781ad0e840cbe8343c92fee8f68`
 | 1 — 3D gameplay foundation | **CI smoke-tested; phone test pending** | Verify thumb comfort, camera framing, safe-area fit, pause/resume and extended stability on the target Android phone. |
 | 2 — Combat foundation | **Playable combat slice; core mechanics smoke-tested** | Improve hit-stop, impact VFX/audio, enemy behaviours, attack variety and device play testing. |
 | 3 — First transformation | **Early implementation; smoke-tested** | Complete cinematic choreography, camera work, visibly richer model evolution, VFX, audio and in-game quality review. |
-| 4 — Verdant Reach | **Early vertical slice with a tested three-phase Warden boss prototype** | Add a designed village, caves/dungeon, secrets, broader NPC dialogue, environmental audio, cinematic boss staging and additional boss encounters. |
+| 4 — Verdant Reach | **Early vertical slice with a tested three-phase Warden boss and a tested hamlet/vault quest loop** | Expand the explorable forest footprint, add more secrets/quests/NPC dialogue, refine village/vault art, boss staging, environmental audio and encounters. |
 | 5 — Character progression | **Partial implementation with equipment loop** | Expand crafting, skill effects, loot variety, equipment balance, rewards and long-term progression. |
 | 6 — World expansion | **Not started** | Ember Scar, Frostveil, Drowned Mire and Hollow Citadel remain to be built and connected. |
 | 7 — Advanced transformations and bosses | **Not started** | Forms 2–4, their unique cinematics/abilities and the full boss roster remain. |
 | 8 — Final polish and optimization | **Not started** | Final art/animation/audio, accessibility, device profiling, thermal testing, measured frame rate and extended stability testing. |
-| 9 — Final Android delivery | **Not started** | Build #146 is a debug APK, not a release APK/AAB. Release signing, installation testing and release verification remain. |
+| 9 — Final Android delivery | **Not started** | Build #153 is a debug APK, not a release APK/AAB. Release signing, installation testing and release verification remain. |
 
 ## Known limitations
 
@@ -86,9 +97,9 @@ Verified commit: `447c51387954b781ad0e840cbe8343c92fee8f68`
 
 ## Next acceptance gates
 
-1. Install build #146 on the target Android phone and verify joystick comfort, camera movement, HUD fit, equipment panel and landscape orientation.
+1. Install build #153 on the target Android phone and complete the new Nara/Bram/Root Vault quest; check rewards, inventory display and save/restore during real play.
 2. Verify weapon changes and armour stat changes in hands-on combat; the current Godot smoke checks cover the key wiring and combat paths but do not replace gameplay review.
-3. Expand Verdant Reach with a real explorable village and dungeon, then refine the Warden's pacing, animation and audiovisual feedback.
+3. Expand the playable Verdant Reach beyond the procedural hamlet/vault slice; refine the Warden's pacing, animation, cinematics and audiovisual feedback.
 4. Add remaining crafting and progression systems, then rebalance loot and upgrades.
 5. Profile actual FPS, heat, battery and memory; do not label 60 FPS as achieved until measured.
 6. Fix the two ObjectDB cleanup warnings and continue boss, quest, save/recovery and extended stability testing.
