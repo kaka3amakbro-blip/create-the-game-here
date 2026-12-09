@@ -38,7 +38,7 @@ MODELS = {
 
 DEPENDENCIES = {
     "Bush_Common.bin": (91800, "c594b0091a4644b0236e287cf43cb1c94a8825c7"),
-    "Bush_Common_Flowers.bin": (128928, "9b3947d7b608f0df90082c83d26c21dea72f8e68"),
+    "Bush_Common_Flowers.bin": (128928, "9b3949d7b608f0df90082c83d26c21dea72f8e68"),
     "CommonTree_1.bin": (491576, "75aa9558adab7ca8405e90098d305b6db6bdd425"),
     "CommonTree_2.bin": (423024, "d403b0998a02e845d599f326fa92506e0d989055"),
     "CommonTree_3.bin": (296984, "3af9057ac0672d5d4ced0ccff459533236813a23"),
