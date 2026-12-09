@@ -97,10 +97,10 @@ jobs:
           set -euo pipefail
           mkdir -p patches tests
           base64 --decode ci-payloads/verdant_warden_boss.py.gz.b64 > "$RUNNER_TEMP/verdant-warden-patch.py.gz"
-          echo "7542e9ed2a31654cffe3f081464e1bd43757f44a37afd76af7803b32548cb5f0  $RUNNER_TEMP/verdant-warden-patch.py.gz" | sha256sum --check -
+          echo "162db962db27fd177d2ff0d14e71ad2c3cfd169c396a9b26d7fe7e706b926dcf  $RUNNER_TEMP/verdant-warden-patch.py.gz" | sha256sum --check -
           gzip -dc "$RUNNER_TEMP/verdant-warden-patch.py.gz" > patches/verdant_warden_boss.py
           base64 --decode ci-payloads/test_verdant_warden_boss.py.gz.b64 > "$RUNNER_TEMP/verdant-warden-tests.py.gz"
-          echo "836051c2ef6718381f46316d4b694c455ff72e901965a7fe7feec0101894e64d  $RUNNER_TEMP/verdant-warden-tests.py.gz" | sha256sum --check -
+          echo "ffdf1ba5e91706b68034b34d05afbc143cddf37bd3ba5e3a815a8452873f3ef4  $RUNNER_TEMP/verdant-warden-tests.py.gz" | sha256sum --check -
           gzip -dc "$RUNNER_TEMP/verdant-warden-tests.py.gz" > tests/test_verdant_warden_boss.py
           python3 patches/verdant_warden_boss.py
 
