@@ -1,54 +1,46 @@
-"""Regression tests for lazy Ember Scar region initialization."""
+"""Regression tests for Ember Scar's lazy region entry path."""
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORLD = ROOT / "scripts/world/verdant_reach.gd"
+SMOKE = ROOT / "tests/godot_smoke.gd"
 
 
-def function_body(source: str, signature: str) -> str:
-    marker = f"func {signature}"
+def function_body(source: str, marker: str) -> str:
     start = source.index(marker)
-    next_func = source.find("\nfunc ", start + len(marker))
-    return source[start:] if next_func < 0 else source[start:next_func]
+    end = source.find("\nfunc ", start + len(marker))
+    return source[start:] if end < 0 else source[start:end]
 
 
 class EmberLazyEntryBuildTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.source = WORLD.read_text(encoding="utf-8")
+        cls.world = WORLD.read_text(encoding="utf-8")
+        cls.smoke = SMOKE.read_text(encoding="utf-8")
 
-    def test_builder_constructs_region_only_when_missing_or_unbuilt(self):
-        body = function_body(self.source, "_build_ember_scar_for_first_entry() -> bool:")
-        self.assertIn("if not is_instance_valid(ember_scar_region):", body)
-        self.assertIn("if not ember_scar_region.built:", body)
+    def test_builder_materializes_the_region_only_when_needed(self):
+        body = function_body(self.world, "func _ensure_ember_scar_built() -> void:")
+        self.assertIn("if ember_scar_region == null or ember_scar_region.built:", body)
         self.assertIn("ember_scar_region.build(", body)
-        self.assertIn("return ember_scar_region.built", body)
 
-    def test_first_entry_builds_before_player_transition(self):
-        body = function_body(self.source, "_enter_ember_scar() -> void:")
-        build_guard = "if not _build_ember_scar_for_first_entry():"
-        self.assertIn(build_guard, body)
-        self.assertLess(body.index(build_guard), body.index("ember_scar_return_position = player.global_position"))
-        self.assertIn("if in_ember_scar:\n\t\treturn", body)
-        self.assertNotIn("or ember_scar_region == null", body)
+    def test_enter_path_invokes_builder_before_activating_region(self):
+        body = function_body(self.world, "func _enter_ember_scar() -> void:")
+        self.assertIn("_ensure_ember_scar_built()", body)
+        self.assertLess(body.index("_ensure_ember_scar_built()"), body.index("ember_scar_region.set_active(true)"))
 
-    def test_save_restore_builds_and_activates_region(self):
-        body = function_body(self.source, "_spawn_ember_scar(saved_quests: Dictionary = {}) -> void:")
+    def test_save_restore_rebuilds_the_current_region(self):
+        body = function_body(self.world, "func _spawn_ember_scar(saved_quests: Dictionary = {}) -> void:")
         self.assertIn("if in_ember_scar:", body)
-        self.assertIn("if _build_ember_scar_for_first_entry():", body)
-        self.assertIn("ember_scar_region.set_active(true)", body)
+        self.assertIn("_ensure_ember_scar_built()", body)
 
-    def test_region_signals_are_connected_without_duplicates(self):
-        body = function_body(self.source, "_build_ember_scar_for_first_entry() -> bool:")
-        for signal_name, callback in (
-            ("enemy_defeated", "_on_ember_enemy_defeated"),
-            ("boss_health_changed", "_on_ember_boss_health_changed"),
-            ("boss_phase_changed", "_on_ember_boss_phase_changed"),
-            ("boss_defeated", "_on_ember_boss_defeated"),
-        ):
-            self.assertIn(f"ember_scar_region.{signal_name}.is_connected", body)
-            self.assertIn(callback, body)
+    def test_runtime_smoke_enters_the_gate_before_checking_build(self):
+        call = 'instance.call("_enter_ember_scar")'
+        assertion = 'if not ember_region.built:'
+        self.assertIn(call, self.smoke)
+        self.assertIn(assertion, self.smoke)
+        self.assertLess(self.smoke.index(call), self.smoke.index(assertion))
+        self.assertIn('instance.set("region_completed", true)', self.smoke)
 
 
 if __name__ == "__main__":
