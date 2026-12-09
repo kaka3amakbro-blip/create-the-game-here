@@ -334,7 +334,7 @@ func _weapon_attack_animation(heavy: bool) -> String:
 \t\t\tclip = rift_variant if not rift_variant.is_empty() else "Spell_Simple_Shoot"
 \t\t\tspeed = clampf(1.5333333 / maxf(attack_duration, 0.30), 1.5, 4.5)
 \t\telse:
-\t\t\t# Weapon families use different retargeted attack arcs instead of sharing one generic sword swing.
+\t\t\t# Each link uses a distinct, forward-playing sword arc; weapon families retarget these arcs instead of sharing one generic sword swing.
 \t\t\tvar weapon_variant: String = _weapon_attack_animation(attack_is_heavy)
 \t\t\tclip = weapon_variant if not weapon_variant.is_empty() else "Sword_Attack"
 ''',
@@ -440,8 +440,12 @@ def main() -> None:
         "_melee_attack_knockback_scale = maxf(0.1, knockback_scale)",
         "base_knockback * _melee_attack_knockback_scale",
         "var lateral_spread: float = _melee_probe_shape.radius * _melee_attack_arc_width",
+        '"dual_blades":',
+        'weapon_knockback_scale = 0.72',
         '"greatsword":',
         'weapon_knockback = 1.42',
+        '"spear":',
+        'weapon_knockback_scale = 1.12',
     ):
         if marker not in player:
             raise SystemExit(f"Missing weapon-specific hit logic: {marker}")
