@@ -17,7 +17,7 @@ def replace_once(source: str, old: str, new: str, label: str) -> str:
 TOP_LEVEL = r'''
 # Production environment art: Quaternius Stylized Nature MegaKit Standard (CC0).
 const QUATERNIUS_NATURE_ROOT: String = "res://assets/world/quaternius/nature/"
-const NATURE_BATCH_CELL_SIZE: float = 36.0
+const NATURE_BATCH_CELL_SIZE: float = 72.0
 const NATURE_TREE_VARIANTS: Array[String] = [
 	"CommonTree_1.gltf", "CommonTree_2.gltf", "CommonTree_3.gltf",
 	"Pine_1.gltf", "Pine_2.gltf", "TwistedTree_1.gltf",
@@ -212,8 +212,8 @@ func _nature_relative_transform(root_node: Node3D, leaf_node: Node3D) -> Transfo
 	return result
 
 func _queue_nature_instance(asset_name: String, world_transform: Transform3D) -> void:
-	var cell_x: int = clampi(int(floor((world_transform.origin.x + 72.0) / NATURE_BATCH_CELL_SIZE)), 0, 3)
-	var cell_z: int = clampi(int(floor((world_transform.origin.z + 72.0) / NATURE_BATCH_CELL_SIZE)), 0, 3)
+	var cell_x: int = clampi(int(floor((world_transform.origin.x + 72.0) / NATURE_BATCH_CELL_SIZE)), 0, 1)
+	var cell_z: int = clampi(int(floor((world_transform.origin.z + 72.0) / NATURE_BATCH_CELL_SIZE)), 0, 1)
 	var key: String = "%s|%d|%d" % [asset_name, cell_x, cell_z]
 	if not _nature_batch_transforms.has(key):
 		_nature_batch_transforms[key] = []
@@ -353,8 +353,7 @@ def main() -> None:
     )
     # Keep lightweight procedural ground cover as a low-cost fill layer; the
     # authored GLB plants now provide the visible large shapes and variety.
-    source = replace_once(source, '\tfor index in range(1050):\n', '\tfor index in range(620):\n', "grass fill density")
-    source = replace_once(source, '\tfor index in range(125):\n', '\tfor index in range(48):\n', "flower fill density")
+    # Preserve the established lightweight MultiMesh grass and flower density; the authored GLB assets add detail above this base layer.
     source += "\n" + HELPERS + "\n"
     WORLD.write_text(source, encoding="utf-8")
     print("PRODUCTION_NATURE_BATCH_PIPELINE_APPLIED")
