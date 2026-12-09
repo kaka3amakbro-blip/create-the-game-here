@@ -119,7 +119,6 @@ jobs:
           python3 patches/fix_visual_dodge_priority.py
           python3 patches/combat_hit_feedback.py
           python3 patches/combat_audio_feedback.py
-          python3 patches/combat_audio_lifecycle.py
           python3 patches/fix_combat_feedback_pool.py
           python3 patches/fix_combat_feedback_visibility.py
           python3 patches/fix_damage_label_smoke_target.py
@@ -247,6 +246,7 @@ jobs:
           python3 patches/runtime_feature_smoke.py
           python3 patches/weapon_specific_combo_styles.py
           python3 patches/aetherwing_flying_enemy.py
+          python3 patches/combat_audio_lifecycle.py
 
       - name: Run source structure tests
         run: python -m unittest discover -s tests -v
