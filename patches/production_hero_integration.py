@@ -282,7 +282,8 @@ def main() -> None:
         '\t\t_landing_animation_time = 0.34\n'
         '\tairborne = is_airborne\n'
         '\t_was_airborne = is_airborne\n'
-        '\tvertical_speed = y_speed',
+        '\tvertical_speed = y_speed\n'
+        '\t_update_imported_animation(0.0)',
         "landing animation transition",
     )
     source += INTEGRATION
