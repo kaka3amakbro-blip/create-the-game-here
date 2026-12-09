@@ -22,6 +22,9 @@ class AetherwingEnemyTests(unittest.TestCase):
         self.assertIn("extends CharacterBody3D", self.wing)
         self.assertIn("hover_height: float = 4.35", self.wing)
         self.assertIn("orbit_goal", self.wing)
+        self.assertIn("var orbit_radius: float = 6.8 + sin(orbit_phase * 1.35) * 2.2", self.wing)
+        self.assertIn("cos(orbit_phase) * orbit_radius", self.wing)
+        self.assertIn("sin(orbit_phase) * orbit_radius", self.wing)
         self.assertIn("velocity = velocity.move_toward(desired_velocity", self.wing)
         self.assertNotIn("RiftStalker", self.wing)
 
