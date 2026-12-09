@@ -387,7 +387,7 @@ jobs:
           grep -nE 'RiftTransformationSystem|rift_power|GameLocale' scripts/player/player_controller.gd || true
           echo "=== Autoload registration ==="
           sed -n '/^\[autoload\]/,/^\[/p' project.godot
-          timeout 90s godot --headless --path . --script tests/godot_smoke.gd 2>&1 | tee godot-smoke.log
+          timeout 90s godot --verbose --headless --path . --script tests/godot_smoke.gd 2>&1 | tee godot-smoke.log
 
       - name: Export Android ARM64 debug APK
         shell: bash
