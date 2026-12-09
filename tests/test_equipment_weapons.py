@@ -25,6 +25,7 @@ class EquipmentWeaponTests(unittest.TestCase):
     def test_three_armor_sets_change_defence_and_character_stats(self):
         progression = (ROOT / "scripts/systems/player_progression.gd").read_text(encoding="utf-8")
         player = (ROOT / "scripts/player/player_controller.gd").read_text(encoding="utf-8")
+        self.assertIn('"trail_leather": {"damage_reduction": 0.0', progression)
         for armor in ("trail_leather", "groveguard", "rift_plate"):
             self.assertIn(f'"{armor}"', progression)
         self.assertIn("func get_armor_profile() -> Dictionary:", progression)
