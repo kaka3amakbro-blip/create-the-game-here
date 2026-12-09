@@ -2,32 +2,35 @@
 
 An original 3D third-person action RPG for Android, developed on `game-dev/quality-overhaul` with Godot 4.7.2 Stable and the Mobile renderer.
 
-## Latest successful gameplay validation — Build #239
+## Latest successful gameplay validation — Build #248
 
-GitHub Actions run: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48331862381
+GitHub Actions run: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48335606984  
+Validated PR: https://github.com/kaka3amakbro-blip/create-the-game-here/pull/4  
+Merged into `game-dev/quality-overhaul`: `5e93df3f602a4e913fd2250bfe4014558cfa561c`
 
-- Validated PR source commit: `1e6d41e60f9d8e73f27fb21bbb1d89737bbd95f6`
-- Merged into `game-dev/quality-overhaul` by commit: `8c4151337eaa0478981e3bd588d996c1abdc4c11`
-- Python source regression tests: **133 passed**.
-- Quality asset pipeline: **3 passed**.
-- Production nature pipeline: **4 passed**.
-- Godot 4.7.2 clean import, production hero probe, production nature probe, hero runtime smoke, nature runtime smoke and full gameplay smoke: passed.
-- The full scene smoke ended with `SMOKE_TEST_OK`.
-- Android ARM64 Debug APK export, package validation and artifact upload: passed.
+- Python source regression suite: **141 tests passed**.
+- Quality asset pipeline: **3 tests passed**.
+- Production nature pipeline: **4 tests passed**.
+- Godot 4.7.2 clean project import: passed.
+- Production hero probe and runtime animation/attachment smoke: passed.
+- Production nature asset probe and batching/collision smoke: passed.
+- Full gameplay scene smoke: passed, ending with `SMOKE_TEST_OK`.
+- Drowned Mire gate, quest, hazards, boardwalks, spore weather, boss phases, reward, fourth-form unlock, return and save checks: passed.
+- Android ARM64 Debug APK export, package integrity checks and artifact upload: passed.
 
 ### Android test build
 
-GitHub Actions artifact (APK + source snapshot + diagnostics):
-https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48331862381/artifacts/16299127229
+GitHub Actions artifact (APK + source snapshot + diagnostics):  
+https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48335606984/artifacts/16301570366
 
-Direct APK and source snapshot are included in the same artifact. GitHub artifact expiry: **23 December 2026**.
+Artifact expiry: **23 December 2026**.
 
-- APK size: **63,441,943 bytes**.
-- APK SHA-256: `c908ac658db54565f939524205493d812d160ed059cc4b142e4113b0fc09efb7`.
-- Source ZIP size: **51,630,403 bytes**.
-- Source ZIP SHA-256: `9f38daab33ef7018ae46c8f38ee13cce94519a055d995d13863ecd9c2214a959`.
-- Artifact archive size: **114,421,763 bytes**.
-- Artifact archive SHA-256: `052dd6b45c80f3c8440291c44e680a989e0a6e5023a947de37a5e5a6fc36a987`.
+- APK size: **63,479,509 bytes**.
+- APK SHA-256: `e2d6f99cbb59baf1f81856049a9affaba733d11df2af0a304e8a79002de0892e`.
+- Source ZIP size: **51,666,747 bytes**.
+- Source ZIP SHA-256: `c62481939025885e49dfb1b8186b1bcc980302926c436eafc41fc581929e01f7`.
+- Artifact archive size: **114,494,091 bytes**.
+- Artifact archive SHA-256: `2e50e3eeb84b4c81714f656f38fa238d6b894625399be91d02bf3f8e14e56293`.
 
 This is a **debug-signed test APK**, not a production-signed release or Play Store build.
 
@@ -36,26 +39,30 @@ This is a **debug-signed test APK**, not a production-signed release or Play Sto
 ### Hero and animation
 - Imported Quaternius humanoid model with a skinned 65-bone skeleton.
 - Imported animation library with 43 clips sharing the humanoid rig.
-- Runtime animation checks for locomotion, attacks, dodge, hit reaction, jump/land and transformation silhouettes.
+- Runtime checks for locomotion, attacks, dodge, hit reaction, jump/land and transformation silhouettes.
 - Weapon attachments to both hand bones.
 
 ### Environment art
-- Verdant Reach uses 18 pinned, original Quaternius Stylized Nature MegaKit Standard glTF assets under CC0 1.0, with verified geometry/texture dependencies and license.
-- Verdant Reach forest: 70 spatial MultiMesh batches, 575 instances, 18 unique assets, 127 trees, 42 rocks and 169 collision shapes; zero procedural tree/rock fallbacks in the smoke test.
-- Frostveil now uses the same licensed nature kit for its snow forest: 22 production tree placements and 12 additional natural details, with snowy material treatment, snow caps and trunk collision.
-- Frostveil also contains a frozen lake, cracked-ice hazard zones, a traversable safe bridge, frozen village, Blueglass cave, Icebound Citadel and region-specific snow/blizzard atmosphere.
+- Verdant Reach uses 18 pinned Quaternius Stylized Nature MegaKit Standard glTF assets under CC0 1.0, with verified geometry/texture dependencies and license.
+- Verdant Reach forest: 70 spatial MultiMesh batches, 575 instances, 18 unique assets, 127 trees, 42 rocks and 169 collision shapes; zero procedural tree/rock fallbacks in its smoke test.
+- Frostveil uses the same production kit for its snow forest: 22 tree placements and 12 additional natural details, snow-tinted materials, snow caps and trunk collision.
+- Drowned Mire uses the production kit for its cypress fen: **18 tree placements and 9 natural detail placements**, material treatment for the wet biome and collision-backed trunks.
 
-### Connected world
-Three of the five planned regions are now connected playable slices:
-1. **Verdant Reach** — forest, bridge, Whispering Grove, Riftfall Cascade, Canopy Watchtower, Hamlet, NPCs, Root Vault, quests and the Ancient Verdant Warden.
+## Connected world
+
+**Four of the five planned regions** now have connected playable slices:
+
+1. **Verdant Reach** — forest, bridge, Whispering Grove, Riftfall Cascade, Canopy Watchtower, Hamlet, NPCs, Root Vault, quests, discoveries and Ancient Verdant Warden.
 2. **Ember Scar** — volcanic terrain, lava hazards, safe bridge, cave, fire temple, Ember Wisps and Cinder Warden.
-3. **Frostveil** — snowfield, lake, frozen forest/village, cave, citadel, Ilara's shard quest, Frost Wraiths, Frost Archers and the Glacial Sentinel.
+3. **Frostveil** — snowfield, Mirrorfrost Lake, safe bridge, frozen forest/village, cave, citadel, Ilara's shard quest, Frost Wraiths, Frost Archers and Glacial Sentinel.
+4. **Drowned Mire** — peat swamp, toxic bog pools, safe boardwalk network, production cypress fen, stilt village, Sunken Reliquary, drowned ruins, Reina's Bog Reed quest, Mire Stalkers, Marsh Archers and Drowned Warden.
 
-Frostveil's Glacial Sentinel has three phases and three distinct telegraphed ice attacks. Defeating it grants the Frost Core, stores the victory and unlocks transformation form three.
+Drowned Mire has its own mire-fog/spore-drift atmosphere. Its three-phase Drowned Warden uses venom spit, brackish wave and undertow attacks. Defeating it grants the Drowned Core and unlocks transformation form four. The smoke test also verifies that the Mire gate stays locked until Glacial Sentinel is defeated and that the return position and quest/boss state are saved.
 
-Drowned Mire and Hollow Citadel are still outstanding and are not represented as completed regions.
+**Hollow Citadel is the one remaining planned region** and is not represented as complete.
 
-### Combat, progression and systems
+## Combat, progression and systems
+
 - Camera-aware target lock-on, melee and ranged combat, enemy telegraphs, guard, dodge invulnerability and parry counter.
 - Six weapon classes, armour sets, upgrades and persistent equipment.
 - XP, levels, six skill branches, attributes, inventory, materials, rewards and save/restore.
@@ -71,15 +78,15 @@ Drowned Mire and Hollow Citadel are still outstanding and are not represented as
 
 ## Honest status and remaining work
 
-This is a tested and growing 3D gameplay foundation with three connected regional slices, **not yet the complete five-region open-world RPG in the master prompt**.
+This is a tested and growing 3D gameplay foundation with four connected regional slices, **not yet the complete five-region open-world RPG in the master prompt**.
 
 Still required:
-- Drowned Mire and Hollow Citadel, with their own traversal, quests, enemies, bosses and story progression.
+- Hollow Citadel, including its traversal, quests, enemies, boss and story progression.
 - More bespoke original hero armour, enemy/boss models, animation choreography and form-specific abilities.
 - Larger authored environments, richer NPC dialogue/quest content and production audio/music.
 - Physical-device testing on the Realme X2 Pro: installation, touch comfort, safe areas, pause/resume, thermals, memory, battery and extended sessions.
 - Measured frame-time/FPS profiling; 60 FPS remains a target, not a measured result.
-- Investigate the **six ObjectDB instances reported as leaked at Godot headless smoke-test shutdown**.
+- Investigate the **two ObjectDB instances reported as leaked at Godot headless smoke-test shutdown**.
 - Release signing, production APK/AAB configuration and final Android QA.
 
 CI smoke tests do not substitute for playing the APK on the actual phone.
