@@ -91,22 +91,6 @@ jobs:
           python3 patches/equipment_weapon_system.py
           echo "Imported $(wc -l < "$RUNNER_TEMP/source-file-list.txt") verified source entries."
 
-      - name: Restore and apply weapon and armor equipment system
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(find equipment-system-bundle-b64-v4 -maxdepth 1 -type f -name 'chunk-*.txt' | wc -l)" -eq 9
-          cat equipment-system-bundle-b64-v4/chunk-*.txt > "$RUNNER_TEMP/equipment-system-bundle.zip.b64"
-          base64 --decode "$RUNNER_TEMP/equipment-system-bundle.zip.b64" > "$RUNNER_TEMP/equipment-system-bundle.zip"
-          echo "88960dd7fe925e5162b7f4a292085156679eb1fc866956f62902d23144986f45  $RUNNER_TEMP/equipment-system-bundle.zip" | sha256sum --check -
-          mkdir -p "$RUNNER_TEMP/equipment-system-bundle"
-          unzip -q "$RUNNER_TEMP/equipment-system-bundle.zip" -d "$RUNNER_TEMP/equipment-system-bundle"
-          test -s "$RUNNER_TEMP/equipment-system-bundle/equipment_system.py"
-          test -s "$RUNNER_TEMP/equipment-system-bundle/test_equipment_system.py"
-          install -m 0644 "$RUNNER_TEMP/equipment-system-bundle/equipment_system.py" patches/equipment_system.py
-          install -m 0644 "$RUNNER_TEMP/equipment-system-bundle/test_equipment_system.py" tests/test_equipment_system.py
-          python3 patches/equipment_system.py
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -252,7 +236,7 @@ jobs:
           set -euo pipefail
           test -s project.godot
           mkdir -p build
-          zip -qr build/echoes-of-the-rift-source.zip . -x './.git/*' './.godot/*' './build/*' './source-b64/*' './prompt-parts/*' './gameplay-patch-b64/*' './phase3-patch-b64/*' './equipment-system-bundle-b64-v4/*' './equipment-system-bundle-b64/*' './patches/*.patch.gz'
+          zip -qr build/echoes-of-the-rift-source.zip . -x './.git/*' './.godot/*' './build/*' './source-b64/*' './prompt-parts/*' './gameplay-patch-b64/*' './phase3-patch-b64/*' './equipment-system-bundle-b64-v4/*' './equipment-system-bundle-b64-v3/*' './equipment-system-bundle-b64-v2/*' './equipment-system-bundle-b64-v5/*' './equipment-system-bundle-b64/*' './patches/*.patch.gz'
           test -s build/echoes-of-the-rift-source.zip
           unzip -tq build/echoes-of-the-rift-source.zip
 
