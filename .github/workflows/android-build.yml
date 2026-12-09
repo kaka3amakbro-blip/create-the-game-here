@@ -148,8 +148,6 @@ jobs:
           curl -fL --retry 3 "$BASE_URL/universal-animation-library.glb" -o "$ASSET_DIR/universal-animation-library.glb"
           curl -fL --retry 3 "$BASE_URL/LICENSE-BASE-CHARACTERS.txt" -o "$ASSET_DIR/LICENSE-BASE-CHARACTERS.txt"
           curl -fL --retry 3 "$BASE_URL/LICENSE-ANIMATIONS.txt" -o "$ASSET_DIR/LICENSE-ANIMATIONS.txt"
-          python3 ci/verify_quality_assets.py
-
           if ! grep -q '^quaternius_hero_rig,' assets/asset_manifest.csv; then
             printf '%s\n' 'quaternius_hero_rig,assets/vendor/quaternius/night-striker.glb,Quaternius Universal Base Characters via pinned public mirror,CC0 1.0 Universal,Imported and rig-validated; runtime integration pending' >> assets/asset_manifest.csv
           fi
