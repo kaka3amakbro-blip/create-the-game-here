@@ -105,7 +105,7 @@ if __name__ == "__main__":
     world_path = ROOT / "scripts/world/verdant_reach.gd"
     if world_path.exists():
         world_lines = world_path.read_text(encoding="utf-8").splitlines()
-        for function_name in ("_spawn_ember_scar", "_enter_ember_scar", "_leave_ember_scar", "_spawn_frostveil", "_enter_frostveil", "_spawn_drowned_mire", "_enter_drowned_mire"):
+        for function_name in ("_spawn_ember_scar", "_enter_ember_scar", "_leave_ember_scar", "_ensure_ember_scar_built", "_spawn_frostveil", "_enter_frostveil", "_ensure_frostveil_built", "_spawn_drowned_mire", "_enter_drowned_mire", "_ensure_drowned_mire_built"):
             start = next((i for i, line in enumerate(world_lines) if line.startswith(f"func {function_name}")), -1)
             if start < 0:
                 print("WORLD_REGION_FUNCTION_MISSING:", function_name)
