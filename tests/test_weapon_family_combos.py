@@ -33,6 +33,8 @@ class WeaponFamilyComboTests(unittest.TestCase):
         self.assertIn('"dual_blades": weapon_knockback_scale = 0.72', self.player)
         self.assertIn('"greatsword": weapon_knockback_scale = 1.42', self.player)
         self.assertIn('"spear": weapon_knockback_scale = 1.12', self.player)
+        self.assertIn("_melee_attack_knockback_scale = maxf(0.1, knockback_scale)", self.player)
+        self.assertIn("base_knockback * _melee_attack_knockback_scale", self.player)
 
     def test_animation_variants_are_generated_per_weapon_family(self):
         for name in ("DualBlades", "Greatsword", "Spear", "RiftBlade"):
