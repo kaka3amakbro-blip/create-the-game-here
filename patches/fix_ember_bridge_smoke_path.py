@@ -25,10 +25,10 @@ def main() -> None:
 
     test_path = ROOT / "tests/test_ember_scar_region.py"
     test_source = test_path.read_text(encoding="utf-8")
-    anchor = '        self.assertIn("EMBER_BOSS_REWARD_SMOKE_OK", smoke)\n'
+    anchor = '        self.assertIn("EMBER_BOSS_REWARD_SMOKE_OK", smoke)' + "\n"
     addition = (
         anchor
-        + '        self.assertIn(\\'get_node_or_null("MoltenRiverBridge/BridgeWalkableCollision")\\', smoke)\n'
+        + "        self.assertIn('get_node_or_null(\"MoltenRiverBridge/BridgeWalkableCollision\")', smoke)\n"
         + '        self.assertNotIn("MoltenRiverBridge/BridgeDeckCollision", smoke)\n'
     )
     test_source = replace_once(test_source, anchor, addition, "Ember bridge path regression")
