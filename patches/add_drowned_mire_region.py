@@ -277,7 +277,7 @@ var guide: VerdantVillageNPC
 var return_portal: Node3D
 var boss_altar: Node3D
 var chest: VerdantTreasureChest
-var enemies: Array[TrainingEnemy] = []
+var enemies: Array[Node3D] = []
 var resources: Array[VerdantResourceNode] = []
 var discoveries: Dictionary = {}
 var chest_opened: bool = false
@@ -331,8 +331,8 @@ func set_active(value: bool) -> void:
 	set_process(value)
 	set_physics_process(value)
 	if value:
-		for enemy: TrainingEnemy in enemies:
-			if is_instance_valid(enemy):
+		for enemy: Node3D in enemies:
+			if is_instance_valid(enemy) and enemy.has_method("activate_against"):
 				enemy.call("activate_against", player_target)
 
 func activate_boss() -> bool:
@@ -805,7 +805,7 @@ func _spawn_enemies() -> void:
 	for at: Vector3 in [Vector3(-14.0, 0.0, -2.0), Vector3(12.0, 0.0, 15.0)]:
 		if stalker_script == null:
 			break
-		var stalker: TrainingEnemy = stalker_script.new() as TrainingEnemy
+		var stalker: RiftStalker = stalker_script.new() as RiftStalker
 		if stalker == null:
 			continue
 		stalker.name = "MireStalker_%02d" % (enemies.size() + 1)
@@ -817,7 +817,7 @@ func _spawn_enemies() -> void:
 		stalker.defeated.connect(func() -> void: enemy_defeated.emit())
 		enemies.append(stalker)
 	if archer_script != null:
-		var archer: TrainingEnemy = archer_script.new() as TrainingEnemy
+		var archer: ThornArcher = archer_script.new() as ThornArcher
 		if archer != null:
 			archer.name = "MarshArcher_01"
 			archer.position = Vector3(34.0, 0.0, 7.0)
