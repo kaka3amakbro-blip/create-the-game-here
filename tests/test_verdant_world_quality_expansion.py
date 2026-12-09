@@ -61,6 +61,9 @@ class VerdantWorldQualityExpansionTests(unittest.TestCase):
             "VERDANT_WORLD_EXPANSION_SMOKE_OK",
             "LANDMARK_DISCOVERY_SMOKE_OK",
             "Enemy damage did not spawn the new lightweight combat impact effect.",
+            "var river_bridge: StaticBody3D = null",
+            "var whispering_grove: Node3D = null",
+            "var cascade: Node3D = null",
         ):
             self.assertIn(marker, smoke)
 
