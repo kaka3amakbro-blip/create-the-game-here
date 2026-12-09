@@ -316,10 +316,11 @@ func _physics_process(delta: float) -> void:
 			_resolve_attack_window()
 	elif activated and is_instance_valid(target):
 		orbit_phase += delta * 0.52
+		var orbit_radius: float = 6.8 + sin(orbit_phase * 1.35) * 2.2
 		var orbit_goal := target.global_position + Vector3(
-			cos(orbit_phase) * 8.4,
+			cos(orbit_phase) * orbit_radius,
 			hover_height + sin(orbit_phase * 1.35) * 0.42,
-			sin(orbit_phase) * 8.4
+			sin(orbit_phase) * orbit_radius
 		)
 		var displacement := orbit_goal - global_position
 		var desired_velocity := Vector3.ZERO
@@ -599,6 +600,9 @@ def main() -> None:
         "func _fire_aether_volley() -> void:",
         "func _fire_ground_nova() -> void:",
         "hover_height: float = 4.35",
+        "var orbit_radius: float = 6.8 + sin(orbit_phase * 1.35) * 2.2",
+        "cos(orbit_phase) * orbit_radius",
+        "sin(orbit_phase) * orbit_radius",
         "orbit_goal",
         "attack_telegraph.visible = true",
         "stagger_time = 0.72",
