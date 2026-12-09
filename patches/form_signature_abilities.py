@@ -375,6 +375,7 @@ func update_enemy_health(current: float, maximum: float, display_name: String = 
 		return
 	signature_target.max_health = 1500.0
 	instance.add_child(signature_target)
+	signature_target.add_to_group("enemies")
 	signature_target.set_physics_process(false)
 	var ability_direction: Vector3 = -player.visual.global_basis.z
 	ability_direction.y = 0.0
@@ -390,9 +391,9 @@ func update_enemy_health(current: float, maximum: float, display_name: String = 
 		signature_target.velocity = Vector3.ZERO
 		await physics_frame
 		signature_target.health = signature_target.max_health
-		var signature_shape := signature_target.find_child("CollisionShape3D", true, false) as CollisionShape3D
-		var probe_targets: Array = player._collect_signature_targets(signature_shape.global_position, 0.05, 32) if signature_shape != null else []
-		if signature_shape == null or not probe_targets.has(signature_target):
+		var probe_center: Vector3 = signature_target.global_position + Vector3.UP * 0.9
+		var probe_targets: Array = player._collect_signature_targets(probe_center, 0.05, 32)
+		if not probe_targets.has(signature_target):
 			push_error("The fresh signature-ability target was not present in the live enemy collision-centre query for form %d." % ability_form)
 			player.call("_release_combat_audio")
 			instance.queue_free()
