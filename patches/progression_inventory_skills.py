@@ -370,6 +370,7 @@ def patch_hud() -> None:
 \tscroll.custom_minimum_size = Vector2(450, 440)
 \tskill_panel.add_child(scroll)
 \tvar column := VBoxContainer.new()
+\tcolumn.name = "ProgressionColumn"
 \tcolumn.add_theme_constant_override("separation", 9)
 \tscroll.add_child(column)
 \tvar title := Label.new()
@@ -584,8 +585,8 @@ def patch_legacy_structure_tests() -> None:
     old_version = "        self.assertIn('save_version\", 2', save_manager)\n"
     new_version = "        self.assertIn('save_version\", 3', save_manager)\n        self.assertIn('progression_data.duplicate(true)', save_manager)\n"
     source = replace_once(source, old_version, new_version, "save version 3 regression expectations")
-    old_xp = '        self.assertIn(\'player.experience = maxi(0, int(saved["experience"]))\', world)\\n'
-    new_xp = '        self.assertIn(\'player.restore_progression({"total_experience": int(saved.get("experience", 0))})\', world)\\n        self.assertIn("player.progression.to_save_data()", world)\\n'
+    old_xp = "        self.assertIn('player.experience = maxi(0, int(saved[\"experience\"]))', world)\n"
+    new_xp = "        self.assertIn('player.restore_progression({\"total_experience\": int(saved.get(\"experience\", 0))})', world)\n        self.assertIn(\"player.progression.to_save_data()\", world)\n"
     source = replace_once(source, old_xp, new_xp, "legacy experience migration regression expectations")
     path.write_text(source, encoding="utf-8")
     print("LEGACY_STRUCTURE_TESTS_UPDATED_FOR_VERSION_3_PROGRESSION_MIGRATION")
@@ -632,8 +633,8 @@ def patch_smoke_test() -> None:
 \t\tquit(1)
 \t\treturn
 \tvar progression_panel := hud.get_node_or_null("HUDRoot/ProgressionPanel")
-\tvar skill_buttons := hud.get_node_or_null("HUDRoot/ProgressionPanel/ProgressionScroll/VBoxContainer/SkillButtons")
-\tvar attribute_buttons := hud.get_node_or_null("HUDRoot/ProgressionPanel/ProgressionScroll/VBoxContainer/AttributeButtons")
+\tvar skill_buttons := hud.get_node_or_null("HUDRoot/ProgressionPanel/ProgressionScroll/ProgressionColumn/SkillButtons")
+\tvar attribute_buttons := hud.get_node_or_null("HUDRoot/ProgressionPanel/ProgressionScroll/ProgressionColumn/AttributeButtons")
 \tif progression_panel == null or skill_buttons == null or skill_buttons.get_child_count() != 6 or attribute_buttons == null or attribute_buttons.get_child_count() != 4:
 \t\tpush_error("The six-branch skill panel or four attribute upgrade controls are incomplete.")
 \t\tinstance.queue_free()
