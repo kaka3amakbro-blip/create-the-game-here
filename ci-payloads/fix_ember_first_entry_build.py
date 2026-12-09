@@ -102,10 +102,9 @@ def main() -> None:
         if restore_pattern.search(spawn):
             spawn = restore_pattern.sub(restore_block, spawn, count=1)
         else:
-            anchor = "\tif in_ember_scar and world_atmosphere != null:\n"
-            if spawn.count(anchor) != 1:
-                raise SystemExit("Could not locate Ember save-restore insertion point.")
-            spawn = spawn.replace(anchor, restore_block + anchor, 1)
+            # The lazy-load overhaul may remove the old atmosphere branch. Append
+            # restoration at the end of this spawn function, after the shell exists.
+            spawn = spawn.rstrip() + "\n" + restore_block
         source = source[:spawn_start] + spawn + source[spawn_end:]
 
     WORLD.write_text(source, encoding="utf-8")
