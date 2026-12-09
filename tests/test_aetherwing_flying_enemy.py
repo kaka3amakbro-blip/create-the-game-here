@@ -57,6 +57,13 @@ class AetherwingEnemyTests(unittest.TestCase):
         self.assertIn('aetherwing.call("activate_against", player)', self.world)
         self.assertIn('aetherwing.connect("health_changed", Callable(self, "_on_enemy_health_changed"))', self.world)
         self.assertIn('aetherwing.connect("defeated", Callable(self, "_on_field_enemy_defeated"))', self.world)
+        self.assertIn('aetherwing.position = Vector3(55.0, -13.72, 31.5)', self.world)
+        self.assertIn('aetherwing.add_to_group("root_dungeon_enemies")', self.world)
+
+    def test_root_vault_runtime_smoke_requires_the_real_spawned_flyer(self):
+        self.assertIn('var spawned_aetherwing := instance.get_node_or_null("RootVaultAetherwingCaster") as CharacterBody3D', self.smoke)
+        self.assertIn('root_enemy_count < 3', self.smoke)
+        self.assertIn('spawned_aetherwing.global_position.y < player.global_position.y + 3.0', self.smoke)
 
     def test_godot_runtime_smoke_covers_flight_windup_interruption_dodge_and_projectiles(self):
         for marker in (
