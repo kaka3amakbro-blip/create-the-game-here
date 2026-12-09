@@ -72,7 +72,7 @@ def patch_player_controller() -> None:
     source = replace_once(
         source,
         "var _melee_attack_reach: float = 1.5\n",
-        "var _melee_attack_reach: float = 1.5\nvar _melee_attack_arc_width: float = 0.52\nvar _melee_attack_weapon_id: String = \"single_sword\"\n",
+        "var _melee_attack_reach: float = 1.5\nvar _melee_attack_arc_width: float = 0.52\nvar _melee_attack_weapon_id: String = \"single_sword\"\nvar _melee_attack_knockback_scale: float = 1.0\n",
         "melee weapon arc state",
     )
     source = replace_once(
@@ -149,7 +149,7 @@ def patch_player_controller() -> None:
     source = replace_once(
         source,
         '\t_melee_attack_reach = maxf(1.25, reach)\n\t_melee_attack_energy_gain = maxf(0.1, energy_gain)\n',
-        '\t_melee_attack_reach = maxf(1.25, reach)\n\t_melee_attack_arc_width = clampf(sweep_width, 0.12, 1.15)\n\t_melee_attack_weapon_id = weapon_id\n\t_melee_attack_energy_gain = maxf(0.1, energy_gain)\n',
+        '\t_melee_attack_reach = maxf(1.25, reach)\n\t_melee_attack_arc_width = clampf(sweep_width, 0.12, 1.15)\n\t_melee_attack_weapon_id = weapon_id\n\t_melee_attack_knockback_scale = maxf(0.1, knockback_scale)\n\t_melee_attack_energy_gain = maxf(0.1, energy_gain)\n',
         "apply weapon-specific hit arc",
     )
     source = replace_once(
@@ -161,7 +161,7 @@ def patch_player_controller() -> None:
     source = replace_once(
         source,
         '\t\t\tif target_node.has_method("apply_knockback"):\n\t\t\t\ttarget_node.call("apply_knockback", forward, 4.2 if _melee_attack_is_heavy else 2.0)\n',
-        '\t\t\tif target_node.has_method("apply_knockback"):\n\t\t\t\tvar base_knockback: float = 4.2 if _melee_attack_is_heavy else 2.0\n\t\t\t\tvar weapon_knockback_scale: float = 1.0\n\t\t\t\tmatch _melee_attack_weapon_id:\n\t\t\t\t\t"dual_blades": weapon_knockback_scale = 0.72\n\t\t\t\t\t"greatsword": weapon_knockback_scale = 1.42\n\t\t\t\t\t"spear": weapon_knockback_scale = 1.12\n\t\t\t\t\t"rift_blade": weapon_knockback_scale = 1.18\n\t\t\t\ttarget_node.call("apply_knockback", forward, base_knockback * weapon_knockback_scale)\n',
+        '\t\t\tif target_node.has_method("apply_knockback"):\n\t\t\t\tvar base_knockback: float = 4.2 if _melee_attack_is_heavy else 2.0\n\t\t\t\ttarget_node.call("apply_knockback", forward, base_knockback * _melee_attack_knockback_scale)\n',
         "weapon-specific knockback",
     )
     PLAYER.write_text(source, encoding="utf-8")
@@ -437,8 +437,10 @@ def main() -> None:
     for marker in (
         "_melee_attack_arc_width = clampf(sweep_width, 0.12, 1.15)",
         "_melee_attack_arc_width\n",
+        "_melee_attack_knockback_scale = maxf(0.1, knockback_scale)",
+        "base_knockback * _melee_attack_knockback_scale",
         "var lateral_spread: float = _melee_probe_shape.radius * _melee_attack_arc_width",
-        '"greatsword": weapon_knockback = 1.42',
+        '"greatsword": weapon_knockback_scale = 1.42',
     ):
         if marker not in player:
             raise SystemExit(f"Missing weapon-specific hit logic: {marker}")
