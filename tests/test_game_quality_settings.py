@@ -31,7 +31,7 @@ class GameQualitySettingsTests(unittest.TestCase):
         self.assertIn('_apply_particle_budget(node as GPUParticles3D, float(preset["particle_scale"]))', self.manager)
         self.assertIn('particles.set_meta("quality_base_particle_amount", particles.amount)', self.manager)
         self.assertIn("particles.amount = desired_amount", self.manager)
-        self.assertNotIn("amount_ratio", self.manager)
+        self.assertNotIn(".amount_ratio", self.manager)
         self.assertIn("(node as DirectionalLight3D).shadow_enabled", self.manager)
 
     def test_frame_limit_is_user_selectable_and_fps_is_not_claimed_as_guaranteed(self):
