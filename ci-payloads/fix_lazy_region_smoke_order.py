@@ -145,11 +145,11 @@ def main() -> None:
     # was entered. Keep its coverage, but assert the dynamic lookup happens after entry.
     frost_test = ROOT / "tests/test_frostveil_region.py"
     frost_test_source = frost_test.read_text(encoding="utf-8")
-    old_boss_assertion = '        self.assertIn("var frost_boss: Variant = null", smoke)\\n'
+    old_boss_assertion = '        self.assertIn("var frost_boss: Variant = null", smoke)\n'
     new_boss_assertion = (
-        '        self.assertIn(\\'var frost_boss: Variant = frost_region.get("boss")\\', smoke)\\n'
-        '        self.assertGreater(smoke.index(\\'var frost_boss: Variant = frost_region.get("boss")\\'), smoke.index(\\'if not bool(instance.get("in_frostveil"))\\'))\\n'
-        '        self.assertNotIn("var frost_boss: Variant = null", smoke)\\n'
+        '        self.assertIn(\'var frost_boss: Variant = frost_region.get("boss")\', smoke)\n'
+        '        self.assertGreater(smoke.index(\'var frost_boss: Variant = frost_region.get("boss")\'), smoke.index(\'if not bool(instance.get("in_frostveil"))\'))\n'
+        '        self.assertNotIn("var frost_boss: Variant = null", smoke)\n'
     )
     if new_boss_assertion not in frost_test_source:
         if frost_test_source.count(old_boss_assertion) != 1:
