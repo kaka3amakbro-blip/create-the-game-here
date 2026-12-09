@@ -17,6 +17,7 @@ class CombatAudioLifecycleTests(unittest.TestCase):
         cleanup = self.player.split("func _release_combat_audio() -> void:", 1)[1].split("func _exit_tree()", 1)[0]
         self.assertIn("voice.stop()", cleanup)
         self.assertIn("voice.stream = null", cleanup)
+        self.assertIn("voice.queue_free()", cleanup)
         self.assertIn("cue_player.stop()", cleanup)
         self.assertIn("cue_player.stream = null", cleanup)
         self.assertIn("_combat_audio_bank.clear()", cleanup)

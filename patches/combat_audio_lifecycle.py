@@ -31,6 +31,7 @@ func _release_combat_audio() -> void:
 		if is_instance_valid(voice):
 			voice.stop()
 			voice.stream = null
+			voice.queue_free()
 	for cue_player: AudioStreamPlayer in _transformation_audio_players:
 		if is_instance_valid(cue_player):
 			cue_player.stop()
