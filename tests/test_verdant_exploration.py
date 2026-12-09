@@ -25,7 +25,7 @@ class VerdantExplorationTests(unittest.TestCase):
         self.assertIn("func open_for_player(player: Node) -> bool:", source)
         self.assertIn("func restore_opened() -> void:", source)
         self.assertIn("if opened or player == null", source)
-        self.assertIn("player.call("grant_progression_reward", experience_reward, loot)", source)
+        self.assertIn('player.call("grant_progression_reward", experience_reward, loot)', source)
         self.assertIn('lid.name = "ChestLidPivot"', source)
 
     def test_quest_consumes_three_herbs_and_awards_reward_once(self):
