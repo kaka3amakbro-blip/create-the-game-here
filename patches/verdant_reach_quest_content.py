@@ -672,7 +672,7 @@ def patch_smoke_test() -> None:
 		instance.queue_free()
 		quit(1)
 		return
-	player.global_position = herbalist.global_position
+	player.global_position = (instance.get_node("ElderAerin") as Node3D).global_position
 	instance.call("_handle_interaction")
 	if str(instance.get("herbalist_quest_state")) != "active":
 		push_error("Talking to Aerin did not accept the herb-gathering side quest.")
