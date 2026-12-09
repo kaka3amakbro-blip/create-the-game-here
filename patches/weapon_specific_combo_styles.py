@@ -403,6 +403,13 @@ def patch_hero_runtime_smoke() -> None:
 \tawait process_frame
 '''
     source = replace_once(source, anchor, block, "weapon-specific combo runtime smoke")
+    stale_assertion = '''\tif animation_player.current_animation != "CombatVariants/Sword_Attack_Finisher":
+\t\tpush_error("Heavy combo did not preserve the dedicated finisher arc.")
+\t\tquit(1)
+\t\treturn
+'''
+    if stale_assertion in source:
+        source = source.replace(stale_assertion, "", 1)
     source = replace_once(
         source,
         'print("PRODUCTION_HERO_RUNTIME_SMOKE_OK: skinned 65-bone character, shared rig, 43 imported clips, animated locomotion, combos, dodge, hit, jump/land, dual-weapon mounts and four transformation silhouettes.")',
