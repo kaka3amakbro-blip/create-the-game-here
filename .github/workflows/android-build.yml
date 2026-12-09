@@ -109,6 +109,7 @@ jobs:
           echo "b21154c8052080de90b2b279e84622e98397247693d3043c809552f3ec72f32a  $RUNNER_TEMP/visual-foundation-revamp.tar.gz" | sha256sum --check -
           tar -xzf "$RUNNER_TEMP/visual-foundation-revamp.tar.gz" -C "$GITHUB_WORKSPACE"
           python3 patches/visual_foundation_revamp.py
+          python3 patches/fix_visual_foundation_gdscript.py
 
       - name: Set up Python
         uses: actions/setup-python@v5
