@@ -69,6 +69,7 @@ class AetherwingEnemyTests(unittest.TestCase):
         self.assertIn('spawned_aetherwing.global_position.y < player.global_position.y + 3.0', self.smoke)
 
     def test_godot_runtime_smoke_covers_flight_windup_interruption_dodge_and_projectiles(self):
+        self.assertIn('aetherwing.name = "AetherwingSmokeProbe"', self.smoke)
         for marker in (
             "AETHERWING_FLYING_MAGIC_SMOKE_OK",
             "true hover, ranged volley tell",
