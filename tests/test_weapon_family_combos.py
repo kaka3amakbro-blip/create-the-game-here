@@ -58,6 +58,8 @@ class WeaponFamilyComboTests(unittest.TestCase):
 
     def test_runtime_hero_smoke_checks_distinct_attacks_and_heavy_finishers(self):
         self.assertIn("has_weapon_combo_variants", self.smoke)
+        self.assertNotIn("Heavy combo did not preserve the dedicated finisher arc", self.smoke)
+        self.assertIn("The heavy sword attack did not use the dedicated finisher arc", self.smoke)
         self.assertIn("weapon did not select its own first combo animation", self.smoke)
         self.assertIn("weapon did not select its own heavy finisher animation", self.smoke)
 
