@@ -108,6 +108,12 @@ def main() -> None:
 
 ''' + smoke_anchor
     smoke = replace_once(smoke, smoke_anchor, smoke_block, "final combat audio lifecycle smoke")
+    smoke = replace_once(
+        smoke,
+        '\tinstance.queue_free()\n\tquit(0)\n',
+        '\tinstance.queue_free()\n\tawait process_frame\n\tquit(0)\n',
+        "wait for queued scene resources to be freed before Godot shutdown",
+    )
     SMOKE.write_text(smoke, encoding="utf-8")
 
     player_check = PLAYER.read_text(encoding="utf-8")
