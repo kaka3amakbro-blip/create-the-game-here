@@ -27,7 +27,8 @@ class GameQualitySettingsTests(unittest.TestCase):
         for preset in ('"performance"', '"balanced"', '"high"'):
             self.assertIn(preset, self.manager)
         self.assertIn("viewport.scaling_3d_scale = scale_value", self.manager)
-        self.assertIn("Viewport.SCALING_3D_MODE_FSR", self.manager)
+        self.assertIn("Viewport.SCALING_3D_MODE_BILINEAR", self.manager)
+        self.assertNotIn("Viewport.SCALING_3D_MODE_FSR", self.manager)
         self.assertIn('_apply_particle_budget(node as GPUParticles3D, float(preset["particle_scale"]))', self.manager)
         self.assertIn('particles.set_meta("quality_base_particle_amount", particles.amount)', self.manager)
         self.assertIn("particles.amount = desired_amount", self.manager)
