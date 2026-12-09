@@ -243,6 +243,7 @@ jobs:
           python3 patches/advanced_melee_windows.py
           python3 patches/world_map_fast_travel.py
           python3 patches/game_quality_manager.py
+          python3 patches/runtime_feature_smoke.py
 
       - name: Run source structure tests
         run: python -m unittest discover -s tests -v
