@@ -19,12 +19,12 @@ TOP_LEVEL = r'''
 const QUATERNIUS_NATURE_ROOT: String = "res://assets/world/quaternius/nature/"
 const NATURE_BATCH_CELL_SIZE: float = 36.0
 const NATURE_TREE_VARIANTS: Array[String] = [
-	"CommonTree_1.glb", "CommonTree_2.glb", "CommonTree_3.glb",
-	"Pine_1.glb", "Pine_2.glb", "TwistedTree_1.glb",
-	"TwistedTree_2.glb", "DeadTree_1.glb"
+	"CommonTree_1.gltf", "CommonTree_2.gltf", "CommonTree_3.gltf",
+	"Pine_1.gltf", "Pine_2.gltf", "TwistedTree_1.gltf",
+	"TwistedTree_2.gltf", "DeadTree_1.gltf"
 ]
 const NATURE_ROCK_VARIANTS: Array[String] = [
-	"Rock_Medium_1.glb", "Rock_Medium_2.glb", "RockPath_Round_Small_1.glb"
+	"Rock_Medium_1.gltf", "Rock_Medium_2.gltf", "RockPath_Round_Small_1.gltf"
 ]
 var _nature_asset_profiles: Dictionary = {}
 var _nature_batch_transforms: Dictionary = {}
@@ -40,23 +40,23 @@ var _production_nature_instance_count: int = 0
 
 TREE_WRAPPER = r'''func _spawn_tree(at: Vector3, scale_value: float, rng: RandomNumberGenerator) -> void:
 	var roll: float = rng.randf()
-	var asset_name: String = "CommonTree_1.glb"
+	var asset_name: String = "CommonTree_1.gltf"
 	if roll < 0.19:
-		asset_name = "CommonTree_1.glb"
+		asset_name = "CommonTree_1.gltf"
 	elif roll < 0.37:
-		asset_name = "CommonTree_2.glb"
+		asset_name = "CommonTree_2.gltf"
 	elif roll < 0.54:
-		asset_name = "CommonTree_3.glb"
+		asset_name = "CommonTree_3.gltf"
 	elif roll < 0.68:
-		asset_name = "Pine_1.glb"
+		asset_name = "Pine_1.gltf"
 	elif roll < 0.80:
-		asset_name = "Pine_2.glb"
+		asset_name = "Pine_2.gltf"
 	elif roll < 0.90:
-		asset_name = "TwistedTree_1.glb"
+		asset_name = "TwistedTree_1.gltf"
 	elif roll < 0.96:
-		asset_name = "TwistedTree_2.glb"
+		asset_name = "TwistedTree_2.gltf"
 	else:
-		asset_name = "DeadTree_1.glb"
+		asset_name = "DeadTree_1.gltf"
 	var profile: Dictionary = _get_nature_asset_profile(asset_name)
 	var source_height: float = float(profile.get("height", 0.0))
 	if source_height <= 0.01 or profile.is_empty():
@@ -85,7 +85,7 @@ ROCK_WRAPPER = r'''func _spawn_rock(at: Vector3, scale_value: float, rng: Random
 		_spawn_rock_procedural_fallback(at, scale_value, rng)
 		return
 	var target_height: float = rng.randf_range(0.85, 1.55) * scale_value
-	if asset_name == "RockPath_Round_Small_1.glb":
+	if asset_name == "RockPath_Round_Small_1.gltf":
 		target_height *= 0.72
 	var model_scale: float = target_height / source_height
 	var yaw: float = rng.randf_range(-PI, PI)
@@ -102,14 +102,14 @@ ROCK_WRAPPER = r'''func _spawn_rock(at: Vector3, scale_value: float, rng: Random
 HELPERS = r'''
 func _spawn_nature_detail_scatter(rng: RandomNumberGenerator) -> void:
 	var scatter_specs: Array[Dictionary] = [
-		{"file": "Bush_Common.glb", "count": 46, "min_height": 0.78, "max_height": 1.34},
-		{"file": "Bush_Common_Flowers.glb", "count": 24, "min_height": 0.78, "max_height": 1.18},
-		{"file": "Fern_1.glb", "count": 76, "min_height": 0.42, "max_height": 0.86},
-		{"file": "Flower_3_Group.glb", "count": 44, "min_height": 0.45, "max_height": 0.78},
-		{"file": "Flower_4_Group.glb", "count": 36, "min_height": 0.45, "max_height": 0.78},
-		{"file": "Grass_Common_Short.glb", "count": 220, "min_height": 0.16, "max_height": 0.32},
-		{"file": "Mushroom_Common.glb", "count": 24, "min_height": 0.30, "max_height": 0.58},
-		{"file": "RockPath_Round_Small_1.glb", "count": 34, "min_height": 0.38, "max_height": 0.68}
+		{"file": "Bush_Common.gltf", "count": 46, "min_height": 0.78, "max_height": 1.34},
+		{"file": "Bush_Common_Flowers.gltf", "count": 24, "min_height": 0.78, "max_height": 1.18},
+		{"file": "Fern_1.gltf", "count": 76, "min_height": 0.42, "max_height": 0.86},
+		{"file": "Flower_3_Group.gltf", "count": 44, "min_height": 0.45, "max_height": 0.78},
+		{"file": "Flower_4_Group.gltf", "count": 36, "min_height": 0.45, "max_height": 0.78},
+		{"file": "Grass_Common_Short.gltf", "count": 220, "min_height": 0.16, "max_height": 0.32},
+		{"file": "Mushroom_Common.gltf", "count": 24, "min_height": 0.30, "max_height": 0.58},
+		{"file": "RockPath_Round_Small_1.gltf", "count": 34, "min_height": 0.38, "max_height": 0.68}
 	]
 	for spec: Dictionary in scatter_specs:
 		var asset_name: String = str(spec["file"])
