@@ -1373,8 +1373,8 @@ func _on_drowned_boss_defeated() -> void:
 '''
     source = replace_once(source, 'func _return_to_menu() -> void:\n', callbacks + 'func _return_to_menu() -> void:\n', "Drowned Mire boss callbacks")
     source = replace_once(source,
-        '\tfrostveil_boss_defeated = true\\n\\tfrostveil_unlocked = true\\n',
-        '\tfrostveil_boss_defeated = true\\n\\tfrostveil_unlocked = true\\n\\tdrowned_mire_unlocked = true\\n',
+        '\tfrostveil_boss_defeated = true\n\tfrostveil_unlocked = true\n',
+        '\tfrostveil_boss_defeated = true\n\tfrostveil_unlocked = true\n\tdrowned_mire_unlocked = true\n',
         "unlock Drowned Mire after Glacial Sentinel")
     path.write_text(source, encoding="utf-8")
 
