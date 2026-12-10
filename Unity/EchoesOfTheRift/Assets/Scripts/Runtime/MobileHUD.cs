@@ -11,6 +11,7 @@ namespace EchoesOfTheRift
         private HeroCombatController combat;
         private TransformationController transformation;
         private HeroHealth heroHealth;
+        private Transform heroRoot;
         private EnemyBrain enemy;
         private RectTransform enemyPanel;
         private Image heroHealthFill;
@@ -25,6 +26,7 @@ namespace EchoesOfTheRift
             combat = heroCombat;
             transformation = heroTransformation;
             heroHealth = combat != null ? combat.GetComponent<HeroHealth>() : null;
+            heroRoot = combat != null ? combat.transform : null;
             enemy = FindObjectOfType<EnemyBrain>();
             Build();
         }
@@ -43,7 +45,8 @@ namespace EchoesOfTheRift
             }
             if (enemy != null && enemyPanel != null)
             {
-                bool visible = !enemy.IsDead && (enemy.transform.position - transform.position).sqrMagnitude < 900f;
+                bool visible = heroRoot != null && !enemy.IsDead
+                    && (enemy.transform.position - heroRoot.position).sqrMagnitude < 900f;
                 enemyPanel.gameObject.SetActive(visible);
                 if (enemyHealthFill != null)
                     enemyHealthFill.fillAmount = Mathf.Clamp01(enemy.CurrentHealth / enemy.MaximumHealth);
