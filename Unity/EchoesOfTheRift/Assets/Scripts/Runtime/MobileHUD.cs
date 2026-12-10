@@ -54,6 +54,17 @@ namespace EchoesOfTheRift
             CreateActionButton(root.transform, "Jump", new Vector2(1f, 0f), new Vector2(-250f, 365f),
                 new Vector2(95f, 95f), new Color(0.18f, 0.35f, 0.50f, 0.92f), "JUMP", () => combat?.Jump());
 
+            var blockRect = CreateCircle("Block_Button", root.transform, new Vector2(1f, 0f),
+                new Vector2(108f, 108f), new Vector2(-505f, 355f), new Color(0.24f, 0.40f, 0.48f, 0.94f));
+            var blockButton = blockRect.gameObject.AddComponent<Button>();
+            blockButton.targetGraphic = blockRect.GetComponent<Graphic>();
+            var blockLabel = CreateText("Block_Label", blockRect, "BLOCK", 18, new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(108f, 108f), TextAnchor.MiddleCenter);
+            blockLabel.raycastTarget = false;
+            blockLabel.color = Color.white;
+            blockLabel.fontStyle = FontStyle.Bold;
+            blockRect.gameObject.AddComponent<HoldBlockButton>().Initialize(combat);
+
             var title = CreateText("Region_Title", root.transform, "VERDANT REACH", 28,
                 new Vector2(0f, 1f), new Vector2(0f, -40f), new Vector2(620f, 54f), TextAnchor.MiddleCenter);
             title.color = new Color(0.82f, 0.93f, 0.91f, 0.96f);
