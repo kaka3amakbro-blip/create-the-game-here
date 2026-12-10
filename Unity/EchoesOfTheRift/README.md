@@ -26,7 +26,7 @@ The runtime slice contains:
 - Target lock assist for the orbit camera, locked-target facing/strafe movement, and a rotating ground marker around the selected enemy.
 - A first Verdant Reach world slice using pinned Quaternius Standard glTF nature assets.
 - Three opening enemy archetypes—Stalker, fast Ravager and heavy Brute—with different health, movement speed, attack timing, attack reach, damage and resistance.
-- A three-wave encounter: the opening pack, a second escalation wave, then a Rift Champion boss supported by two Ravagers. The HUD announces intermission and victory after the boss falls.
+- A three-wave encounter: the opening pack, a second escalation wave, then a Rift Champion boss supported by two Ravagers. The HUD announces intermission and victory after the boss falls. In phase two the Champion alternates close strikes with a wide, ground-marked Rift Slam shockwave that can be escaped with a precisely timed dodge.
 - Checkpoint recall after defeat, with immediate release of held movement/combat state, stale joystick-touch rejection, health and stamina restoration, and a pause menu that can resume, restart the encounter or exit.
 
 ## Reproducible asset pipeline
@@ -58,7 +58,7 @@ Unity DevOps currently includes a limited monthly free build allowance (includin
 
 A green UBA build proves editor import, asset validation and APK export only. It does not prove polished combat, 60 FPS, thermal stability or good touch controls. The next acceptance step is installation and hands-on play on the Realme X2 Pro (Android 11). Frame time, memory, temperature and long-session stability must be measured on-device before claiming a stable 60 FPS.
 
-The Rift Champion now has a second, enraged phase below half health, with increased aggression, attack reach and a red aura burst. This is the first boss-phase foundation; it does not yet replace bespoke boss animation or model work.
+The Rift Champion now has a second, enraged phase below half health, with increased aggression, attack reach and a red aura burst. It also alternates its close strike with a wide Rift Slam: a broad red ground warning and the “RIFT SLAM • EVADE” cue give the player time to roll clear; a successful dodge avoids the shockwave and earns the perfect-dodge stamina reward. This is the first boss-phase foundation; it does not yet replace bespoke boss animation or model work.
 
 The player now uses a shared stamina pool: sustained sprint drains it, heavy attacks and dodges spend fixed amounts, and holding guard gradually drains it. Regeneration waits briefly after exertion; sprint cannot flicker back on while held after exhaustion. A correctly timed dodge restores a small amount of stamina and displays a floating PERFECT DODGE callout with a light camera pulse. The mobile HUD shows a separate stamina bar and low-stamina warning.
 
