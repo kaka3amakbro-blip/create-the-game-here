@@ -66,7 +66,8 @@ namespace EchoesOfTheRift
             {
                 staminaFill.fillAmount = motor.MaximumStamina > 0f
                     ? Mathf.Clamp01(motor.Stamina / motor.MaximumStamina) : 0f;
-                bool staminaLow = motor.Stamina <= 20f;
+                bool staminaLow = motor.MaximumStamina > 0f
+                    && motor.Stamina <= motor.MaximumStamina * 0.20f;
                 staminaFill.color = staminaLow
                     ? new Color(0.90f, 0.47f, 0.20f)
                     : new Color(0.28f, 0.78f, 0.55f);
@@ -74,7 +75,8 @@ namespace EchoesOfTheRift
                 {
                     int staminaPercent = motor.MaximumStamina > 0f
                         ? Mathf.RoundToInt(motor.Stamina / motor.MaximumStamina * 100f) : 0;
-                    staminaText.text = "STAMINA  " + staminaPercent + "%";
+                    staminaText.text = (staminaPercent <= 20 ? "LOW STAMINA  " : "STAMINA  ")
+                        + staminaPercent + "%";
                 }
             }
             if (energyFill != null && transformation != null)
