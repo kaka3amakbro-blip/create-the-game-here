@@ -34,6 +34,7 @@ namespace EchoesOfTheRift
 
         public bool IsBlocking { get; private set; }
         public bool IsInvulnerable => Time.time < dodgeInvulnerableUntil;
+        private bool IsDefeated => GetComponent<HeroHealth>() != null && GetComponent<HeroHealth>().IsDefeated;
 
         private void Awake()
         {
@@ -90,6 +91,7 @@ namespace EchoesOfTheRift
 
         public void LightAttack()
         {
+            if (!enabled || IsDefeated) return;
             if (IsBlocking) SetBlocking(false);
             if (Time.time < nextAttackAt) return;
 
@@ -105,6 +107,7 @@ namespace EchoesOfTheRift
 
         public void HeavyAttack()
         {
+            if (!enabled || IsDefeated) return;
             if (IsBlocking) SetBlocking(false);
             if (actionActive || Time.time < nextAttackAt) return;
             comboIndex = 0;
@@ -114,6 +117,7 @@ namespace EchoesOfTheRift
 
         public void Dodge()
         {
+            if (!enabled || IsDefeated) return;
             if (IsBlocking) SetBlocking(false);
             if (actionActive || Time.time < nextAttackAt) return;
 
@@ -149,6 +153,7 @@ namespace EchoesOfTheRift
 
         public void SetBlocking(bool value)
         {
+            if (!enabled || IsDefeated) return;
             if (value)
             {
                 if (actionActive) return;
@@ -282,6 +287,7 @@ namespace EchoesOfTheRift
 
         public void Jump()
         {
+            if (!enabled || IsDefeated) return;
             if (IsBlocking) SetBlocking(false);
             motor?.Jump();
         }
