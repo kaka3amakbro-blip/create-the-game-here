@@ -2,11 +2,13 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using EchoesOfTheRift;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
+using UnityEditor.Build.Profile;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -72,9 +74,27 @@ namespace EchoesOfTheRift.Editor
 
         private static void EnableNewInputBackend()
         {
-            PlayerSettings playerSettings = Resources.FindObjectsOfTypeAll<PlayerSettings>().FirstOrDefault();
+            var profileType = typeof(BuildProfile);
+            var globalSettingsField = profileType.GetField("s_GlobalPlayerSettings",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            if (globalSettingsField == null)
+                throw new BuildFailedException("Unity Build Profile global PlayerSettings could not be located.");
+
+            var playerSettings = globalSettingsField.GetValue(null) as PlayerSettings;
+            var activeProfile = BuildProfile.GetActiveBuildProfile();
+            if (activeProfile != null)
+            {
+                var overrideField = profileType.GetField("m_PlayerSettings",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                if (overrideField == null)
+                    throw new BuildFailedException("Unity Build Profile PlayerSettings override could not be located.");
+
+                var profileSettings = overrideField.GetValue(activeProfile) as PlayerSettings;
+                if (profileSettings != null) playerSettings = profileSettings;
+            }
+
             if (playerSettings == null)
-                throw new BuildFailedException("Unity did not expose PlayerSettings for enabling the Input System backend.");
+                throw new BuildFailedException("Unity did not expose the active PlayerSettings object.");
 
             var serializedSettings = new SerializedObject(playerSettings);
             var inputHandler = serializedSettings.FindProperty("activeInputHandler");
@@ -84,7 +104,7 @@ namespace EchoesOfTheRift.Editor
             // 0 = legacy input manager, 1 = Input System package, 2 = both.
             inputHandler.intValue = 1;
             serializedSettings.ApplyModifiedProperties();
-            Debug.Log("ECHOES_INPUT_BACKEND_READY: activeInputHandler=1 (Input System only).");
+            Debug.Log("ECHOES_INPUT_BACKEND_READY: active build profile uses Input System only (activeInputHandler=1).");
         }
 
         private static void ConfigureProject()
