@@ -18,10 +18,10 @@ The first Unity slice is deliberately a quality gate, not a fake claim that all 
 The runtime slice contains:
 - Camera-relative third-person movement and an orbit camera with touch drag, pinch zoom and collision probing.
 - A real imported skinned hero rig, plus a hand-attached sword.
-- Three distinct light-combo links and a dedicated heavy sword attack.
+- Three distinct light-combo links, a dedicated heavy sword attack, and a held frontal block with damage reduction.
 - Hit detection, enemy telegraph/strike/recovery/stagger/death states.
 - A four-form transformation/energy foundation.
-- Left-side movement joystick and right-side combat/action controls.
+- Left-side movement joystick and right-side combat/action controls, including a hold-to-block input that does not rotate the camera when pressed.
 - A first Verdant Reach world slice using pinned Quaternius Standard glTF nature assets.
 
 ## Reproducible asset pipeline
