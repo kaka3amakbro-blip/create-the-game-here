@@ -19,6 +19,8 @@ namespace EchoesOfTheRift
 
         private CharacterController controller;
         private TransformationController transformation;
+        private Transform combatTarget;
+        private TargetLockController targetLock;
         private Vector3 planarVelocity;
         private float verticalVelocity;
         private bool sprinting;
@@ -59,6 +61,8 @@ namespace EchoesOfTheRift
             if (cameraRig == null) return;
 
             if (transformation == null) transformation = GetComponent<TransformationController>();
+            if (targetLock == null) targetLock = GetComponent<TargetLockController>();
+            if (targetLock != null) combatTarget = targetLock.CurrentTarget != null ? targetLock.CurrentTarget.transform : null;
             Vector2 input = movementStick != null ? movementStick.Value : ReadKeyboard();
             input = Vector2.ClampMagnitude(input, 1f);
             Vector3 cameraForward = cameraRig.FlatForward;
@@ -83,9 +87,13 @@ namespace EchoesOfTheRift
             motion.y = verticalVelocity;
             controller.Move(motion * Time.deltaTime);
 
-            if (desired.sqrMagnitude > 0.015f && !attacking && !blocking && !dodging)
+            Vector3 facingDirection = combatTarget != null
+                ? combatTarget.position - transform.position
+                : desired;
+            facingDirection.y = 0f;
+            if (facingDirection.sqrMagnitude > 0.015f && !attacking && !blocking && !dodging)
             {
-                Quaternion targetRotation = Quaternion.LookRotation(desired, Vector3.up);
+                Quaternion targetRotation = Quaternion.LookRotation(facingDirection.normalized, Vector3.up);
                 transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation,
                     1f - Mathf.Exp(-rotationSharpness * Time.deltaTime));
             }
@@ -150,6 +158,11 @@ namespace EchoesOfTheRift
         {
             if (controller != null && controller.enabled)
                 controller.Move(displacement);
+        }
+
+        public void SetCombatTarget(Transform target)
+        {
+            combatTarget = target;
         }
 
         public void FaceTarget(Vector3 position)
