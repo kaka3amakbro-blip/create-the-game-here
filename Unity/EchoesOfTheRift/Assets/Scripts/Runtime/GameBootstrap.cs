@@ -54,10 +54,10 @@ namespace EchoesOfTheRift
 
             var motor = heroRoot.AddComponent<ThirdPersonMotor>();
             motor.Initialize(model.transform, animator, cameraRig, null);
-            var combat = heroRoot.AddComponent<HeroCombatController>();
-            combat.Initialize(heroSword);
             heroRoot.AddComponent<HeroHealth>();
             var transformation = heroRoot.AddComponent<TransformationController>();
+            var combat = heroRoot.AddComponent<HeroCombatController>();
+            combat.Initialize(heroSword);
 
             var enemyRoot = new GameObject("Rift_Stalker_Controller");
             enemyRoot.transform.position = new Vector3(1.4f, VerdantWorldBuilder.SampleHeight(1.4f, 6.5f) + 0.05f, 6.5f);
