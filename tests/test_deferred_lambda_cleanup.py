@@ -10,12 +10,12 @@ class DeferredLambdaCleanupTests(unittest.TestCase):
     def test_hud_message_timer_uses_an_owner_bound_callable(self):
         self.assertIn('timer.timeout.connect(Callable(self, "_clear_message_if_matches").bind(value))', HUD)
         self.assertIn("func _clear_message_if_matches(expected_text: String) -> void:", HUD)
-        self.assertNotIn('timer.timeout.connect(func() -> void:', HUD)
+        self.assertNotIn("timer.timeout.connect(func() -> void:", HUD)
 
     def test_combat_particle_timer_uses_an_owner_bound_callable(self):
         self.assertIn('cleanup_timer.timeout.connect(Callable(self, "_free_particle_if_valid").bind(particles))', PLAYER)
         self.assertIn("func _free_particle_if_valid(node: Node) -> void:", PLAYER)
-        self.assertNotIn("create_timer(particles.lifetime + 0.15, true, false, true).timeout.connect(func()", PLAYER)
+        self.assertNotIn("particles.lifetime + 0.15, true, false, true).timeout.connect(func()", PLAYER)
 
 if __name__ == "__main__":
     unittest.main()
