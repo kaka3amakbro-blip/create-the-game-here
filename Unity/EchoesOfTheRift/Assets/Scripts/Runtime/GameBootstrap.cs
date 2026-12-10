@@ -74,9 +74,12 @@ namespace EchoesOfTheRift
             var enemy = enemyRoot.AddComponent<EnemyBrain>();
             enemy.Initialize(heroRoot.transform, enemyAnimator);
 
+            var targetLock = heroRoot.AddComponent<TargetLockController>();
+            targetLock.Initialize(motor, cameraRig);
+
             var hudRoot = new GameObject("HUD_Runtime");
             var hud = hudRoot.AddComponent<MobileHUD>();
-            hud.Initialize(combat, transformation);
+            hud.Initialize(combat, transformation, targetLock);
             motor.Initialize(model.transform, animator, cameraRig, hud.MovementStick);
 
             cameraObject.transform.position = heroRoot.transform.position + new Vector3(0f, 3f, -5f);
