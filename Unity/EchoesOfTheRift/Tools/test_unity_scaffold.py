@@ -186,6 +186,21 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("RIFT_CHAMPION_PHASE_TWO", enemy)
 
 
+    def test_enraged_champion_uses_a_dodgeable_rift_shockwave(self):
+        enemy = self.read("Assets/Scripts/Runtime/EnemyBrain.cs")
+        self.assertIn("bossShockwaveRadius = 6.8f", enemy)
+        self.assertIn("nextAttackIsShockwave = true", enemy)
+        self.assertIn("currentAttackIsShockwave = IsBoss && enraged && nextAttackIsShockwave", enemy)
+        self.assertIn("if (IsBoss && enraged) nextAttackIsShockwave = !nextAttackIsShockwave", enemy)
+        self.assertIn('"RIFT SLAM  •  EVADE"', enemy)
+        self.assertIn("distance <= bossShockwaveRadius", enemy)
+        self.assertIn("attackDamage * 1.22f", enemy)
+        self.assertIn("playerCombat?.RewardPerfectDodge()", enemy)
+        self.assertIn("bossShockwaveRadius * 2f", enemy)
+        self.assertIn("warningRingMaterial.color = new Color(1f, 0.10f, 0.035f, 0.92f)", enemy)
+        self.assertIn("warningRingMaterial.color = archetype == EnemyArchetype.RiftBrute", enemy)
+        self.assertIn("private void OnDestroy()", enemy)
+
     def test_player_defeat_returns_to_checkpoint_and_blocks_damage_during_recall(self):
         health = self.read("Assets/Scripts/Runtime/HeroHealth.cs")
         enemy = self.read("Assets/Scripts/Runtime/EnemyBrain.cs")
