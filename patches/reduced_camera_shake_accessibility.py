@@ -98,7 +98,7 @@ def main() -> None:
         player,
         'func _apply_combat_camera_shake(strength: float) -> void:\n',
         'func _get_combat_camera_shake_amplitude(strength: float) -> float:\n'
-        '\tvar shake_scale: float = 0.25 if GameLocale.reduced_camera_shake else 1.0\n'
+        '\tvar locale: Node = get_node_or_null("/root/GameLocale")\n\tvar reduce_motion: bool = locale != null and bool(locale.get("reduced_camera_shake"))\n\tvar shake_scale: float = 0.25 if reduce_motion else 1.0\n'
         '\treturn clampf(strength * shake_scale, 0.0, 0.40)\n\n'
         'func _apply_combat_camera_shake(strength: float) -> void:\n',
         "combat camera shake amplitude helper",

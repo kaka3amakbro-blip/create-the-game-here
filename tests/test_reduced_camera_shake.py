@@ -26,7 +26,9 @@ class ReducedCameraShakeTests(unittest.TestCase):
 
     def test_all_combat_shake_uses_the_accessibility_amplitude_helper(self):
         self.assertIn("func _get_combat_camera_shake_amplitude(strength: float) -> float:", PLAYER)
-        self.assertIn("var shake_scale: float = 0.25 if GameLocale.reduced_camera_shake else 1.0", PLAYER)
+        self.assertIn('var locale: Node = get_node_or_null("/root/GameLocale")', PLAYER)
+        self.assertIn("var shake_scale: float = 0.25 if reduce_motion else 1.0", PLAYER)
+        self.assertNotIn("GameLocale.reduced_camera_shake", PLAYER)
         self.assertIn("var amplitude: float = _get_combat_camera_shake_amplitude(strength)", PLAYER)
         self.assertNotIn("var amplitude: float = clampf(strength, 0.0, 0.40)", PLAYER)
 
