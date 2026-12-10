@@ -60,6 +60,16 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("PrepareForCloudBuild", editor)
         self.assertIn("AssetDatabase.Refresh", editor)
 
+    def test_block_is_a_held_action_and_camera_ignores_ui_touches(self):
+        block = self.read("Assets/Scripts/Runtime/HoldBlockButton.cs")
+        combat = self.read("Assets/Scripts/Runtime/HeroCombatController.cs")
+        enemy = self.read("Assets/Scripts/Runtime/EnemyBrain.cs")
+        camera = self.read("Assets/Scripts/Runtime/OrbitCameraRig.cs")
+        self.assertIn("IPointerDownHandler", block)
+        self.assertIn("IPointerUpHandler", block)
+        self.assertIn("IsBlocking", combat)
+        self.assertIn("damage reduced by 75 percent", enemy)
+        self.assertIn("IsPointerOverGameObject", camera)
     def test_git_blob_hash_implementation(self):
         data = b"test-data"
         expected = hashlib.sha1(b"blob 9\0" + data).hexdigest()
