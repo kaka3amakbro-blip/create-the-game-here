@@ -150,15 +150,20 @@ namespace EchoesOfTheRift
 
         public void ResetAfterRespawn()
         {
+            // Clear both the movement state and any finger that was still holding the stick
+            // when the hero was defeated. Old drag events are ignored by TouchJoystick.
+            movementStick?.ResetInput();
             planarVelocity = Vector3.zero;
             verticalVelocity = -2f;
             MoveDirection = Vector3.zero;
             MoveAmount = 0f;
+            sprinting = false;
             touchSprint = false;
             attacking = false;
             blocking = false;
             dodging = false;
             dodgeUntil = 0f;
+            combatTarget = null;
         }
 
 
