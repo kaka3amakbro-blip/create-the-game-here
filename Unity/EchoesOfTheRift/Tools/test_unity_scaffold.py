@@ -99,6 +99,8 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("AddImpactImpulse", camera)
         self.assertIn("SpawnImpact", feedback)
         self.assertIn("RIFT_STALKER_ATTACK_DODGED", enemy)
+        self.assertEqual(enemy.count("var playerCombat = target.GetComponent<HeroCombatController>();"), 1)
+        self.assertIn("maximumHealth = health", enemy)
 
     def test_transformations_change_real_combat_damage_and_movement(self):
         combat = self.read("Assets/Scripts/Runtime/HeroCombatController.cs")
@@ -108,6 +110,7 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("SpeedMultiplier", transformation)
         self.assertIn("transformation.DamageMultiplier", combat)
         self.assertIn("GetDodgeDirection", motor)
+        self.assertIn("transformation.SpeedMultiplier", motor)
 
     def test_git_blob_hash_implementation(self):
         data = b"test-data"
