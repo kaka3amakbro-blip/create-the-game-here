@@ -1,0 +1,112 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace EchoesOfTheRift
+{
+    public sealed class OrbitCameraRig : MonoBehaviour
+    {
+        [SerializeField] private Transform target;
+        [SerializeField] private Camera controlledCamera;
+        [SerializeField] private float distance = 5.2f;
+        [SerializeField] private float minDistance = 2.6f;
+        [SerializeField] private float maxDistance = 8.5f;
+        [SerializeField] private float yaw;
+        [SerializeField] private float pitch = 18f;
+        [SerializeField] private float dragSensitivity = 0.16f;
+        [SerializeField] private float followSharpness = 14f;
+        [SerializeField] private LayerMask collisionMask = ~0;
+        private Vector2 previousPointer;
+        private bool dragging;
+        private float pinchDistance;
+
+        public Vector3 FlatForward
+        {
+            get
+            {
+                Vector3 f = controlledCamera != null ? controlledCamera.transform.forward : transform.forward;
+                f.y = 0f;
+                return f.sqrMagnitude > 0.001f ? f.normalized : Vector3.forward;
+            }
+        }
+        public Vector3 FlatRight => Vector3.Cross(Vector3.up, FlatForward).normalized;
+
+        public void Initialize(Transform followTarget, Camera cameraToControl)
+        {
+            target = followTarget;
+            controlledCamera = cameraToControl;
+        }
+
+        private void LateUpdate()
+        {
+            if (target == null || controlledCamera == null) return;
+            ReadLookInput();
+            Quaternion orbit = Quaternion.Euler(pitch, yaw, 0f);
+            Vector3 focus = target.position + Vector3.up * 1.45f;
+            Vector3 desiredOffset = orbit * new Vector3(0f, 0f, -distance);
+            Vector3 desiredPosition = focus + desiredOffset;
+            Vector3 ray = desiredPosition - focus;
+            float rayLength = ray.magnitude;
+            if (Physics.SphereCast(focus, 0.24f, ray.normalized, out RaycastHit hit,
+                    rayLength, collisionMask, QueryTriggerInteraction.Ignore))
+                desiredPosition = focus + ray.normalized * Mathf.Max(0.35f, hit.distance - 0.12f);
+
+            controlledCamera.transform.position = Vector3.Lerp(
+                controlledCamera.transform.position, desiredPosition,
+                1f - Mathf.Exp(-followSharpness * Time.deltaTime));
+            controlledCamera.transform.rotation = Quaternion.LookRotation(focus - controlledCamera.transform.position, Vector3.up);
+        }
+
+        private void ReadLookInput()
+        {
+            if (Mouse.current != null)
+            {
+                Vector2 pointer = Mouse.current.position.ReadValue();
+                if (Mouse.current.rightButton.wasPressedThisFrame) { previousPointer = pointer; dragging = true; }
+                if (Mouse.current.rightButton.wasReleasedThisFrame) dragging = false;
+                if (dragging && Mouse.current.rightButton.isPressed)
+                {
+                    Vector2 delta = pointer - previousPointer;
+                    yaw += delta.x * dragSensitivity;
+                    pitch = Mathf.Clamp(pitch - delta.y * dragSensitivity, -8f, 58f);
+                    previousPointer = pointer;
+                }
+                distance = Mathf.Clamp(distance - Mouse.current.scroll.ReadValue().y * 0.0025f, minDistance, maxDistance);
+            }
+
+            if (Touchscreen.current == null) return;
+            var touches = Touchscreen.current.touches;
+            if (touches.Count >= 2 && touches[0].press.isPressed && touches[1].press.isPressed)
+            {
+                float current = Vector2.Distance(touches[0].position.ReadValue(), touches[1].position.ReadValue());
+                if (pinchDistance > 0f)
+                    distance = Mathf.Clamp(distance + (pinchDistance - current) * 0.008f, minDistance, maxDistance);
+                pinchDistance = current;
+                dragging = false;
+                return;
+            }
+            pinchDistance = 0f;
+
+            foreach (var touch in touches)
+            {
+                if (!touch.press.isPressed) continue;
+                Vector2 position = touch.position.ReadValue();
+                if (position.x < Screen.width * 0.36f) continue;
+                if (touch.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Began)
+                {
+                    previousPointer = position;
+                    dragging = true;
+                }
+                else if (touch.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Moved && dragging)
+                {
+                    Vector2 delta = position - previousPointer;
+                    yaw += delta.x * dragSensitivity * 0.75f;
+                    pitch = Mathf.Clamp(pitch - delta.y * dragSensitivity * 0.75f, -8f, 58f);
+                    previousPointer = position;
+                }
+                else if (touch.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Ended ||
+                         touch.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Canceled)
+                    dragging = false;
+            }
+        }
+    }
+}
