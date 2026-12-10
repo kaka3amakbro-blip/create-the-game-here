@@ -21,6 +21,8 @@ namespace EchoesOfTheRift
         private int activeForm = -1;
         public float Energy => energy;
         public string ActiveFormName => activeForm >= 0 ? forms[activeForm].displayName : string.Empty;
+        public float DamageMultiplier => activeForm < 0 ? 1f : 1.18f + activeForm * 0.12f;
+        public float SpeedMultiplier => activeForm < 0 ? 1f : 1.08f + activeForm * 0.035f;
         private GameObject auraObject;
         private ParticleSystem auraParticles;
 
@@ -83,7 +85,6 @@ namespace EchoesOfTheRift
         public void CastSignatureAbility()
         {
             if (activeForm < 0) ActivateNextForm();
-            else ActivateForm(activeForm);
         }
 
         private void CreateAura()
