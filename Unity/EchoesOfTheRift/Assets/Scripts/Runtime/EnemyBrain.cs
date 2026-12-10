@@ -39,6 +39,7 @@ namespace EchoesOfTheRift
         public float CurrentHealth => Mathf.Max(0f, health);
         public float MaximumHealth => maximumHealth;
         public EnemyArchetype Archetype => archetype;
+        public float BodyScale => bodyScale;
         public bool IsBoss => archetype == EnemyArchetype.RiftChampion;
         public string DisplayName
         {
@@ -268,6 +269,7 @@ namespace EchoesOfTheRift
                 ShowWarning(false);
                 animator?.CrossFadeInFixedTime("Death", 0.08f);
                 if (controller != null) controller.enabled = false;
+                Destroy(gameObject, 7f);
                 return;
             }
 
