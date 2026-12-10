@@ -11,6 +11,7 @@ namespace EchoesOfTheRift
         private HeroCombatController combat;
         private TransformationController transformation;
         private TargetLockController targetLock;
+        private EncounterDirector encounter;
         private ThirdPersonMotor motor;
         private HeroHealth heroHealth;
         private Transform heroRoot;
@@ -24,13 +25,15 @@ namespace EchoesOfTheRift
         private Text enemyNameText;
         private Text energyText;
         private Text targetLockLabel;
+        private Text waveStatusText;
 
         public void Initialize(HeroCombatController heroCombat, TransformationController heroTransformation,
-            TargetLockController heroTargetLock)
+            TargetLockController heroTargetLock, EncounterDirector encounterDirector)
         {
             combat = heroCombat;
             transformation = heroTransformation;
             targetLock = heroTargetLock;
+            encounter = encounterDirector;
             motor = combat != null ? combat.GetComponent<ThirdPersonMotor>() : null;
             heroHealth = combat != null ? combat.GetComponent<HeroHealth>() : null;
             heroRoot = combat != null ? combat.transform : null;
@@ -52,6 +55,8 @@ namespace EchoesOfTheRift
             }
             if (targetLockLabel != null && targetLock != null)
                 targetLockLabel.text = targetLock.IsLocked ? "NEXT" : "LOCK";
+            if (waveStatusText != null && encounter != null)
+                waveStatusText.text = encounter.StatusLabel;
             if (targetLock != null && enemyPanel != null)
             {
                 enemy = targetLock.CurrentTarget;
@@ -136,6 +141,10 @@ namespace EchoesOfTheRift
                 new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(760f, 56f), TextAnchor.MiddleCenter);
             title.color = new Color(0.82f, 0.93f, 0.91f, 0.96f);
             title.fontStyle = FontStyle.Bold;
+            waveStatusText = CreateText("Encounter_Status", root.transform, "RIFT HUNT  •  WAVE I", 18,
+                new Vector2(0.5f, 1f), new Vector2(0f, -72f), new Vector2(820f, 34f), TextAnchor.MiddleCenter);
+            waveStatusText.color = new Color(0.55f, 0.86f, 0.94f, 0.96f);
+            waveStatusText.fontStyle = FontStyle.Bold;
         }
 
 
