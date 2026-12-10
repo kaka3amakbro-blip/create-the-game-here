@@ -29,7 +29,7 @@ NEW_PLAYER = """\t\tvar cleanup_timer := get_tree().create_timer(particles.lifet
 \t\tcleanup_timer.timeout.connect(Callable(self, "_free_particle_if_valid").bind(particles))
 """
 
-PLAYER_HELPER_ANCHOR = "func _spawn_transformation_light(form: int) -> void:\\n"
+PLAYER_HELPER_ANCHOR = "func _spawn_transformation_light(form: int) -> void:\n"
 PLAYER_HELPER = """func _free_particle_if_valid(node: Node) -> void:
 \tif is_instance_valid(node):
 \t\tnode.queue_free()
@@ -54,7 +54,7 @@ def main() -> None:
     if PLAYER_HELPER not in player:
         if player.count("func _spawn_transformation_light(form: int) -> void:") != 1:
             raise SystemExit("Could not find the unique player helper insertion point.")
-        player = player.replace("func _spawn_transformation_light(form: int) -> void:\\n", PLAYER_HELPER + "func _spawn_transformation_light(form: int) -> void:\\n", 1)
+        player = player.replace("func _spawn_transformation_light(form: int) -> void:\n", PLAYER_HELPER + "func _spawn_transformation_light(form: int) -> void:\n", 1)
     PLAYER.write_text(player, encoding="utf-8")
     print("DEFERRED_LAMBDA_CLEANUP_USES_OWNER_BOUND_CALLABLES")
 
