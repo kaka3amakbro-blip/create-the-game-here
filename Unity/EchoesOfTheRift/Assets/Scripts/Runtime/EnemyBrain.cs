@@ -190,6 +190,21 @@ namespace EchoesOfTheRift
             }
             else if (state == BrainState.Telegraph)
             {
+                if (currentAttackIsShockwave && warningRing != null)
+                {
+                    float pulse = 1f + Mathf.Sin(Time.time * 11f) * 0.035f;
+                    warningRing.transform.localScale = new Vector3(
+                        bossShockwaveRadius * 2f * pulse, 0.012f,
+                        bossShockwaveRadius * 2f * pulse);
+                    if (warningRingMaterial != null)
+                    {
+                        float warningPulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 11f);
+                        warningRingMaterial.color = Color.Lerp(
+                            new Color(0.68f, 0.035f, 0.01f, 0.86f),
+                            new Color(1f, 0.22f, 0.045f, 0.98f), warningPulse);
+                    }
+                }
+
                 stateTimer -= Time.deltaTime;
                 if (stateTimer <= 0f)
                 {
