@@ -280,6 +280,14 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("Mathf.MoveTowards(damageVignetteAlpha", hud)
         self.assertIn("damageRatio", hud)
         self.assertIn("TextureFormat.RGBA32", hud)
+        combat = self.read("Assets/Scripts/Runtime/HeroCombatController.cs")
+        editor = self.read("Assets/Editor/AndroidBuild.cs")
+        self.assertIn("combat.ReceiveHitReaction()", health)
+        self.assertIn("&& !combat.IsBlocking", health)
+        self.assertIn("public void ReceiveHitReaction()", combat)
+        self.assertIn('CrossFadeInFixedTime("Hit"', combat)
+        self.assertIn("Time.time + 0.36f", combat)
+        self.assertIn('AddActionState(machine, locomotion, "Hit", combatClips["Hit_Knockback"])', editor)
 
     def test_git_blob_hash_implementation(self):
         data = b"test-data"
