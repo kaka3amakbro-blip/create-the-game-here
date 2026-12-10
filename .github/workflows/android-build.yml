@@ -419,6 +419,31 @@ jobs:
           timeout 90s godot --headless --path . --script ci/production_hero_smoke.gd 2>&1 | tee production-hero-smoke.log
           grep -q 'PRODUCTION_HERO_RUNTIME_SMOKE_OK' production-hero-smoke.log
 
+      - name: Diagnose MobileHUD GDScript parse failure
+        shell: bash
+        run: |
+          set -u
+          export PATH="$HOME/.local/bin:$PATH"
+          nl -ba scripts/ui/mobile_hud.gd > mobile-hud-source.txt
+          cat > ci/mobile_hud_parse_probe.gd <<'GDS'
+          extends SceneTree
+          func _initialize() -> void:
+              print("MOBILE_HUD_PARSE_PROBE_BEGIN")
+              var hud_script = load("res://scripts/ui/mobile_hud.gd")
+              if hud_script == null:
+                  push_error("MOBILE_HUD_LOAD_RETURNED_NULL")
+                  quit(2)
+                  return
+              print("MOBILE_HUD_PARSE_PROBE_OK: ", hud_script.get_global_name())
+              quit(0)
+          GDS
+          set +e
+          timeout 30s godot --headless --path . --script ci/mobile_hud_parse_probe.gd 2>&1 | tee mobile-hud-parse.log
+          status=${PIPESTATUS[0]}
+          set -e
+          echo "MOBILE_HUD_PROBE_EXIT=$status"
+          exit 0
+
       - name: Run production nature batching and collision smoke test
         shell: bash
         run: |
@@ -482,6 +507,8 @@ jobs:
             production-nature-probe.log
             production-nature-smoke.log
             production-hero-smoke.log
+            mobile-hud-parse.log
+            mobile-hud-source.txt
             docs/phase-status.md
             docs/complete-master-game-prompt.txt
           if-no-files-found: warn
