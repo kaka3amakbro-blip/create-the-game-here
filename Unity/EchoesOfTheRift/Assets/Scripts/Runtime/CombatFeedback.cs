@@ -94,7 +94,7 @@ namespace EchoesOfTheRift
             if (targetCamera == null) targetCamera = Camera.main;
             if (targetCamera != null)
                 transform.rotation = Quaternion.LookRotation(
-                    transform.position - targetCamera.transform.position, targetCamera.transform.up);
+                    targetCamera.transform.position - transform.position, targetCamera.transform.up);
 
             Color color = label.color;
             color.a = Mathf.Clamp01(lifetime / Mathf.Max(0.01f, startLifetime * 0.35f));
