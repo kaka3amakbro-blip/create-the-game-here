@@ -185,10 +185,10 @@ def main() -> None:
         raise SystemExit("Could not find the start of the SceneTree smoke test and its main-scene anchor.")
     smoke_lines[function_index + 1:main_scene_index] = locale_setup.rstrip("\n").splitlines()
     smoke = "\n".join(smoke_lines) + "\n"
-    smoke = smoke.replace("GameLocale.set_left_handed_controls(false)", 'locale.call("set_left_handed_controls", false)')
-    smoke = smoke.replace("GameLocale.set_left_handed_controls(true)", 'locale.call("set_left_handed_controls", true)')
-    smoke = smoke.replace("GameLocale.set_touch_control_scale(1.0)", 'locale.call("set_touch_control_scale", 1.0)')
-    smoke = smoke.replace("GameLocale.set_touch_control_scale(1.15)", 'locale.call("set_touch_control_scale", 1.15)')
+    smoke = smoke.replace("locale.call("set_left_handed_controls", false)", 'locale.call("set_left_handed_controls", false)')
+    smoke = smoke.replace("locale.call("set_left_handed_controls", true)", 'locale.call("set_left_handed_controls", true)')
+    smoke = smoke.replace("locale.call("set_touch_control_scale", 1.0)", 'locale.call("set_touch_control_scale", 1.0)')
+    smoke = smoke.replace("locale.call("set_touch_control_scale", 1.15)", 'locale.call("set_touch_control_scale", 1.15)')
     smoke_path.write_text(smoke, encoding="utf-8")
     menu_anchor = '\tprint("MENU_COMPOSITION_SMOKE_OK: animated premium menu card, full 3D hero showcase, portal diorama and twenty-bone hero rig.")\n'
     menu_assertions = '''\tmenu_instance.call("_open_settings")
@@ -209,8 +209,8 @@ def main() -> None:
 \t\tmenu_instance.queue_free()
 \t\tquit(1)
 \t\treturn
-\tGameLocale.set_left_handed_controls(false)
-\tGameLocale.set_touch_control_scale(1.0)
+\tlocale.call("set_left_handed_controls", false)
+\tlocale.call("set_touch_control_scale", 1.0)
 \tprint("MOBILE_ACCESSIBILITY_SETTINGS_SMOKE_OK: persisted left-handed layout and adjustable touch controls.")
 '''
     smoke = replace_once(smoke_path, smoke, menu_anchor, menu_anchor + menu_assertions, "menu settings smoke assertions")
@@ -243,8 +243,8 @@ def main() -> None:
 \t\treturn
 \talternate_hud.queue_free()
 \tawait process_frame
-\tGameLocale.set_left_handed_controls(false)
-\tGameLocale.set_touch_control_scale(1.0)
+\tlocale.call("set_left_handed_controls", false)
+\tlocale.call("set_touch_control_scale", 1.0)
 \tprint("MOBILE_TOUCH_LAYOUT_RUNTIME_SMOKE_OK: right-handed and left-handed physical sides plus scaled controls.")
 '''
     smoke = replace_once(smoke_path, smoke, hud_anchor, hud_anchor + hud_assertions, "world touch layout runtime assertions")
