@@ -103,6 +103,38 @@ def fetch(url: str, destination: Path, expected_sha256: str | None = None) -> by
     raise RuntimeError("Download failed: " + url + ": " + str(last_error))
 
 
+
+def post_json_with_retry(request: urllib.request.Request, attempts: int = 6) -> dict:
+    """Retry rate limits and transient server errors from the UAL2 metadata endpoint."""
+    last_error = None
+    for attempt in range(attempts):
+        try:
+            with urllib.request.urlopen(request, timeout=90) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            last_error = exc
+            retryable = exc.code == 429 or 500 <= exc.code < 600
+            if not retryable or attempt == attempts - 1:
+                raise
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            try:
+                delay = float(retry_after) if retry_after else min(32.0, 2.0 ** (attempt + 1))
+            except ValueError:
+                delay = min(32.0, 2.0 ** (attempt + 1))
+            print("UAL2_METADATA_RETRY status=" + str(exc.code)
+                  + " attempt=" + str(attempt + 1) + " wait=" + str(delay) + "s")
+            time.sleep(delay)
+        except urllib.error.URLError as exc:
+            last_error = exc
+            if attempt == attempts - 1:
+                raise
+            delay = min(32.0, 2.0 ** (attempt + 1))
+            print("UAL2_METADATA_RETRY network attempt=" + str(attempt + 1)
+                  + " wait=" + str(delay) + "s")
+            time.sleep(delay)
+    raise RuntimeError("UAL2 metadata endpoint failed after retries: " + str(last_error))
+
+
 def git_blob_sha1(data: bytes) -> str:
     return hashlib.sha1(("blob " + str(len(data)) + "\0").encode("ascii") + data).hexdigest()
 
@@ -127,8 +159,7 @@ def main() -> None:
         "Content-Type": "application/x-www-form-urlencoded",
         "User-Agent": "EchoesOfTheRift-AssetPipeline/1.0"
     })
-    with urllib.request.urlopen(request, timeout=90) as response:
-        payload = json.loads(response.read().decode("utf-8"))
+    payload = post_json_with_retry(request)
     if not payload.get("url"):
         raise RuntimeError("Quaternius UAL2 endpoint returned no download URL.")
     archive_path = ROOT / "Temp" / "ual2-standard.zip"
