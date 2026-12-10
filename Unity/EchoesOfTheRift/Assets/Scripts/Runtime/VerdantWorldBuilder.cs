@@ -31,6 +31,15 @@ namespace EchoesOfTheRift
             RenderSettings.fogDensity = 0.0035f;
         }
 
+        public static float SampleHeight(float px, float pz)
+        {
+            float broad = Mathf.PerlinNoise((px + 250f) * 0.018f, (pz + 100f) * 0.018f);
+            float detail = Mathf.PerlinNoise((px + 800f) * 0.065f, (pz + 320f) * 0.065f);
+            float height = Mathf.Pow(broad, 1.8f) * 4.5f + detail * 0.28f;
+            float pathCut = Mathf.Abs(px - Mathf.Sin(pz * 0.035f) * 5f);
+            return Mathf.Lerp(height, 0.2f, Mathf.InverseLerp(7f, 2f, pathCut) * 0.7f);
+        }
+
         private void BuildTerrain()
         {
             const int size = 100;
@@ -120,7 +129,9 @@ namespace EchoesOfTheRift
             {
                 float angle = (float)random.NextDouble() * Mathf.PI * 2f;
                 float radius = Mathf.Lerp(minRadius, maxRadius, (float)random.NextDouble());
-                Vector3 position = new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
+                float x = Mathf.Cos(angle) * radius;
+                float z = Mathf.Sin(angle) * radius;
+                Vector3 position = new Vector3(x, SampleHeight(x, z), z);
                 if (Mathf.Abs(position.x - Mathf.Sin(position.z * 0.035f) * 5f) < 6.5f) continue;
                 if (Mathf.Abs(position.x - 13f) < 7f) continue;
                 var prefab = prefabs[random.Next(prefabs.Count)];
@@ -134,7 +145,7 @@ namespace EchoesOfTheRift
         {
             var root = new GameObject("Whispering_Grove_Shrine");
             root.transform.SetParent(transform, false);
-            root.transform.position = new Vector3(-8f, 0f, 12f);
+            root.transform.position = new Vector3(-8f, SampleHeight(-8f, 12f), 12f);
             var plinth = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             plinth.transform.SetParent(root.transform, false);
             plinth.transform.localPosition = new Vector3(0f, 0.75f, 0f);
