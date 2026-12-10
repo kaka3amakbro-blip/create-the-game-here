@@ -69,8 +69,11 @@ namespace EchoesOfTheRift.Editor
 
         private static void PrepareProject()
         {
-            if (!Application.unityVersion.StartsWith("6000.7.", StringComparison.Ordinal))
-                throw new BuildFailedException("Pinned Unity version is 6000.7.x. Current editor: " + Application.unityVersion);
+            const string expectedEditorVersion = "6000.7.0f1";
+            if (!string.Equals(Application.unityVersion, expectedEditorVersion, StringComparison.Ordinal))
+                throw new BuildFailedException("This cloud build is pinned to Unity " + expectedEditorVersion
+                    + ". Refusing Beta, preview, older, or unreviewed patch editors. Current editor: "
+                    + Application.unityVersion);
 
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             ConfigureProject();
