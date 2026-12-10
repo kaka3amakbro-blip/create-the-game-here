@@ -40,6 +40,12 @@ namespace EchoesOfTheRift
                 LockNearest();
                 return;
             }
+
+            if (GetCandidates().Count <= 1)
+            {
+                Unlock();
+                return;
+            }
             CycleTarget();
         }
 
