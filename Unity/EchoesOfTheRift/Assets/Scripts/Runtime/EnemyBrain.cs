@@ -86,7 +86,16 @@ namespace EchoesOfTheRift
                     if (distance < 2.6f)
                     {
                         var playerHealth = target.GetComponent<HeroHealth>();
-                        if (playerHealth != null) playerHealth.TakeDamage(18f);
+                        var playerCombat = target.GetComponent<HeroCombatController>();
+                        Vector3 attackDirection = (transform.position - target.position).normalized;
+                        bool frontalBlock = playerCombat != null && playerCombat.IsBlocking
+                            && Vector3.Dot(target.forward, attackDirection) > 0.15f;
+                        if (playerHealth != null)
+                        {
+                            playerHealth.TakeDamage(frontalBlock ? 4.5f : 18f);
+                            if (frontalBlock)
+                                Debug.Log("RIFT_STALKER_ATTACK_BLOCKED: damage reduced by 75 percent.");
+                        }
                     }
                 }
             }
@@ -149,7 +158,7 @@ namespace EchoesOfTheRift
             ShowWarning(false);
             animator?.CrossFadeInFixedTime("Hit", 0.045f);
             if (impactDirection.sqrMagnitude > 0.001f)
-                transform.position += impactDirection.normalized * 0.16f;
+                controller.Move(impactDirection.normalized * 0.16f);
         }
     }
 }
