@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
+using System.Collections.Generic;
 
 namespace EchoesOfTheRift
 {
@@ -75,9 +77,25 @@ namespace EchoesOfTheRift
 
             if (Touchscreen.current == null) return;
             var touches = Touchscreen.current.touches;
-            if (touches.Count >= 2 && touches[0].press.isPressed && touches[1].press.isPressed)
+            var lookTouches = new List<TouchControl>(2);
+            foreach (var touch in touches)
             {
-                float current = Vector2.Distance(touches[0].position.ReadValue(), touches[1].position.ReadValue());
+                if (!touch.press.isPressed) continue;
+                Vector2 position = touch.position.ReadValue();
+                if (position.x < Screen.width * 0.36f) continue;
+
+                int pointerId = touch.touchId.ReadValue();
+                if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(pointerId))
+                    continue;
+
+                lookTouches.Add(touch);
+            }
+
+            if (lookTouches.Count >= 2)
+            {
+                float current = Vector2.Distance(
+                    lookTouches[0].position.ReadValue(),
+                    lookTouches[1].position.ReadValue());
                 if (pinchDistance > 0f)
                     distance = Mathf.Clamp(distance + (pinchDistance - current) * 0.008f, minDistance, maxDistance);
                 pinchDistance = current;
@@ -86,11 +104,10 @@ namespace EchoesOfTheRift
             }
             pinchDistance = 0f;
 
-            foreach (var touch in touches)
+            if (lookTouches.Count == 1)
             {
-                if (!touch.press.isPressed) continue;
+                var touch = lookTouches[0];
                 Vector2 position = touch.position.ReadValue();
-                if (position.x < Screen.width * 0.36f) continue;
                 if (touch.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Began)
                 {
                     previousPointer = position;
