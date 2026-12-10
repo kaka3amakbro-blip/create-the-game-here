@@ -76,7 +76,7 @@ namespace EchoesOfTheRift
 
             while (ReviveTimeRemaining > 0f)
             {
-                ReviveTimeRemaining = Mathf.Max(0f, ReviveTimeRemaining - Time.unscaledDeltaTime);
+                ReviveTimeRemaining = Mathf.Max(0f, ReviveTimeRemaining - Time.deltaTime);
                 yield return null;
             }
 
