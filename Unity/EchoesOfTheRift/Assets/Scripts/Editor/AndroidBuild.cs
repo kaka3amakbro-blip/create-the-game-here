@@ -27,15 +27,7 @@ namespace EchoesOfTheRift.Editor
         [MenuItem("Echoes of the Rift/Validate and Build Android APK")]
         public static void BuildDebug()
         {
-            if (!Application.unityVersion.StartsWith("6000.7.", StringComparison.Ordinal))
-                throw new BuildFailedException("Pinned Unity version is 6000.7.x. Current editor: " + Application.unityVersion);
-
-            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            ConfigureProject();
-            ValidatePackagesAndAssets();
-            BuildHeroPrefab();
-            BuildNaturePrefabs();
-            BuildStartupScene();
+            PrepareProject();
 
             Directory.CreateDirectory("build");
             string output = Path.GetFullPath("build/echoes-of-the-rift-unity.apk");
@@ -54,6 +46,27 @@ namespace EchoesOfTheRift.Editor
             Debug.Log("ECHOES_UNITY_ANDROID_APK_OK path=" + output
                 + " size=" + new FileInfo(output).Length
                 + " result=" + report.summary.result);
+        }
+
+        // Configure this method as Unity Build Automation's Pre-export Method.
+        // It prepares the scene and verified imported assets before UBA builds the Player.
+        public static void PrepareForCloudBuild()
+        {
+            PrepareProject();
+            Debug.Log("ECHOES_UNITY_CLOUD_PREEXPORT_READY: all verified assets and the Android startup scene are prepared.");
+        }
+
+        private static void PrepareProject()
+        {
+            if (!Application.unityVersion.StartsWith("6000.7.", StringComparison.Ordinal))
+                throw new BuildFailedException("Pinned Unity version is 6000.7.x. Current editor: " + Application.unityVersion);
+
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            ConfigureProject();
+            ValidatePackagesAndAssets();
+            BuildHeroPrefab();
+            BuildNaturePrefabs();
+            BuildStartupScene();
         }
 
         private static void ConfigureProject()
