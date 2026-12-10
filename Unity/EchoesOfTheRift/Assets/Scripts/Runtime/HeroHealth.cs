@@ -13,6 +13,8 @@ namespace EchoesOfTheRift
         public float MaximumHealth => maximumHealth;
         public bool IsDefeated { get; private set; }
         public float ReviveTimeRemaining { get; private set; }
+        public int DamagePulse { get; private set; }
+        public float LastDamageAmount { get; private set; }
 
         private Vector3 checkpointPosition;
         private Quaternion checkpointRotation;
@@ -48,6 +50,9 @@ namespace EchoesOfTheRift
         public void TakeDamage(float amount)
         {
             if (IsDefeated || amount <= 0f) return;
+            LastDamageAmount = amount;
+            DamagePulse++;
+            motor?.CameraRig?.AddImpactImpulse(0.105f, 0.19f);
             CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
             if (CurrentHealth <= 0f)
             {
