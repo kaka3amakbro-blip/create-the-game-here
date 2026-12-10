@@ -335,7 +335,9 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn('grep -qx "m_EditorVersion: $EXPECTED_EDITOR_VERSION"', hook)
         self.assertIn("Refusing an unexpected project editor version", hook)
         editor = self.read("Assets/Editor/AndroidBuild.cs")
-        self.assertIn('Application.unityVersion.StartsWith("6000.7."', editor)
+        self.assertIn('const string expectedEditorVersion = "6000.7.0f1"', editor)
+        self.assertIn("string.Equals(Application.unityVersion, expectedEditorVersion", editor)
+        self.assertIn("Refusing Beta, preview, older, or unreviewed patch editors", editor)
 
     def test_csharp_syntax_parser_is_installed_and_run_in_ci(self):
         workflow = self.read("../../.github/workflows/unity-source-validation.yml")
