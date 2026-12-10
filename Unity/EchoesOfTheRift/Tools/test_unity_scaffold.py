@@ -196,12 +196,15 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("distance <= bossShockwaveRadius", enemy)
         self.assertIn("attackDamage * 1.22f", enemy)
         self.assertIn("playerCombat?.RewardPerfectDodge()", enemy)
-        self.assertIn("bossShockwaveRadius * 2f", enemy)
+        self.assertIn("LineRenderer", enemy)
+        self.assertIn("LineAlignment.View", enemy)
+        self.assertIn("warningRingRenderer.positionCount = 96", enemy)
+        self.assertIn("bossShockwaveRadius * pulse", enemy)
         self.assertIn("Mathf.Sin(Time.time * 11f)", enemy)
-        self.assertIn("float warningPulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 11f)", enemy)
-        self.assertIn("warningRingMaterial.color = new Color(1f, 0.10f, 0.035f, 0.92f)", enemy)
-        self.assertIn("warningRingMaterial.color = archetype == EnemyArchetype.RiftBrute", enemy)
+        self.assertIn("warningRingRenderer.startColor = warningColor", enemy)
+        self.assertIn("warningRingRenderer.endColor = warningColor", enemy)
         self.assertIn("private void OnDestroy()", enemy)
+        self.assertNotIn("CreatePrimitive(PrimitiveType.Cylinder)", enemy)
 
     def test_player_defeat_returns_to_checkpoint_and_blocks_damage_during_recall(self):
         health = self.read("Assets/Scripts/Runtime/HeroHealth.cs")
@@ -311,6 +314,35 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("&& !hitStunned", motor)
         self.assertIn("acceleration * 3f", motor)
         self.assertIn('AddActionState(machine, locomotion, "Hit", combatClips["Hit_Knockback"])', editor)
+
+    def test_android_uba_cloud_preexport_forces_arm64_apk(self):
+        editor = self.read("Assets/Editor/AndroidBuild.cs")
+        self.assertIn("EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android", editor)
+        self.assertIn("EditorUserBuildSettings.buildAppBundle = false", editor)
+        self.assertIn("EditorUserBuildSettings.exportAsGoogleAndroidProject = false", editor)
+        self.assertIn("PlayerSettings.Android.targetArchitectures != AndroidArchitecture.ARM64", editor)
+        self.assertIn("PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64", editor)
+        self.assertIn("PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP)", editor)
+        self.assertIn('PlayerSettings.bundleVersion = "0.1.0"', editor)
+        self.assertIn("PlayerSettings.Android.bundleVersionCode = 1", editor)
+        self.assertIn("PlayerSettings.Android.startInFullscreen = true", editor)
+
+    def test_uba_prebuild_refuses_an_unexpected_editor_version(self):
+        hook = self.read("Tools/uba_prebuild.sh")
+        self.assertIn('EXPECTED_EDITOR_VERSION="6000.7.0f1"', hook)
+        self.assertIn('grep -qx "m_EditorVersion: $EXPECTED_EDITOR_VERSION"', hook)
+        self.assertIn("Refusing an unexpected project editor version", hook)
+        editor = self.read("Assets/Editor/AndroidBuild.cs")
+        self.assertIn('Application.unityVersion.StartsWith("6000.7."', editor)
+
+    def test_csharp_syntax_parser_is_installed_and_run_in_ci(self):
+        workflow = self.read("../../.github/workflows/unity-source-validation.yml")
+        validator = self.read("Tools/validate_csharp_syntax.py")
+        self.assertIn("tree-sitter==0.27.0", workflow)
+        self.assertIn("tree-sitter-c-sharp==0.24.0", workflow)
+        self.assertIn("validate_csharp_syntax.py", workflow)
+        self.assertIn("tree_sitter_c_sharp.language()", validator)
+        self.assertIn("node.type == \"ERROR\" or node.is_missing", validator)
 
     def test_git_blob_hash_implementation(self):
         data = b"test-data"
