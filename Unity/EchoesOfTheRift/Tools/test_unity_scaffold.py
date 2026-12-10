@@ -268,6 +268,19 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn('"LOW STAMINA  "', hud)
         self.assertIn("RIFT ENERGY", hud)
 
+    def test_player_damage_feedback_uses_a_nonblocking_fading_vignette(self):
+        health = self.read("Assets/Scripts/Runtime/HeroHealth.cs")
+        hud = self.read("Assets/Scripts/Runtime/MobileHUD.cs")
+        self.assertIn("public int DamagePulse", health)
+        self.assertIn("LastDamageAmount = amount", health)
+        self.assertIn("motor?.CameraRig?.AddImpactImpulse", health)
+        self.assertIn("BuildDamageVignette(root.transform)", hud)
+        self.assertIn("GetDamageVignetteSprite()", hud)
+        self.assertIn("damageVignette.raycastTarget = false", hud)
+        self.assertIn("Mathf.MoveTowards(damageVignetteAlpha", hud)
+        self.assertIn("damageRatio", hud)
+        self.assertIn("TextureFormat.RGBA32", hud)
+
     def test_git_blob_hash_implementation(self):
         data = b"test-data"
         expected = hashlib.sha1(b"blob 9\0" + data).hexdigest()
