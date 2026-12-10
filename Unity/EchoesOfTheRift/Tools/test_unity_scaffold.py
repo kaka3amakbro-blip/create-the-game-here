@@ -192,6 +192,9 @@ class UnityScaffoldTests(unittest.TestCase):
         hud = self.read("Assets/Scripts/Runtime/MobileHUD.cs")
         self.assertIn("ReviveAtCheckpoint", health)
         self.assertIn("SetPositionAndRotation(checkpointPosition", health)
+        self.assertIn("ResolveReferences", health)
+        self.assertLess(bootstrap.index('heroRoot.AddComponent<TargetLockController>()'),
+                        bootstrap.index('heroRoot.AddComponent<HeroHealth>()'))
         self.assertIn("Time.unscaledDeltaTime", health)
         self.assertIn("IsDefeated || amount <= 0f", health)
         self.assertIn("!playerHealth.IsDefeated", enemy)
