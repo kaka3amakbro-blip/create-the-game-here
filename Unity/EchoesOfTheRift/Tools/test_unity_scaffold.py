@@ -29,6 +29,7 @@ class UnityScaffoldTests(unittest.TestCase):
     def test_touch_layout_and_gameplay_components_exist(self):
         for path in (
             "Assets/Scripts/Runtime/ThirdPersonMotor.cs",
+            "Assets/Scripts/Runtime/HoldSprintButton.cs",
             "Assets/Scripts/Runtime/OrbitCameraRig.cs",
             "Assets/Scripts/Runtime/HeroCombatController.cs",
             "Assets/Scripts/Runtime/EnemyBrain.cs",
@@ -39,6 +40,7 @@ class UnityScaffoldTests(unittest.TestCase):
             self.assertTrue((ROOT / path).is_file(), path)
         hud = self.read("Assets/Scripts/Runtime/MobileHUD.cs")
         self.assertIn('"Movement_Stick"', hud)
+        self.assertIn('"Sprint_Button"', hud)
         self.assertIn('"Light"', hud)
         self.assertIn('"Heavy"', hud)
         self.assertIn('"Block_Button"', hud)
