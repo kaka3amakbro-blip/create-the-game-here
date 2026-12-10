@@ -191,6 +191,8 @@ class UnityScaffoldTests(unittest.TestCase):
         motor = self.read("Assets/Scripts/Runtime/ThirdPersonMotor.cs")
         combat = self.read("Assets/Scripts/Runtime/HeroCombatController.cs")
         hud = self.read("Assets/Scripts/Runtime/MobileHUD.cs")
+        bootstrap = self.read("Assets/Scripts/Runtime/GameBootstrap.cs")
+        lock = self.read("Assets/Scripts/Runtime/TargetLockController.cs")
         self.assertIn("ReviveAtCheckpoint", health)
         self.assertIn("SetPositionAndRotation(checkpointPosition", health)
         self.assertIn("ResolveReferences", health)
