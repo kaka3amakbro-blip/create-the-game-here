@@ -21,6 +21,7 @@ namespace EchoesOfTheRift
         private bool actionActive;
         private bool hitApplied;
         private float pendingDamage;
+        public bool IsBlocking { get; private set; }
 
         private void Awake()
         {
@@ -30,6 +31,12 @@ namespace EchoesOfTheRift
 
         private void Update()
         {
+            if (IsBlocking && !actionActive && animator != null)
+            {
+                AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+                if (!state.IsName("Sword_Block") || state.normalizedTime >= 0.96f)
+                    animator.CrossFadeInFixedTime("Sword_Block", 0.08f);
+            }
             if (!actionActive) return;
             if (!hitApplied && Time.time >= hitOpensAt && Time.time <= hitClosesAt) ApplyWeaponHit();
             if (Time.time < actionEndsAt) return;
@@ -50,6 +57,7 @@ namespace EchoesOfTheRift
 
         public void LightAttack()
         {
+            if (IsBlocking) SetBlocking(false);
             if (Time.time < nextAttackAt) return;
             if (actionActive)
             {
@@ -62,6 +70,7 @@ namespace EchoesOfTheRift
 
         public void HeavyAttack()
         {
+            if (IsBlocking) SetBlocking(false);
             if (actionActive || Time.time < nextAttackAt) return;
             comboIndex = 0;
             StartAction("Sword_Heavy", 0.92f, 0.28f, 0.55f, heavyDamage, 1.25f);
@@ -69,6 +78,7 @@ namespace EchoesOfTheRift
 
         public void Dodge()
         {
+            if (IsBlocking) SetBlocking(false);
             if (actionActive) return;
             comboIndex = 0;
             actionActive = true;
@@ -86,16 +96,46 @@ namespace EchoesOfTheRift
             while (elapsed < duration)
             {
                 float step = Mathf.Min(Time.deltaTime, duration - elapsed);
-                transform.position += transform.forward * (5.2f * step);
+                motor?.MoveDodge(transform.forward * (5.2f * step));
                 elapsed += step;
                 yield return null;
             }
         }
 
+
+        public void SetBlocking(bool value)
+        {
+            if (value)
+            {
+                if (actionActive) return;
+                IsBlocking = true;
+                EnemyBrain nearest = null;
+                float bestDistance = 8f;
+                foreach (var enemy in FindObjectsOfType<EnemyBrain>())
+                {
+                    if (enemy == null || enemy.IsDead) continue;
+                    float distance = (enemy.transform.position - transform.position).sqrMagnitude;
+                    if (distance < bestDistance * bestDistance)
+                    {
+                        bestDistance = Mathf.Sqrt(distance);
+                        nearest = enemy;
+                    }
+                }
+                if (nearest != null) motor?.FaceTarget(nearest.transform.position);
+                motor?.SetBlocking(true);
+                animator?.CrossFadeInFixedTime("Sword_Block", 0.08f);
+            }
+            else if (IsBlocking)
+            {
+                IsBlocking = false;
+                motor?.SetBlocking(false);
+                animator?.CrossFadeInFixedTime("Locomotion", 0.1f);
+            }
+        }
+
         public void Block()
         {
-            if (actionActive) return;
-            animator?.CrossFadeInFixedTime("Sword_Block", 0.08f);
+            SetBlocking(!IsBlocking);
         }
 
         private void StartLightCombo(int step)
@@ -117,7 +157,7 @@ namespace EchoesOfTheRift
             pendingDamage = damage;
             animator?.CrossFadeInFixedTime(state, 0.055f);
             motor?.BeginAction(true, false, duration);
-            transform.position += transform.forward * lunge * 0.12f;
+            motor?.MoveDodge(transform.forward * lunge * 0.12f);
         }
 
         private void ApplyWeaponHit()
