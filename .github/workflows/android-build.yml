@@ -243,6 +243,7 @@ jobs:
           python3 patches/production_forest_asset_integration.py
           python3 patches/advanced_melee_windows.py
           python3 patches/world_map_fast_travel.py
+          python3 patches/ensure_world_map_panel_build.py
           python3 patches/game_quality_manager.py
           python3 patches/runtime_feature_smoke.py
           python3 patches/weapon_specific_combo_styles.py
