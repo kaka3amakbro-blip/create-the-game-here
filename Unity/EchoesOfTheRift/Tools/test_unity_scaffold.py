@@ -166,6 +166,9 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("SpawnEnemy(heroPrefab", bootstrap)
         self.assertIn("EnemyArchetype.RiftRavager", bootstrap)
         self.assertIn("EnemyArchetype.RiftBrute", bootstrap)
+        self.assertIn("new Vector3(2.1f, 0f, 9.0f)", bootstrap)
+        self.assertIn("new Vector3(-4.6f, 0f, 13.2f)", bootstrap)
+        self.assertIn("new Vector3(5.0f, 0f, 17.0f)", bootstrap)
         self.assertIn("enemy.DisplayName", hud)
 
     def test_git_blob_hash_implementation(self):
