@@ -50,6 +50,16 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("1e8806a1263124a5985ccaed095b129a3435ff2d", source)
         self.assertIn("aa02a4e6d8337a0604d2da131bcbbeb1f01badf0", source)
 
+    def test_uba_cloud_build_does_not_require_a_local_personal_license(self):
+        readme = self.read("README.md")
+        hook = self.read("Tools/uba_prebuild.sh")
+        editor = self.read("Assets/Scripts/Editor/AndroidBuild.cs")
+        self.assertIn("Windows 11 24H2", readme)
+        self.assertIn("PrepareForCloudBuild", readme)
+        self.assertIn("prepare_unity_assets.py", hook)
+        self.assertIn("PrepareForCloudBuild", editor)
+        self.assertIn("AssetDatabase.Refresh", editor)
+
     def test_git_blob_hash_implementation(self):
         data = b"test-data"
         expected = hashlib.sha1(b"blob 9\0" + data).hexdigest()
