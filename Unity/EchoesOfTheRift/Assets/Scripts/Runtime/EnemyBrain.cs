@@ -197,7 +197,7 @@ namespace EchoesOfTheRift
                             && Vector3.Dot(target.forward, attackDirection) > 0.15f;
                         bool dodged = playerCombat != null && playerCombat.IsInvulnerable;
 
-                        if (playerHealth != null && !dodged)
+                        if (playerHealth != null && !playerHealth.IsDefeated && !dodged)
                         {
                             float damage = frontalBlock ? attackDamage * 0.25f : attackDamage;
                             playerHealth.TakeDamage(damage);
