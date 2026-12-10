@@ -92,11 +92,17 @@ namespace EchoesOfTheRift
                         Vector3 attackDirection = (transform.position - target.position).normalized;
                         bool frontalBlock = playerCombat != null && playerCombat.IsBlocking
                             && Vector3.Dot(target.forward, attackDirection) > 0.15f;
-                        if (playerHealth != null)
+                        var playerCombat = target.GetComponent<HeroCombatController>();
+                        bool dodged = playerCombat != null && playerCombat.IsInvulnerable;
+                        if (playerHealth != null && !dodged)
                         {
                             playerHealth.TakeDamage(frontalBlock ? 4.5f : 18f);
                             if (frontalBlock)
                                 Debug.Log("RIFT_STALKER_ATTACK_BLOCKED: damage reduced by 75 percent.");
+                        }
+                        else if (dodged)
+                        {
+                            Debug.Log("RIFT_STALKER_ATTACK_DODGED: the player avoided the strike with invulnerability frames.");
                         }
                     }
                 }
@@ -143,9 +149,9 @@ namespace EchoesOfTheRift
             if (warningRing != null) warningRing.SetActive(visible);
         }
 
-        public void TakeDamage(float amount, Vector3 impactDirection)
+        public void TakeDamage(float amount, Vector3 impactDirection, bool heavy = false)
         {
-            if (IsDead || state == BrainState.Stagger) return;
+            if (IsDead) return;
             health -= Mathf.Max(0f, amount);
             if (health <= 0f)
             {
@@ -156,11 +162,12 @@ namespace EchoesOfTheRift
                 return;
             }
             state = BrainState.Stagger;
-            stateTimer = 0.48f;
+            stateTimer = heavy ? 0.68f : 0.42f;
+            attackCooldown = Mathf.Max(attackCooldown, stateTimer + 0.3f);
             ShowWarning(false);
-            animator?.CrossFadeInFixedTime("Hit", 0.045f);
-            if (impactDirection.sqrMagnitude > 0.001f)
-                controller.Move(impactDirection.normalized * 0.16f);
+            animator?.CrossFadeInFixedTime("Hit", 0.04f);
+            if (impactDirection.sqrMagnitude > 0.001f && controller.enabled)
+                controller.Move(impactDirection.normalized * (heavy ? 0.42f : 0.18f));
         }
     }
 }
