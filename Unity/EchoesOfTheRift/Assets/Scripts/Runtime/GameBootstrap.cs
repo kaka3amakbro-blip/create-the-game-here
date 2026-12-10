@@ -42,9 +42,10 @@ namespace EchoesOfTheRift
             var animator = model.GetComponent<Animator>();
             if (animator == null) animator = model.AddComponent<Animator>();
             animator.applyRootMotion = false;
-            ProceduralSword.AttachToHand(FindDeepChild(model.transform, "hand_r"));
+            Transform heroSword = ProceduralSword.AttachToHand(FindDeepChild(model.transform, "hand_r"));
 
             var cameraObject = new GameObject("Third_Person_Camera");
+            cameraObject.tag = "MainCamera";
             var camera = cameraObject.AddComponent<Camera>();
             camera.fieldOfView = 58f; camera.nearClipPlane = 0.08f; camera.farClipPlane = 260f;
             cameraObject.AddComponent<AudioListener>();
@@ -54,6 +55,7 @@ namespace EchoesOfTheRift
             var motor = heroRoot.AddComponent<ThirdPersonMotor>();
             motor.Initialize(model.transform, animator, cameraRig, null);
             var combat = heroRoot.AddComponent<HeroCombatController>();
+            combat.Initialize(heroSword);
             heroRoot.AddComponent<HeroHealth>();
             var transformation = heroRoot.AddComponent<TransformationController>();
 
