@@ -27,6 +27,7 @@ The runtime slice contains:
 - A first Verdant Reach world slice using pinned Quaternius Standard glTF nature assets.
 - Three opening enemy archetypes—Stalker, fast Ravager and heavy Brute—with different health, movement speed, attack timing, attack reach, damage and resistance.
 - A three-wave encounter: the opening pack, a second escalation wave, then a Rift Champion boss supported by two Ravagers. The HUD announces intermission and victory after the boss falls.
+- Checkpoint recall after defeat, with temporary combat lockout, health restoration and a pause menu that can resume, restart the encounter or exit.
 
 ## Reproducible asset pipeline
 
