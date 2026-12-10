@@ -23,6 +23,10 @@ namespace EchoesOfTheRift
         private Image enemyHealthFill;
         private Image energyFill;
         private Image staminaFill;
+        private Image damageVignette;
+        private float damageVignetteAlpha;
+        private int observedDamagePulse;
+        private static Sprite sharedDamageVignetteSprite;
         private Text heroHealthText;
         private Text staminaText;
         private Text enemyHealthText;
@@ -61,6 +65,22 @@ namespace EchoesOfTheRift
                     revivePanel.SetActive(heroHealth.IsDefeated);
                 if (reviveCountdownText != null && heroHealth.IsDefeated)
                     reviveCountdownText.text = "RECALLED IN  " + Mathf.CeilToInt(heroHealth.ReviveTimeRemaining);
+            }
+            if (damageVignette != null && heroHealth != null)
+            {
+                if (heroHealth.DamagePulse != observedDamagePulse)
+                {
+                    observedDamagePulse = heroHealth.DamagePulse;
+                    float damageRatio = heroHealth.MaximumHealth > 0f
+                        ? heroHealth.LastDamageAmount / heroHealth.MaximumHealth : 0f;
+                    float pulseStrength = Mathf.Clamp(0.18f + damageRatio * 0.78f, 0.20f, 0.62f);
+                    damageVignetteAlpha = Mathf.Max(damageVignetteAlpha, pulseStrength);
+                }
+
+                damageVignetteAlpha = Mathf.MoveTowards(damageVignetteAlpha, 0f, 1.35f * Time.deltaTime);
+                Color vignetteColor = damageVignette.color;
+                vignetteColor.a = damageVignetteAlpha;
+                damageVignette.color = vignetteColor;
             }
             if (staminaFill != null && motor != null)
             {
@@ -177,6 +197,7 @@ namespace EchoesOfTheRift
                 new Vector2(0.5f, 1f), new Vector2(0f, -72f), new Vector2(820f, 34f), TextAnchor.MiddleCenter);
             waveStatusText.color = new Color(0.55f, 0.86f, 0.94f, 0.96f);
             waveStatusText.fontStyle = FontStyle.Bold;
+            BuildDamageVignette(root.transform);
             BuildPauseMenu(root.transform);
         }
 
@@ -218,6 +239,56 @@ namespace EchoesOfTheRift
         }
 
 
+
+        private void BuildDamageVignette(Transform parent)
+        {
+            var overlay = new GameObject("Damage_Vignette", typeof(RectTransform), typeof(Image));
+            overlay.transform.SetParent(parent, false);
+            var rect = overlay.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            damageVignette = overlay.GetComponent<Image>();
+            damageVignette.sprite = GetDamageVignetteSprite();
+            damageVignette.color = new Color(1f, 1f, 1f, 0f);
+            damageVignette.raycastTarget = false;
+        }
+
+        private static Sprite GetDamageVignetteSprite()
+        {
+            if (sharedDamageVignetteSprite != null) return sharedDamageVignetteSprite;
+
+            const int resolution = 128;
+            var pixels = new Color32[resolution * resolution];
+            for (int y = 0; y < resolution; y++)
+            {
+                for (int x = 0; x < resolution; x++)
+                {
+                    float nx = (x / (resolution - 1f)) * 2f - 1f;
+                    float ny = (y / (resolution - 1f)) * 2f - 1f;
+                    float distance = Mathf.Sqrt(nx * nx + ny * ny) * 0.7071f;
+                    float edge = Mathf.InverseLerp(0.30f, 0.98f, distance);
+                    float smooth = edge * edge * (3f - 2f * edge);
+                    byte alpha = (byte)Mathf.RoundToInt(smooth * 218f);
+                    pixels[y * resolution + x] = new Color32(132, 12, 18, alpha);
+                }
+            }
+
+            var texture = new Texture2D(resolution, resolution, TextureFormat.RGBA32, false)
+            {
+                name = "EOTR_Damage_Vignette",
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            sharedDamageVignetteSprite = Sprite.Create(texture,
+                new Rect(0f, 0f, resolution, resolution), new Vector2(0.5f, 0.5f));
+            sharedDamageVignetteSprite.name = "EOTR_Damage_Vignette_Sprite";
+            return sharedDamageVignetteSprite;
+        }
 
         private void BuildPauseMenu(Transform parent)
         {
