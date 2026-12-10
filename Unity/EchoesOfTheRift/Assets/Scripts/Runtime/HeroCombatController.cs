@@ -38,7 +38,13 @@ namespace EchoesOfTheRift
         {
             if (motor == null) motor = GetComponent<ThirdPersonMotor>();
             if (animator == null) animator = GetComponentInChildren<Animator>();
-            transformation = GetComponent<TransformationController>();
+            ResolveTransformation();
+        }
+
+        private void ResolveTransformation()
+        {
+            if (transformation == null)
+                transformation = GetComponent<TransformationController>();
         }
 
         public void Initialize(Transform swordRoot)
@@ -189,6 +195,7 @@ namespace EchoesOfTheRift
             hitOpensAt = Time.time + hitStart;
             hitClosesAt = Time.time + hitEnd;
             nextAttackAt = Time.time + 0.11f;
+            ResolveTransformation();
             pendingDamage = damage * (transformation != null ? transformation.DamageMultiplier : 1f);
 
             animator?.CrossFadeInFixedTime(state, 0.045f);
@@ -248,6 +255,7 @@ namespace EchoesOfTheRift
 
         public void SpecialAbility()
         {
+            ResolveTransformation();
             transformation?.CastSignatureAbility();
         }
 
