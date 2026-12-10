@@ -59,11 +59,11 @@ namespace EchoesOfTheRift
             var combat = heroRoot.AddComponent<HeroCombatController>();
             combat.Initialize(heroSword);
 
-            SpawnEnemy(heroPrefab, heroRoot.transform, new Vector3(2.1f, 0f, -13.0f),
+            SpawnEnemy(heroPrefab, heroRoot.transform, new Vector3(2.1f, 0f, 9.0f),
                 EnemyArchetype.RiftStalker, 1.03f, new Color(0.66f, 0.26f, 0.28f));
-            SpawnEnemy(heroPrefab, heroRoot.transform, new Vector3(-4.6f, 0f, -8.8f),
+            SpawnEnemy(heroPrefab, heroRoot.transform, new Vector3(-4.6f, 0f, 13.2f),
                 EnemyArchetype.RiftRavager, 0.94f, new Color(0.72f, 0.34f, 0.18f));
-            SpawnEnemy(heroPrefab, heroRoot.transform, new Vector3(5.0f, 0f, -5.0f),
+            SpawnEnemy(heroPrefab, heroRoot.transform, new Vector3(5.0f, 0f, 17.0f),
                 EnemyArchetype.RiftBrute, 1.30f, new Color(0.40f, 0.16f, 0.18f));
 
             var targetLock = heroRoot.AddComponent<TargetLockController>();
