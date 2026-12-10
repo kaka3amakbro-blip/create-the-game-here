@@ -474,6 +474,10 @@ jobs:
           echo "=== Autoload registration ==="
           sed -n '/^\[autoload\]/,/^\[/p' project.godot
           timeout 90s godot --verbose --headless --path . --script tests/godot_smoke.gd 2>&1 | tee godot-smoke.log
+          if grep -q 'ObjectDB instances were leaked' godot-smoke.log; then
+            echo "Godot smoke test reported leaked ObjectDB resources during shutdown."
+            exit 1
+          fi
 
       - name: Export Android ARM64 debug APK
         shell: bash
