@@ -54,7 +54,6 @@ namespace EchoesOfTheRift
 
             var motor = heroRoot.AddComponent<ThirdPersonMotor>();
             motor.Initialize(model.transform, animator, cameraRig, null);
-            heroRoot.AddComponent<HeroHealth>();
             var transformation = heroRoot.AddComponent<TransformationController>();
             var combat = heroRoot.AddComponent<HeroCombatController>();
             combat.Initialize(heroSword);
@@ -65,6 +64,8 @@ namespace EchoesOfTheRift
 
             var targetLock = heroRoot.AddComponent<TargetLockController>();
             targetLock.Initialize(motor, cameraRig);
+            var heroHealth = heroRoot.AddComponent<HeroHealth>();
+            heroHealth.SetCheckpoint(heroRoot.transform.position, heroRoot.transform.rotation);
 
             var hudRoot = new GameObject("HUD_Runtime");
             var hud = hudRoot.AddComponent<MobileHUD>();
