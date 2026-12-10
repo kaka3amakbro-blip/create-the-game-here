@@ -35,6 +35,7 @@ namespace EchoesOfTheRift
         private float dodgeUntil;
         private float currentStamina;
         private float staminaRegenerationAt;
+        private bool sprintExhausted;
 
         public Vector3 MoveDirection { get; private set; }
         public float MoveAmount { get; private set; }
@@ -84,12 +85,19 @@ namespace EchoesOfTheRift
             bool sprintRequested = touchSprint
                 || (Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed);
             sprintRequested &= MoveAmount > 0.12f && !attacking && !blocking && !dodging;
-            if (sprintRequested && currentStamina > 0.01f)
+            if (!sprintRequested) sprintExhausted = false;
+            else if (currentStamina <= 0.01f) sprintExhausted = true;
+
+            if (sprintRequested && !sprintExhausted && currentStamina > 0.01f)
             {
                 sprinting = true;
                 currentStamina = Mathf.Max(0f, currentStamina - sprintStaminaDrain * Time.deltaTime);
                 staminaRegenerationAt = Time.time + staminaRegenerationDelay;
-                if (currentStamina <= 0.01f) sprinting = false;
+                if (currentStamina <= 0.01f)
+                {
+                    sprinting = false;
+                    sprintExhausted = true;
+                }
             }
             else
             {
@@ -195,6 +203,7 @@ namespace EchoesOfTheRift
             touchSprint = false;
             currentStamina = maximumStamina;
             staminaRegenerationAt = Time.time;
+            sprintExhausted = false;
             attacking = false;
             blocking = false;
             dodging = false;
