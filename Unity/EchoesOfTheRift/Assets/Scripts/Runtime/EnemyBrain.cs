@@ -34,6 +34,8 @@ namespace EchoesOfTheRift
         private float attackCooldown = 1.3f;
         private float verticalSpeed;
         private GameObject warningRing;
+        private Renderer warningRingRenderer;
+        private Material warningRingMaterial;
         private float maximumHealth;
         private bool enraged;
         private bool nextAttackIsShockwave;
@@ -300,34 +302,47 @@ namespace EchoesOfTheRift
                 warningRing = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 warningRing.name = "Enemy_Attack_Telegraph";
                 warningRing.transform.SetParent(transform, false);
+                var collider = warningRing.GetComponent<Collider>();
+                if (collider != null) Destroy(collider);
+
+                warningRingRenderer = warningRing.GetComponent<Renderer>();
+                Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+                if (shader != null)
+                {
+                    warningRingMaterial = new Material(shader);
+                    warningRingRenderer.material = warningRingMaterial;
+                }
+            }
+
+            if (warningRing == null) return;
+            if (visible)
+            {
                 if (currentAttackIsShockwave)
                 {
                     warningRing.transform.localPosition = new Vector3(0f, 0.035f * bodyScale, 0f);
                     warningRing.transform.localScale = new Vector3(
                         bossShockwaveRadius * 2f, 0.012f, bossShockwaveRadius * 2f);
+                    if (warningRingMaterial != null)
+                        warningRingMaterial.color = new Color(1f, 0.10f, 0.035f, 0.92f);
                 }
                 else
                 {
                     warningRing.transform.localPosition = new Vector3(0f, 0.035f * bodyScale, attackRange * 0.34f);
                     warningRing.transform.localScale = new Vector3(
                         attackRange * 0.78f, 0.012f, attackRange * 0.78f);
-                }
-                var collider = warningRing.GetComponent<Collider>();
-                if (collider != null) Destroy(collider);
-                var renderer = warningRing.GetComponent<Renderer>();
-                Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-                if (shader != null)
-                {
-                    var mat = new Material(shader);
-                    mat.color = currentAttackIsShockwave
-                        ? new Color(1f, 0.10f, 0.035f, 0.92f)
-                        : (archetype == EnemyArchetype.RiftBrute || archetype == EnemyArchetype.RiftChampion
+                    if (warningRingMaterial != null)
+                        warningRingMaterial.color = archetype == EnemyArchetype.RiftBrute
+                            || archetype == EnemyArchetype.RiftChampion
                             ? new Color(1f, 0.38f, 0.08f, 0.72f)
-                            : new Color(1f, 0.10f, 0.08f, 0.65f));
-                    renderer.material = mat;
+                            : new Color(1f, 0.10f, 0.08f, 0.65f);
                 }
             }
-            if (warningRing != null) warningRing.SetActive(visible);
+            warningRing.SetActive(visible);
+        }
+
+        private void OnDestroy()
+        {
+            if (warningRingMaterial != null) Destroy(warningRingMaterial);
         }
 
         public void TakeDamage(float amount, Vector3 impactDirection, bool heavy = false)
