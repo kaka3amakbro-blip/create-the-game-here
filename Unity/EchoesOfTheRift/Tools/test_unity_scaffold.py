@@ -165,8 +165,9 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("attackDamage = 29f", enemy)
         self.assertIn("health = 380f", enemy)
         self.assertIn("health = 1150f", enemy)
-        self.assertIn("SpawnEnemy(heroPrefab", bootstrap)
-        self.assertIn("EnemyArchetype.RiftRavager", bootstrap)
+        self.assertIn("EncounterDirector", bootstrap)
+        self.assertIn("Initialize(heroRoot.transform, heroPrefab)", bootstrap)
+        self.assertIn("EnemyArchetype.RiftRavager", enemy)
         self.assertIn("EnemyArchetype.RiftBrute", enemy)
         self.assertIn("SpawnCurrentWave", self.read("Assets/Scripts/Runtime/EncounterDirector.cs"))
         self.assertIn("EnemyArchetype.RiftChampion", self.read("Assets/Scripts/Runtime/EncounterDirector.cs"))
@@ -174,7 +175,12 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("encounter.Initialize(heroRoot.transform, heroPrefab)", bootstrap)
         self.assertIn("enemy.DisplayName", hud)
         self.assertIn("encounter.StatusLabel", hud)
-        self.assertIn("WAVE I", self.read("Assets/Scripts/Runtime/EncounterDirector.cs"))
+        director = self.read("Assets/Scripts/Runtime/EncounterDirector.cs")
+        self.assertIn("WAVE I", director)
+        self.assertIn("WaitForSecondsRealtime(3.2f)", director)
+        self.assertIn("IsVictory", director)
+        self.assertIn("EnterEnragePhase", enemy)
+        self.assertIn("RIFT_CHAMPION_PHASE_TWO", enemy)
 
     def test_git_blob_hash_implementation(self):
         data = b"test-data"
