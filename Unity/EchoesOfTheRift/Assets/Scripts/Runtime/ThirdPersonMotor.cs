@@ -18,6 +18,7 @@ namespace EchoesOfTheRift
         [SerializeField] private float jumpHeight = 1.25f;
 
         private CharacterController controller;
+        private TransformationController transformation;
         private Vector3 planarVelocity;
         private float verticalVelocity;
         private bool sprinting;
@@ -57,6 +58,7 @@ namespace EchoesOfTheRift
         {
             if (cameraRig == null) return;
 
+            if (transformation == null) transformation = GetComponent<TransformationController>();
             Vector2 input = movementStick != null ? movementStick.Value : ReadKeyboard();
             input = Vector2.ClampMagnitude(input, 1f);
             Vector3 cameraForward = cameraRig.FlatForward;
@@ -68,7 +70,9 @@ namespace EchoesOfTheRift
             MoveDirection = desired;
             sprinting = touchSprint || (Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed);
 
-            float targetSpeed = (sprinting ? sprintSpeed : walkSpeed) * (blocking ? 0.32f : 1f);
+            float formSpeed = transformation != null ? transformation.SpeedMultiplier : 1f;
+            float targetSpeed = (sprinting ? sprintSpeed : walkSpeed)
+                * (blocking ? 0.32f : 1f) * formSpeed;
             Vector3 targetPlanar = desired * (targetSpeed * MoveAmount);
             planarVelocity = Vector3.MoveTowards(planarVelocity, targetPlanar, acceleration * Time.deltaTime);
 
