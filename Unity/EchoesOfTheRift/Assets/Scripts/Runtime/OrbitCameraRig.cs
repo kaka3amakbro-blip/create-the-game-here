@@ -23,6 +23,8 @@ namespace EchoesOfTheRift
         private float shakeStrength;
         private float shakeUntil;
         private float shakeSeed = 17.3f;
+        private Transform lockedTarget;
+        [SerializeField] private float lockAssistSharpness = 5.5f;
 
         public Vector3 FlatForward
         {
@@ -48,10 +50,26 @@ namespace EchoesOfTheRift
             controlledCamera = cameraToControl;
         }
 
+        public void SetLockedTarget(Transform targetTransform)
+        {
+            lockedTarget = targetTransform;
+        }
+
         private void LateUpdate()
         {
             if (target == null || controlledCamera == null) return;
             ReadLookInput();
+            if (lockedTarget != null)
+            {
+                Vector3 lockDirection = lockedTarget.position - target.position;
+                lockDirection.y = 0f;
+                if (lockDirection.sqrMagnitude > 0.01f)
+                {
+                    float desiredYaw = Quaternion.LookRotation(lockDirection.normalized, Vector3.up).eulerAngles.y;
+                    yaw = Mathf.LerpAngle(yaw, desiredYaw, 1f - Mathf.Exp(-lockAssistSharpness * Time.deltaTime));
+                    pitch = Mathf.Lerp(pitch, 14f, 1f - Mathf.Exp(-2.5f * Time.deltaTime));
+                }
+            }
             Quaternion orbit = Quaternion.Euler(pitch, yaw, 0f);
             Vector3 focus = target.position + Vector3.up * 1.45f;
             Vector3 desiredOffset = orbit * new Vector3(0f, 0f, -distance);
