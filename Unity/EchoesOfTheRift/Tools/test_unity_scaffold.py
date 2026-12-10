@@ -196,7 +196,8 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("ResolveReferences", health)
         self.assertLess(bootstrap.index('heroRoot.AddComponent<TargetLockController>()'),
                         bootstrap.index('heroRoot.AddComponent<HeroHealth>()'))
-        self.assertIn("Time.unscaledDeltaTime", health)
+        self.assertIn("Time.deltaTime", health)
+        self.assertNotIn("Time.unscaledDeltaTime", health)
         self.assertIn("IsDefeated || amount <= 0f", health)
         self.assertIn("!playerHealth.IsDefeated", enemy)
         self.assertIn("ResetAfterRespawn", motor)
@@ -220,6 +221,8 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("Time.timeScale = 0f", hud)
         self.assertIn("Time.timeScale = 1f", hud)
         self.assertIn("SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex)", hud)
+        self.assertIn("BuildPauseMenu(root.transform)", hud)
+        self.assertIn("yield return new WaitForSeconds(3.2f)", self.read("Assets/Scripts/Runtime/EncounterDirector.cs"))
 
     def test_git_blob_hash_implementation(self):
         data = b"test-data"
