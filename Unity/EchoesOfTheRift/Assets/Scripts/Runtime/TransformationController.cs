@@ -50,6 +50,8 @@ namespace EchoesOfTheRift
 
         public void ActivateNextForm()
         {
+            var heroHealth = GetComponent<HeroHealth>();
+            if (heroHealth != null && heroHealth.IsDefeated) return;
             if (energy < 45f || activeForm >= 0) return;
             ActivateForm(Mathf.Clamp(unlockedForms - 1, 0, forms.Length - 1));
         }
@@ -84,6 +86,8 @@ namespace EchoesOfTheRift
 
         public void CastSignatureAbility()
         {
+            var heroHealth = GetComponent<HeroHealth>();
+            if (heroHealth != null && heroHealth.IsDefeated) return;
             if (activeForm < 0) ActivateNextForm();
         }
 
