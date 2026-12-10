@@ -241,6 +241,21 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertLess(health.index("motor?.ResetAfterRespawn()"),
                         health.index("if (motor != null) motor.enabled = false"))
 
+    def test_sprint_heavy_attacks_and_dodges_share_regenerating_stamina(self):
+        motor = self.read("Assets/Scripts/Runtime/ThirdPersonMotor.cs")
+        combat = self.read("Assets/Scripts/Runtime/HeroCombatController.cs")
+        hud = self.read("Assets/Scripts/Runtime/MobileHUD.cs")
+        self.assertIn("maximumStamina = 100f", motor)
+        self.assertIn("sprintStaminaDrain = 17f", motor)
+        self.assertIn("staminaRegeneration = 22f", motor)
+        self.assertIn("TrySpendStamina(float amount)", motor)
+        self.assertIn("Time.time >= staminaRegenerationAt", motor)
+        self.assertIn("TrySpendStamina(18f)", combat)
+        self.assertIn("TrySpendStamina(24f)", combat)
+        self.assertIn('"Hero_Stamina"', hud)
+        self.assertIn("motor.Stamina / motor.MaximumStamina", hud)
+        self.assertIn("RIFT ENERGY", hud)
+
     def test_git_blob_hash_implementation(self):
         data = b"test-data"
         expected = hashlib.sha1(b"blob 9\0" + data).hexdigest()
