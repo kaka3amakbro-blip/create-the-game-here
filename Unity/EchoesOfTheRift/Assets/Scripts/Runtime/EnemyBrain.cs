@@ -34,6 +34,8 @@ namespace EchoesOfTheRift
         private float verticalSpeed;
         private GameObject warningRing;
         private float maximumHealth;
+        private bool enraged;
+        private ParticleSystem enrageAura;
 
         public bool IsDead => state == BrainState.Dead;
         public float CurrentHealth => Mathf.Max(0f, health);
@@ -49,7 +51,7 @@ namespace EchoesOfTheRift
                 {
                     case EnemyArchetype.RiftRavager: return "RIFT RAVAGER";
                     case EnemyArchetype.RiftBrute: return "RIFT BRUTE";
-                    case EnemyArchetype.RiftChampion: return "RIFT CHAMPION";
+                    case EnemyArchetype.RiftChampion: return enraged ? "RIFT CHAMPION  •  ENRAGED" : "RIFT CHAMPION";
                     default: return "RIFT STALKER";
                 }
             }
@@ -224,6 +226,43 @@ namespace EchoesOfTheRift
             ApplyGravity();
         }
 
+
+        private void EnterEnragePhase()
+        {
+            enraged = true;
+            moveSpeed *= 1.22f;
+            attackRange += 0.48f;
+            attackDamage *= 1.38f;
+            telegraphDuration = Mathf.Max(0.55f, telegraphDuration * 0.76f);
+            recoveryDuration *= 0.78f;
+            attackCooldown = 0.1f;
+
+            var auraRoot = new GameObject("Rift_Champion_Enrage_Aura");
+            auraRoot.transform.SetParent(transform, false);
+            auraRoot.transform.localPosition = Vector3.up * 0.95f;
+            enrageAura = auraRoot.AddComponent<ParticleSystem>();
+            var main = enrageAura.main;
+            main.loop = true;
+            main.startLifetime = 0.85f;
+            main.startSpeed = 1.8f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.22f);
+            main.startColor = new Color(1f, 0.30f, 0.08f, 0.95f);
+            var emission = enrageAura.emission;
+            emission.rateOverTime = 62f;
+            var shape = enrageAura.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 30f;
+            shape.radius = 0.68f;
+            var renderer = enrageAura.GetComponent<ParticleSystemRenderer>();
+            Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            if (shader != null) renderer.material = new Material(shader);
+            enrageAura.Play(true);
+
+            var cameraRig = Camera.main != null ? Camera.main.GetComponent<OrbitCameraRig>() : null;
+            cameraRig?.AddImpactImpulse(0.095f, 0.28f);
+            Debug.Log("RIFT_CHAMPION_PHASE_TWO: the boss has entered its enraged phase.");
+        }
+
         private void ApplyGravity()
         {
             if (controller.isGrounded && verticalSpeed < 0f) verticalSpeed = -2f;
@@ -263,6 +302,11 @@ namespace EchoesOfTheRift
             float resistance = archetype == EnemyArchetype.RiftBrute || archetype == EnemyArchetype.RiftChampion
                 ? 0.82f : 1f;
             health -= Mathf.Max(0f, amount * resistance);
+
+            if (archetype == EnemyArchetype.RiftChampion && !enraged
+                && health > 0f && health <= maximumHealth * 0.5f)
+                EnterEnragePhase();
+
             if (health <= 0f)
             {
                 state = BrainState.Dead;
