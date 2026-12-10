@@ -22,6 +22,7 @@ namespace EchoesOfTheRift
         private float verticalVelocity;
         private bool sprinting;
         private bool attacking;
+        private bool blocking;
         private bool dodging;
         private float dodgeUntil;
 
@@ -75,14 +76,14 @@ namespace EchoesOfTheRift
             motion.y = verticalVelocity;
             controller.Move(motion * Time.deltaTime);
 
-            if (desired.sqrMagnitude > 0.015f && !attacking && !dodging)
+            if (desired.sqrMagnitude > 0.015f && !attacking && !blocking && !dodging)
             {
                 Quaternion targetRotation = Quaternion.LookRotation(desired, Vector3.up);
                 transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation,
                     1f - Mathf.Exp(-rotationSharpness * Time.deltaTime));
             }
 
-            if (animator != null && !attacking && !dodging)
+            if (animator != null && !attacking && !blocking && !dodging)
             {
                 animator.SetFloat("MoveSpeed", MoveAmount * (sprinting ? 1.7f : 1f), 0.12f, Time.deltaTime);
                 animator.SetBool("Grounded", controller.isGrounded);
@@ -119,6 +120,18 @@ namespace EchoesOfTheRift
             attacking = false;
             if (animator != null && animator.isActiveAndEnabled)
                 animator.CrossFadeInFixedTime("Locomotion", 0.1f);
+        }
+
+        public void SetBlocking(bool value)
+        {
+            blocking = value;
+            if (value) planarVelocity *= 0.22f;
+        }
+
+        public void MoveDodge(Vector3 displacement)
+        {
+            if (controller != null && controller.enabled)
+                controller.Move(displacement);
         }
 
         public void FaceTarget(Vector3 position)
