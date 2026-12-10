@@ -210,6 +210,7 @@ namespace EchoesOfTheRift
             hitThisSwing.Clear();
             SetTrail(false);
             motor?.EndAction();
+            motor?.ApplyHitStun(0.36f);
             animator?.CrossFadeInFixedTime("Hit", 0.045f);
         }
 
