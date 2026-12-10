@@ -31,6 +31,9 @@ jobs:
       - name: Check project scaffold
         run: python3 -m unittest Unity/EchoesOfTheRift/Tools/test_unity_scaffold.py
 
+      - name: Validate Unity Build Automation shell hook
+        run: bash -n Unity/EchoesOfTheRift/Tools/uba_prebuild.sh
+
       - name: Download and verify immutable third-party sources
         run: python3 Unity/EchoesOfTheRift/Tools/prepare_unity_assets.py
 
