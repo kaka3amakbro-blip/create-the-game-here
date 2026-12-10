@@ -121,6 +121,11 @@ namespace EchoesOfTheRift.Editor
                 throw new BuildFailedException("Expected the imported 65-bone skinned hero; renderers="
                     + renderers.Length + ", uniqueBones=" + bones);
 
+            Transform requiredRightHand = hero.GetComponentsInChildren<Transform>(true)
+                .FirstOrDefault(x => string.Equals(x.name, "hand_r", StringComparison.OrdinalIgnoreCase));
+            if (requiredRightHand == null)
+                throw new BuildFailedException("The imported hero rig is missing the hand_r bone required for a correctly attached sword.");
+
             var baseClips = ReadAnimationClips(BaseAnimationPath);
             var combatClips = ReadAnimationClips(CombatAnimationPath);
             foreach (string name in new[] { "Idle", "Walk", "Jog_Fwd", "Sprint", "Jump", "Death01" })
