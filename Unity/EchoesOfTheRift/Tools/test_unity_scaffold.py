@@ -41,7 +41,8 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn('"Movement_Stick"', hud)
         self.assertIn('"Light"', hud)
         self.assertIn('"Heavy"', hud)
-        self.assertIn('"Block"', hud)
+        self.assertIn('"Block_Button"', hud)
+        self.assertIn('"BLOCK"', hud)
 
     def test_asset_downloader_is_hash_and_license_pinned(self):
         source = self.read("Tools/prepare_unity_assets.py")
