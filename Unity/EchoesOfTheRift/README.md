@@ -26,7 +26,7 @@ The runtime slice contains:
 - Target lock assist for the orbit camera, locked-target facing/strafe movement, and a rotating ground marker around the selected enemy.
 - A first Verdant Reach world slice using pinned Quaternius Standard glTF nature assets.
 - Three opening enemy archetypes—Stalker, fast Ravager and heavy Brute—with different health, movement speed, attack timing, attack reach, damage and resistance.
-- A three-wave encounter: the opening pack, a second escalation wave, then a Rift Champion boss supported by two Ravagers. The HUD announces intermission and victory after the boss falls. In phase two the Champion alternates close strikes with a wide, ground-marked Rift Slam shockwave that can be escaped with a precisely timed dodge.
+- A three-wave encounter: the opening pack, a second escalation wave, then a Rift Champion boss supported by two Ravagers. The HUD announces intermission and victory after the boss falls. In phase two the Champion alternates close strikes with a wide, pulsing red ground-marked Rift Slam shockwave that grows and brightens through its warning window before impact; it can be escaped with a precisely timed dodge.
 - Checkpoint recall after defeat, with immediate release of held movement/combat state, stale joystick-touch rejection, health and stamina restoration, and a pause menu that can resume, restart the encounter or exit.
 
 ## Reproducible asset pipeline
