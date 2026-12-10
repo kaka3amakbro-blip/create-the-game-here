@@ -34,7 +34,7 @@ namespace EchoesOfTheRift
         private float attackCooldown = 1.3f;
         private float verticalSpeed;
         private GameObject warningRing;
-        private Renderer warningRingRenderer;
+        private LineRenderer warningRingRenderer;
         private Material warningRingMaterial;
         private float maximumHealth;
         private bool enraged;
@@ -192,10 +192,9 @@ namespace EchoesOfTheRift
             {
                 if (currentAttackIsShockwave && warningRing != null)
                 {
-                    float pulse = 1f + Mathf.Sin(Time.time * 11f) * 0.035f;
+                    float pulse = 1f + Mathf.Sin(Time.time * 11f) * 0.045f;
                     warningRing.transform.localScale = new Vector3(
-                        bossShockwaveRadius * 2f * pulse, 0.012f,
-                        bossShockwaveRadius * 2f * pulse);
+                        bossShockwaveRadius * pulse, 1f, bossShockwaveRadius * pulse);
                     if (warningRingMaterial != null)
                     {
                         float warningPulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 11f);
@@ -314,42 +313,58 @@ namespace EchoesOfTheRift
         {
             if (visible && warningRing == null)
             {
-                warningRing = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                warningRing.name = "Enemy_Attack_Telegraph";
+                warningRing = new GameObject("Enemy_Attack_Telegraph");
                 warningRing.transform.SetParent(transform, false);
-                var collider = warningRing.GetComponent<Collider>();
-                if (collider != null) Destroy(collider);
+                warningRingRenderer = warningRing.AddComponent<LineRenderer>();
+                warningRingRenderer.useWorldSpace = false;
+                warningRingRenderer.loop = true;
+                warningRingRenderer.positionCount = 96;
+                warningRingRenderer.alignment = LineAlignment.View;
+                warningRingRenderer.textureMode = LineTextureMode.Stretch;
+                warningRingRenderer.numCapVertices = 4;
+                warningRingRenderer.startWidth = 0.055f;
+                warningRingRenderer.endWidth = 0.035f;
 
-                warningRingRenderer = warningRing.GetComponent<Renderer>();
-                Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+                Shader shader = Shader.Find("Universal Render Pipeline/Unlit")
+                    ?? Shader.Find("Unlit/Color");
                 if (shader != null)
                 {
                     warningRingMaterial = new Material(shader);
                     warningRingRenderer.material = warningRingMaterial;
+                }
+
+                // A thin line ring communicates the danger radius without painting a solid disk
+                // over the terrain or obscuring ground details and player movement.
+                for (int i = 0; i < warningRingRenderer.positionCount; i++)
+                {
+                    float angle = i / (float)warningRingRenderer.positionCount * Mathf.PI * 2f;
+                    warningRingRenderer.SetPosition(i,
+                        new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)));
                 }
             }
 
             if (warningRing == null) return;
             if (visible)
             {
-                if (currentAttackIsShockwave)
+                float radius = currentAttackIsShockwave
+                    ? bossShockwaveRadius
+                    : Mathf.Max(0.9f, attackRange);
+                warningRing.transform.localPosition = Vector3.up * (0.045f * bodyScale);
+                warningRing.transform.localScale = new Vector3(radius, 1f, radius);
+
+                Color warningColor = currentAttackIsShockwave
+                    ? new Color(1f, 0.12f, 0.035f, 0.96f)
+                    : (archetype == EnemyArchetype.RiftBrute || archetype == EnemyArchetype.RiftChampion
+                        ? new Color(1f, 0.48f, 0.12f, 0.92f)
+                        : new Color(1f, 0.16f, 0.10f, 0.86f));
+                warningRingRenderer.startColor = warningColor;
+                warningRingRenderer.endColor = warningColor;
+                if (warningRingMaterial != null)
                 {
-                    warningRing.transform.localPosition = new Vector3(0f, 0.035f * bodyScale, 0f);
-                    warningRing.transform.localScale = new Vector3(
-                        bossShockwaveRadius * 2f, 0.012f, bossShockwaveRadius * 2f);
-                    if (warningRingMaterial != null)
-                        warningRingMaterial.color = new Color(1f, 0.10f, 0.035f, 0.92f);
-                }
-                else
-                {
-                    warningRing.transform.localPosition = new Vector3(0f, 0.035f * bodyScale, attackRange * 0.34f);
-                    warningRing.transform.localScale = new Vector3(
-                        attackRange * 0.78f, 0.012f, attackRange * 0.78f);
-                    if (warningRingMaterial != null)
-                        warningRingMaterial.color = archetype == EnemyArchetype.RiftBrute
-                            || archetype == EnemyArchetype.RiftChampion
-                            ? new Color(1f, 0.38f, 0.08f, 0.72f)
-                            : new Color(1f, 0.10f, 0.08f, 0.65f);
+                    if (warningRingMaterial.HasProperty("_BaseColor"))
+                        warningRingMaterial.SetColor("_BaseColor", warningColor);
+                    else if (warningRingMaterial.HasProperty("_Color"))
+                        warningRingMaterial.SetColor("_Color", warningColor);
                 }
             }
             warningRing.SetActive(visible);
