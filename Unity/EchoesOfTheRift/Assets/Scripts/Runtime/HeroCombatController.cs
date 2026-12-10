@@ -30,6 +30,7 @@ namespace EchoesOfTheRift
         private TrailRenderer swordTrail;
         private Transform swordTip;
         private TransformationController transformation;
+        private TargetLockController targetLock;
 
         public bool IsBlocking { get; private set; }
         public bool IsInvulnerable => Time.time < dodgeInvulnerableUntil;
@@ -45,6 +46,8 @@ namespace EchoesOfTheRift
         {
             if (transformation == null)
                 transformation = GetComponent<TransformationController>();
+            if (targetLock == null)
+                targetLock = GetComponent<TargetLockController>();
         }
 
         public void Initialize(Transform swordRoot)
@@ -198,6 +201,8 @@ namespace EchoesOfTheRift
             ResolveTransformation();
             pendingDamage = damage * (transformation != null ? transformation.DamageMultiplier : 1f);
 
+            if (targetLock != null && targetLock.CurrentTarget != null)
+                motor?.FaceTarget(targetLock.CurrentTarget.transform.position);
             animator?.CrossFadeInFixedTime(state, 0.045f);
             motor?.BeginAction(true, false, duration);
             motor?.MoveDodge(transform.forward * lunge * 0.11f);
