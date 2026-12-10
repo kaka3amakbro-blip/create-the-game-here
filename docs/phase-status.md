@@ -1,23 +1,25 @@
 # ECHOES OF THE RIFT — Verified development status
 
 Updated: 9 December 2026 (Asia/Baghdad)  
-Latest successful five-region gameplay validation: **GitHub Actions Build #256**  
-Run: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48340732864  
-Final-region PR #5: https://github.com/kaka3amakbro-blip/create-the-game-here/pull/5 (**merged**)  
-Merge commit on `game-dev/quality-overhaul`: `d4a3dd04c7c5baee455e6e62ef45e9e7301da892`
+Latest successful five-region gameplay validation: **GitHub Actions Build #358**  
+Run: https://github.com/kaka3amakbro-blip/create-the-game-here/actions/runs/48393787152  
+Active gameplay overhaul: PR #6, branch `game-dev/core-feel-overhaul` (open)  
+Validated commit: `b7cd116638610ca936c1bc4f9cb296061e7bb4a1`
 
-## Build #256 — verification evidence
+## Build #358 — verification evidence
 
-- Python source regression suite: **150 tests passed**.
+- Python source regression suite: **204 tests passed**.
 - Quality asset pipeline: **3 tests passed**.
 - Production nature pipeline: **4 tests passed**.
 - Godot 4.7.2 clean import: passed.
-- Production hero probe and runtime animation/attachment smoke: passed.
+- Production hero probe and runtime animation/weapon-attachment smoke: passed.
 - Production nature asset probe and batching/collision smoke: passed.
+- Mobile graphics runtime smoke: supported bilinear render scale, real particle budgets including dynamic emitters, 30/60 FPS cap, and average/P95 frame-time overlay passed.
+- Combat audio lifecycle runtime smoke: active WAV playback stopped, streams detached, playback pool and bank cleared.
+- No Godot warnings, ObjectDB leak warnings, or leaked-instance lines were present in the Build #358 job log.
 - Full five-region gameplay scene smoke: passed; final marker `SMOKE_TEST_OK`.
-- Hollow Citadel gate, rift atmosphere, three reachable floating ruins, fortress, secret chambers, Saela's seal quest, all three seals, final boss, Rift Signet, ultimate-form unlock, cache, return and save/restore: passed.
-- Android ARM64 Debug APK export: passed.
-- Source ZIP and APK package integrity checks: passed.
+- All five regions, five regional boss encounters, transformation unlock path, save/restore and fast-travel smoke checks passed.
+- Android ARM64 Debug APK export and APK archive integrity check: passed.
 
 ### Android artifact
 
@@ -48,7 +50,9 @@ This is a **debug-signed test APK**, not a production-signed release package or 
 - Imported Quaternius humanoid with skinned **65-bone** skeleton.
 - Shared animation library with **43 clips**.
 - Runtime checks for locomotion, attacks, dodge, hit reaction, jump/land, dual weapon hand mounts and four transformation silhouettes.
-- Camera-aware lock-on, melee/ranged attacks, visible telegraphs, guard, dodge invulnerability, parry counter, impact VFX and synthesized combat audio.
+- Camera-aware lock-on, melee/ranged attacks, readable telegraphs, guard, dodge invulnerability, parry counter, impact VFX, synthesized combat audio, true-damage labels, camera shake and guarded hit-stop.
+- Weapon-specific combo animation families, unique melee hit widths/knockback profiles and heavy finishers are runtime-smoke-tested.
+- Aetherwing Caster is a hovering enemy in the Ancient Root Vault, with animated wings, orbiting crystals, a three-lane projectile volley and a telegraphed dodgeable ground nova; its spawn and combat signals are covered by the live dungeon smoke.
 - Six weapon classes, armour sets, upgrades, XP, skills, attributes, inventory and persistent loadout.
 
 ### Verdant Reach
@@ -115,23 +119,23 @@ This is a **debug-signed test APK**, not a production-signed release package or 
 | 5 — Character progression | **Core progression/equipment loop implemented** | Expand loot/crafting, skill effects, balancing and long-term rewards. |
 | 6 — World expansion | **5/5 planned regions connected and smoke-tested** | Expand all five slices into broader authored areas, quests, secrets and settlements. |
 | 7 — Advanced forms and bosses | **Four transformation unlocks and five regional boss encounters smoke-tested** | Full form-specific abilities, final choreography, story scenes and boss variety. |
-| 8 — Final art, polish and optimization | **Production asset pipeline started; not complete** | Bespoke art/audio, LOD/visibility tuning, frame-time/FPS, memory/thermal profiling and leak cleanup. |
+| 8 — Final art, polish and optimization | **Mobile quality controls and audio teardown smoke-tested; not complete** | Bespoke art/audio, LOD/visibility tuning, physical-device frame-time/FPS, memory/thermal profiling and performance tuning. |
 | 9 — Final Android delivery | **Debug APK built for testing; release not started** | Physical-device QA, production signing, release APK/AAB and distribution. |
 
 ## Known limitations
 
 1. The protagonist is an imported licensed base model with project-specific additions, not the final bespoke hero/armor design.
 2. All five regions now have playable slices, but their full open-world scale, authored content density and final art are still incomplete.
-3. The Godot headless smoke shutdown reports **six ObjectDB instances leaked**. The cause is still open and must be investigated.
-4. No physical-device test has been performed. Stable **60 FPS**, temperature, battery and memory use are **not measured**.
+3. The six-ObjectDB warning seen in older builds was traced to generated WAV playback resources. Build #358 explicitly stops and detaches combat/transformation audio streams at teardown; the latest Godot log contains no ObjectDB leak or warning lines. Repeat-load/session testing on device is still required.
+4. No physical-device test has been performed. The quality menu exposes Performance/Balanced/High presets, a 30/60 FPS cap and an opt-in average/P95 frame-time overlay; stable **60 FPS**, temperature, battery and memory use remain **unmeasured**.
 5. The four transformations have first-pass silhouettes/cinematic timing and unlocks, not complete unique ability trees or final authored cinematics/audio.
 6. Full soundtrack, voice, authored SFX library, narrative cutscenes and full NPC dialogue breadth remain incomplete.
 7. The APK is debug-signed and is not Play Store or production-release certified.
 
 ## Next acceptance gates
 
-1. Install Build #256 on the Realme X2 Pro and review installation, Arabic rendering, character model/animations, touch controls, all five regions, combat, bosses and final transformation.
+1. Install Build #358 on the Realme X2 Pro and review installation, Arabic rendering, character model/animations, touch controls, all five regions, combat, bosses and final transformation.
 2. Measure frame time/FPS, RAM, temperature, battery and extended-play stability on the actual device; do not claim 60 FPS until measured.
-3. Investigate and resolve the six ObjectDB leak warnings; add repeated region-load/unload stability coverage.
+3. Validate the audio teardown fix over repeated region transitions and long sessions on the physical device; add repeated region-load/unload stability coverage.
 4. Continue bespoke hero/armor/enemy art, form-specific abilities, final animation choreography, soundtrack/SFX and narrative dialogue.
 5. Complete accessibility/balance work, production signing, release APK/AAB configuration and full Android QA.

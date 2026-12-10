@@ -224,7 +224,473 @@ jobs:
           python3 ci/verify_quality_assets.py
           python3 ci/verify_nature_assets.py
           python3 patches/production_hero_integration.py
+          cat ci-payloads/core-feel-overhaul.001.b64 ci-payloads/core-feel-overhaul.002.b64 ci-payloads/core-feel-overhaul.003.b64 ci-payloads/core-feel-overhaul.004.b64 ci-payloads/core-feel-overhaul.005.b64 > "$RUNNER_TEMP/core-feel-overhaul.py.gz.b64"
+          base64 --decode "$RUNNER_TEMP/core-feel-overhaul.py.gz.b64" > "$RUNNER_TEMP/core-feel-overhaul.py.gz"
+          echo "3324f8ff387f92615aabd736ebc5c2f75455ac33b29ad1b1388284e8566ac2f3  $RUNNER_TEMP/core-feel-overhaul.py.gz" | sha256sum --check -
+          gzip -dc "$RUNNER_TEMP/core-feel-overhaul.py.gz" > patches/core_feel_overhaul.py
+          python3 ci-payloads/fix_core_hero_forward_anchor.py
+          # Print the actual hero source block if its generated-node names differ from the patch baseline.
+          python3 patches/core_feel_overhaul.py
+          python3 ci-payloads/fix_ember_first_entry_build.py
+          python3 ci-payloads/fix_lazy_region_smoke_order.py
+          python3 ci-payloads/fix_heavy_finisher_priority.py
+          python3 ci-payloads/fix_stale_heavy_smoke_assertion.py
+          python3 ci-payloads/fix_energy_blade_idle_clip.py
+          # Inspect actual region build guards and the precise Ember gate smoke assertion.
+          # Emit the exact imported-hero stance branch before the runtime smoke test.
+          # Smoke assertions intentionally wait for landing transitions before checking weapon-ready idles.
           python3 patches/production_forest_asset_integration.py
+          python3 patches/advanced_melee_windows.py
+          python3 patches/world_map_fast_travel.py
+          python3 patches/game_quality_manager.py
+          python3 patches/runtime_feature_smoke.py
+          python3 patches/weapon_specific_combo_styles.py
+          python3 patches/aetherwing_flying_enemy.py
+          python3 patches/combat_audio_lifecycle.py
+          python3 patches/form_signature_abilities.py
+          # Fetch the complementary Quaternius Universal Animation Library 2 (CC0) for authored weapon-specific combat clips.
+          UAL2_RESPONSE="$(curl -fsSL --retry 3 -X POST 'https://quaternius.itch.io/universal-animation-library-2/file/17958478?source=game_download&as_props=1' -H 'Content-Type: application/x-www-form-urlencoded' -d '')"
+          UAL2_URL="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["url"])' <<< "$UAL2_RESPONSE")"
+          curl -fL --retry 3 "$UAL2_URL" -o "$RUNNER_TEMP/ual2-standard.zip"
+          echo "4008ea208a604773a2b2177d965f0f5d3195498b5bf838c3f5785d68e95f2a68  $RUNNER_TEMP/ual2-standard.zip" | sha256sum --check -
+          mkdir -p assets/vendor/quaternius
+          UAL2_GLB_ENTRY="$(unzip -Z1 "$RUNNER_TEMP/ual2-standard.zip" | grep -E '(^|/)Unreal-Godot/UAL2_Standard\.glb          mkdir -p "$RUNNER_TEMP/premium-gameplay-overhaul"
+          cat ci-payloads/premium-gameplay-overhaul/part-*.txt > "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz.b64"
+          base64 --decode "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz.b64" > "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz"
+          echo "5d4e6c784fb43d239c16fb93b87b7a8a30d8aae83c6021b240debfe9544e95b1  $RUNNER_TEMP/premium-gameplay-overhaul.tar.xz" | sha256sum --check -
+          xz -dc "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz" | tar -xf - -C "$GITHUB_WORKSPACE"
+          python3 patches/premium_gameplay_presentation.py
+          python3 patches/weapon_palm_grips.py
+
+      - name: Run source structure tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Run quality asset pipeline tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/test_quality_asset_pipeline.py
+          python3 tests/test_production_nature_pipeline.py
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Use Android SDK preinstalled on the GitHub runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${ANDROID_HOME:?ANDROID_HOME is not set on this runner}"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -executable | sort -V | tail -n 1)"
+          fi
+          test -x "$SDKMANAGER"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          "$SDKMANAGER" --version
+
+      - name: Install Android SDK components
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -executable | sort -V | tail -n 1)"
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-${ANDROID_API_LEVEL}" "build-tools;${ANDROID_BUILD_TOOLS}" "ndk;${ANDROID_NDK_VERSION}"
+
+      - name: Create temporary Android debug signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/keys"
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/keys/echoes-debug.keystore" \
+            -storepass android -alias androiddebugkey -keypass android \
+            -dname "CN=Android Debug,O=ECHOES OF THE RIFT,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$RUNNER_TEMP/keys/echoes-debug.keystore"
+          sed -i "s|^keystore/debug=\"\"|keystore/debug=\"${GODOT_ANDROID_KEYSTORE_DEBUG_PATH}\"|" export_presets.cfg
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          EOF
+
+      - name: Download pinned Godot engine and export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT_BASE="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 3 "$GODOT_BASE/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -o godot.zip
+          curl -fL --retry 3 "$GODOT_BASE/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -o export_templates.tpz
+          curl -fL --retry 3 "$GODOT_BASE/SHA512-SUMS.txt" -o SHA512-SUMS.txt
+          python - <<'PY'
+          import hashlib, os, pathlib, re
+          sums = pathlib.Path("SHA512-SUMS.txt").read_text(errors="replace").splitlines()
+          wanted = {
+              f"Godot_v{os.environ['GODOT_VERSION']}-stable_linux.x86_64.zip": pathlib.Path("godot.zip"),
+              f"Godot_v{os.environ['GODOT_VERSION']}-stable_export_templates.tpz": pathlib.Path("export_templates.tpz"),
+          }
+          found = {}
+          for line in sums:
+              match = re.match(r"^SHA512 ((.+)) = ([0-9a-fA-F]{128})$", line.strip())
+              if match:
+                  found[match.group(1)] = match.group(2).lower()
+                  continue
+              match = re.match(r"^([0-9a-fA-F]{128})\s+\*?(.+)$", line.strip())
+              if match:
+                  found[match.group(2)] = match.group(1).lower()
+          for asset, path in wanted.items():
+              expected = found.get(asset)
+              if not expected:
+                  raise SystemExit(f"SHA512 entry missing for {asset}")
+              actual = hashlib.sha512(path.read_bytes()).hexdigest()
+              if actual != expected:
+                  raise SystemExit(f"SHA512 mismatch for {asset}")
+              print(f"SHA512 verified: {asset}")
+          PY
+          mkdir -p "$RUNNER_TEMP/godot-bin" "$HOME/.local/bin"
+          unzip -q godot.zip -d "$RUNNER_TEMP/godot-bin"
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot-bin" -maxdepth 2 -type f -name 'Godot_v*-stable_linux.x86_64' | head -n 1)"
+          test -n "$GODOT_BIN"
+          install -m 0755 "$GODOT_BIN" "$HOME/.local/bin/godot"
+          mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$RUNNER_TEMP/templates"
+          unzip -q export_templates.tpz -d "$RUNNER_TEMP/templates"
+          cp -a "$RUNNER_TEMP/templates/templates/." "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
+          godot --version
+
+      - name: Import Godot project
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          godot --headless --editor --path . --import 2>&1 | tee godot-import.log
+
+      - name: Probe imported Quaternius nature assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          timeout 90s godot --headless --path . --script ci/production_nature_probe.gd 2>&1 | tee production-nature-probe.log
+          grep -q 'PRODUCTION_NATURE_ASSET_PROBE_OK' production-nature-probe.log
+
+      - name: Probe imported production character and animation assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          timeout 90s godot --headless --path . --script ci/quality_asset_probe.gd 2>&1 | tee production-asset-probe.log
+          grep -q 'QUALITY_ASSET_PROBE_OK' production-asset-probe.log
+
+      - name: Run production hero animation and attachment smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          timeout 90s godot --headless --path . --script ci/production_hero_smoke.gd 2>&1 | tee production-hero-smoke.log
+          grep -q 'PRODUCTION_HERO_RUNTIME_SMOKE_OK' production-hero-smoke.log
+
+      - name: Run production nature batching and collision smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          timeout 120s godot --headless --path . --script ci/production_nature_smoke.gd 2>&1 | tee production-nature-smoke.log
+          grep -q 'PRODUCTION_NATURE_RUNTIME_SMOKE_OK' production-nature-smoke.log
+
+      - name: Run Godot scene smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          echo "=== Transformation smoke test ==="
+          sed -n '80,125p' tests/godot_smoke.gd
+          echo "=== GameLocale script header ==="
+          sed -n '1,45p' scripts/systems/game_locale.gd
+          echo "=== Rift transformation system header and localization ==="
+          sed -n '1,90p' scripts/systems/rift_transformation_system.gd
+          echo "=== Mobile HUD sizing candidates ==="
+          grep -nE 'add_theme_font_size_override|add_theme_constant_override|custom_minimum_size|_hud_scale|font_size' scripts/ui/mobile_hud.gd | head -70 || true
+          echo "=== Player controller construction and system references ==="
+          sed -n '35,65p' scripts/player/player_controller.gd
+          grep -nE 'RiftTransformationSystem|rift_power|GameLocale' scripts/player/player_controller.gd || true
+          echo "=== Autoload registration ==="
+          sed -n '/^\[autoload\]/,/^\[/p' project.godot
+          timeout 90s godot --verbose --headless --path . --script tests/godot_smoke.gd 2>&1 | tee godot-smoke.log
+
+      - name: Export Android ARM64 debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          mkdir -p build
+          godot --headless --path . --export-debug 'Android ARM64 Debug' build/echoes-of-the-rift-debug.apk 2>&1 | tee godot-export.log
+          test -s build/echoes-of-the-rift-debug.apk
+          file build/echoes-of-the-rift-debug.apk
+
+      - name: Package clean Godot source snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s project.godot
+          mkdir -p build
+          zip -qr build/echoes-of-the-rift-source.zip . -x './.git/*' './.godot/*' './build/*' './source-b64/*' './prompt-parts/*' './gameplay-patch-b64/*' './phase3-patch-b64/*' './equipment-system-bundle-b64-v4/*' './equipment-system-bundle-b64-v3/*' './equipment-system-bundle-b64-v2/*' './equipment-system-bundle-b64-v5/*' './equipment-system-bundle-b64/*' './ci-payloads/*' './patches/*.patch.gz'
+          test -s build/echoes-of-the-rift-source.zip
+          unzip -tq build/echoes-of-the-rift-source.zip
+
+      - name: Upload Android APK and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: echoes-of-the-rift-android-arm64-${{ github.run_number }}
+          path: |
+            build/echoes-of-the-rift-debug.apk
+            build/echoes-of-the-rift-source.zip
+            godot-import.log
+            godot-smoke.log
+            godot-export.log
+            production-asset-probe.log
+            production-nature-probe.log
+            production-nature-smoke.log
+            production-hero-smoke.log
+            docs/phase-status.md
+            docs/complete-master-game-prompt.txt
+          if-no-files-found: warn
+          retention-days: 14
+ | head -n 1)"
+          test -n "$UAL2_GLB_ENTRY" || { echo "UAL2_Standard.glb was not found in the verified Quaternius archive."; unzip -Z1 "$RUNNER_TEMP/ual2-standard.zip" | head -n 80; exit 1; }
+          unzip -p "$RUNNER_TEMP/ual2-standard.zip" "$UAL2_GLB_ENTRY" > assets/vendor/quaternius/universal-animation-library-2.glb
+          UAL2_LICENSE_ENTRY="$(unzip -Z1 "$RUNNER_TEMP/ual2-standard.zip" | grep -Ei '(^|/)(license|licence)\.txt          mkdir -p "$RUNNER_TEMP/premium-gameplay-overhaul"
+          cat ci-payloads/premium-gameplay-overhaul/part-*.txt > "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz.b64"
+          base64 --decode "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz.b64" > "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz"
+          echo "5d4e6c784fb43d239c16fb93b87b7a8a30d8aae83c6021b240debfe9544e95b1  $RUNNER_TEMP/premium-gameplay-overhaul.tar.xz" | sha256sum --check -
+          xz -dc "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz" | tar -xf - -C "$GITHUB_WORKSPACE"
+          python3 patches/premium_gameplay_presentation.py
+          python3 patches/weapon_palm_grips.py
+
+      - name: Run source structure tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Run quality asset pipeline tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/test_quality_asset_pipeline.py
+          python3 tests/test_production_nature_pipeline.py
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Use Android SDK preinstalled on the GitHub runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${ANDROID_HOME:?ANDROID_HOME is not set on this runner}"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -executable | sort -V | tail -n 1)"
+          fi
+          test -x "$SDKMANAGER"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          "$SDKMANAGER" --version
+
+      - name: Install Android SDK components
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -executable | sort -V | tail -n 1)"
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-${ANDROID_API_LEVEL}" "build-tools;${ANDROID_BUILD_TOOLS}" "ndk;${ANDROID_NDK_VERSION}"
+
+      - name: Create temporary Android debug signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/keys"
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/keys/echoes-debug.keystore" \
+            -storepass android -alias androiddebugkey -keypass android \
+            -dname "CN=Android Debug,O=ECHOES OF THE RIFT,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$RUNNER_TEMP/keys/echoes-debug.keystore"
+          sed -i "s|^keystore/debug=\"\"|keystore/debug=\"${GODOT_ANDROID_KEYSTORE_DEBUG_PATH}\"|" export_presets.cfg
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          EOF
+
+      - name: Download pinned Godot engine and export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT_BASE="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 3 "$GODOT_BASE/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -o godot.zip
+          curl -fL --retry 3 "$GODOT_BASE/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -o export_templates.tpz
+          curl -fL --retry 3 "$GODOT_BASE/SHA512-SUMS.txt" -o SHA512-SUMS.txt
+          python - <<'PY'
+          import hashlib, os, pathlib, re
+          sums = pathlib.Path("SHA512-SUMS.txt").read_text(errors="replace").splitlines()
+          wanted = {
+              f"Godot_v{os.environ['GODOT_VERSION']}-stable_linux.x86_64.zip": pathlib.Path("godot.zip"),
+              f"Godot_v{os.environ['GODOT_VERSION']}-stable_export_templates.tpz": pathlib.Path("export_templates.tpz"),
+          }
+          found = {}
+          for line in sums:
+              match = re.match(r"^SHA512 ((.+)) = ([0-9a-fA-F]{128})$", line.strip())
+              if match:
+                  found[match.group(1)] = match.group(2).lower()
+                  continue
+              match = re.match(r"^([0-9a-fA-F]{128})\s+\*?(.+)$", line.strip())
+              if match:
+                  found[match.group(2)] = match.group(1).lower()
+          for asset, path in wanted.items():
+              expected = found.get(asset)
+              if not expected:
+                  raise SystemExit(f"SHA512 entry missing for {asset}")
+              actual = hashlib.sha512(path.read_bytes()).hexdigest()
+              if actual != expected:
+                  raise SystemExit(f"SHA512 mismatch for {asset}")
+              print(f"SHA512 verified: {asset}")
+          PY
+          mkdir -p "$RUNNER_TEMP/godot-bin" "$HOME/.local/bin"
+          unzip -q godot.zip -d "$RUNNER_TEMP/godot-bin"
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot-bin" -maxdepth 2 -type f -name 'Godot_v*-stable_linux.x86_64' | head -n 1)"
+          test -n "$GODOT_BIN"
+          install -m 0755 "$GODOT_BIN" "$HOME/.local/bin/godot"
+          mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$RUNNER_TEMP/templates"
+          unzip -q export_templates.tpz -d "$RUNNER_TEMP/templates"
+          cp -a "$RUNNER_TEMP/templates/templates/." "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
+          godot --version
+
+      - name: Import Godot project
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          godot --headless --editor --path . --import 2>&1 | tee godot-import.log
+
+      - name: Probe imported Quaternius nature assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          timeout 90s godot --headless --path . --script ci/production_nature_probe.gd 2>&1 | tee production-nature-probe.log
+          grep -q 'PRODUCTION_NATURE_ASSET_PROBE_OK' production-nature-probe.log
+
+      - name: Probe imported production character and animation assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          timeout 90s godot --headless --path . --script ci/quality_asset_probe.gd 2>&1 | tee production-asset-probe.log
+          grep -q 'QUALITY_ASSET_PROBE_OK' production-asset-probe.log
+
+      - name: Run production hero animation and attachment smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          timeout 90s godot --headless --path . --script ci/production_hero_smoke.gd 2>&1 | tee production-hero-smoke.log
+          grep -q 'PRODUCTION_HERO_RUNTIME_SMOKE_OK' production-hero-smoke.log
+
+      - name: Run production nature batching and collision smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          timeout 120s godot --headless --path . --script ci/production_nature_smoke.gd 2>&1 | tee production-nature-smoke.log
+          grep -q 'PRODUCTION_NATURE_RUNTIME_SMOKE_OK' production-nature-smoke.log
+
+      - name: Run Godot scene smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          echo "=== Transformation smoke test ==="
+          sed -n '80,125p' tests/godot_smoke.gd
+          echo "=== GameLocale script header ==="
+          sed -n '1,45p' scripts/systems/game_locale.gd
+          echo "=== Rift transformation system header and localization ==="
+          sed -n '1,90p' scripts/systems/rift_transformation_system.gd
+          echo "=== Mobile HUD sizing candidates ==="
+          grep -nE 'add_theme_font_size_override|add_theme_constant_override|custom_minimum_size|_hud_scale|font_size' scripts/ui/mobile_hud.gd | head -70 || true
+          echo "=== Player controller construction and system references ==="
+          sed -n '35,65p' scripts/player/player_controller.gd
+          grep -nE 'RiftTransformationSystem|rift_power|GameLocale' scripts/player/player_controller.gd || true
+          echo "=== Autoload registration ==="
+          sed -n '/^\[autoload\]/,/^\[/p' project.godot
+          timeout 90s godot --verbose --headless --path . --script tests/godot_smoke.gd 2>&1 | tee godot-smoke.log
+
+      - name: Export Android ARM64 debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          mkdir -p build
+          godot --headless --path . --export-debug 'Android ARM64 Debug' build/echoes-of-the-rift-debug.apk 2>&1 | tee godot-export.log
+          test -s build/echoes-of-the-rift-debug.apk
+          file build/echoes-of-the-rift-debug.apk
+
+      - name: Package clean Godot source snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s project.godot
+          mkdir -p build
+          zip -qr build/echoes-of-the-rift-source.zip . -x './.git/*' './.godot/*' './build/*' './source-b64/*' './prompt-parts/*' './gameplay-patch-b64/*' './phase3-patch-b64/*' './equipment-system-bundle-b64-v4/*' './equipment-system-bundle-b64-v3/*' './equipment-system-bundle-b64-v2/*' './equipment-system-bundle-b64-v5/*' './equipment-system-bundle-b64/*' './ci-payloads/*' './patches/*.patch.gz'
+          test -s build/echoes-of-the-rift-source.zip
+          unzip -tq build/echoes-of-the-rift-source.zip
+
+      - name: Upload Android APK and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: echoes-of-the-rift-android-arm64-${{ github.run_number }}
+          path: |
+            build/echoes-of-the-rift-debug.apk
+            build/echoes-of-the-rift-source.zip
+            godot-import.log
+            godot-smoke.log
+            godot-export.log
+            production-asset-probe.log
+            production-nature-probe.log
+            production-nature-smoke.log
+            production-hero-smoke.log
+            docs/phase-status.md
+            docs/complete-master-game-prompt.txt
+          if-no-files-found: warn
+          retention-days: 14
+ | head -n 1 || true)"
+          if [ -n "$UAL2_LICENSE_ENTRY" ]; then
+            unzip -p "$RUNNER_TEMP/ual2-standard.zip" "$UAL2_LICENSE_ENTRY" > assets/vendor/quaternius/LICENSE-ANIMATIONS-V2.txt
+          else
+            printf '%s\n' 'Quaternius Universal Animation Library 2 Standard — CC0 1.0 public domain dedication.' 'Source: https://quaternius.itch.io/universal-animation-library-2' > assets/vendor/quaternius/LICENSE-ANIMATIONS-V2.txt
+          fi
+          test -s assets/vendor/quaternius/universal-animation-library-2.glb
+          mkdir -p "$RUNNER_TEMP/premium-gameplay-overhaul"
+          cat ci-payloads/premium-gameplay-overhaul/part-*.txt > "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz.b64"
+          base64 --decode "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz.b64" > "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz"
+          echo "5d4e6c784fb43d239c16fb93b87b7a8a30d8aae83c6021b240debfe9544e95b1  $RUNNER_TEMP/premium-gameplay-overhaul.tar.xz" | sha256sum --check -
+          xz -dc "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz" | tar -xf - -C "$GITHUB_WORKSPACE"
+          python3 patches/premium_gameplay_presentation.py
+          python3 patches/weapon_palm_grips.py
 
       - name: Run source structure tests
         run: python -m unittest discover -s tests -v
