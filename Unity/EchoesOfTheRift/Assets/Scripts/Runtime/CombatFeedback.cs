@@ -54,6 +54,22 @@ namespace EchoesOfTheRift
             return sharedSparkMaterial;
         }
 
+        public static void SpawnCombatLabel(Vector3 position, string message, Color color)
+        {
+            var popup = new GameObject("Combat_Feedback_Label");
+            popup.transform.position = position;
+            var text = popup.AddComponent<TextMesh>();
+            text.text = message;
+            text.anchor = TextAnchor.MiddleCenter;
+            text.alignment = TextAlignment.Center;
+            text.fontSize = 54;
+            text.characterSize = 0.075f;
+            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.color = color;
+            popup.AddComponent<DamageNumberFloat>().Initialize(text, 0.82f);
+            Object.Destroy(popup, 1f);
+        }
+
         private static void SpawnDamageNumber(Vector3 position, float damage, Color color, bool heavy)
         {
             var popup = new GameObject("Damage_Number");
