@@ -38,12 +38,12 @@ class MobileTouchAccessibilityTests(unittest.TestCase):
         self.assertIn('(entry["size"] as Vector2) * control_scale', HUD)
         self.assertIn('var interact_size := Vector2(112, 46) * control_scale', HUD)
 
-    def test_scene_tree_smoke_uses_the_autoload_node_instead_of_a_global_identifier(self):
+    def test_scene_tree_smoke_defines_and_reuses_the_autoload_node(self):
         self.assertIn('var locale: Node = root.get_node_or_null("GameLocale")', SMOKE)
         self.assertIn('locale.call("set_left_handed_controls", true)', SMOKE)
         self.assertIn('locale.call("set_touch_control_scale", 1.15)', SMOKE)
         self.assertNotIn("GameLocale.set_left_handed_controls", SMOKE)
-        self.assertNotIn("GameLocale.touch_control_scale", SMOKE)
+        self.assertNotIn("GameLocale.set_touch_control_scale", SMOKE)
 
     def test_godot_runtime_smoke_exercises_both_layouts_and_settings(self):
         self.assertIn("MOBILE_ACCESSIBILITY_SETTINGS_SMOKE_OK", SMOKE)

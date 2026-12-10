@@ -170,12 +170,26 @@ def main() -> None:
 
     smoke_path = ROOT / "tests/godot_smoke.gd"
     smoke = smoke_path.read_text(encoding="utf-8")
-    smoke = replace_once(smoke_path, smoke,
-        'func _run_smoke_test() -> void:\n',
-        'func _run_smoke_test() -> void:\n'
-        '\tlocale.call("set_left_handed_controls", false)\n'
-        '\tlocale.call("set_touch_control_scale", 1.0)\n',
-        "deterministic touch settings smoke-test setup")
+    locale_setup = """\tvar locale: Node = root.get_node_or_null("GameLocale")
+\tif locale == null:
+\t\tpush_error("The GameLocale autoload is missing from the Godot smoke-test tree.")
+\t\tquit(1)
+\t\treturn
+\tlocale.call("set_left_handed_controls", false)
+\tlocale.call("set_touch_control_scale", 1.0)
+"""
+    smoke_lines = smoke.splitlines()
+    function_index = next((i for i, line in enumerate(smoke_lines) if line == "func _run_smoke_test() -> void:"), None)
+    main_scene_index = next((i for i, line in enumerate(smoke_lines) if '\tvar main_scene: PackedScene = load("res://scenes/ui/main_menu.tscn")' in line), None)
+    if function_index is None or main_scene_index is None or main_scene_index <= function_index:
+        raise SystemExit("Could not find the start of the SceneTree smoke test and its main-scene anchor.")
+    smoke_lines[function_index + 1:main_scene_index] = locale_setup.rstrip("\\n").splitlines()
+    smoke = "\\n".join(smoke_lines) + "\\n"
+    smoke = smoke.replace("GameLocale.set_left_handed_controls(false)", 'locale.call("set_left_handed_controls", false)')
+    smoke = smoke.replace("GameLocale.set_left_handed_controls(true)", 'locale.call("set_left_handed_controls", true)')
+    smoke = smoke.replace("GameLocale.set_touch_control_scale(1.0)", 'locale.call("set_touch_control_scale", 1.0)')
+    smoke = smoke.replace("GameLocale.set_touch_control_scale(1.15)", 'locale.call("set_touch_control_scale", 1.15)')
+    smoke_path.write_text(smoke, encoding="utf-8")
     menu_anchor = '\tprint("MENU_COMPOSITION_SMOKE_OK: animated premium menu card, full 3D hero showcase, portal diorama and twenty-bone hero rig.")\n'
     menu_assertions = '''\tmenu_instance.call("_open_settings")
 \tawait process_frame
