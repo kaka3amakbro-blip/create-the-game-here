@@ -148,6 +148,20 @@ namespace EchoesOfTheRift
             touchSprint = value;
         }
 
+        public void ResetAfterRespawn()
+        {
+            planarVelocity = Vector3.zero;
+            verticalVelocity = -2f;
+            MoveDirection = Vector3.zero;
+            MoveAmount = 0f;
+            touchSprint = false;
+            attacking = false;
+            blocking = false;
+            dodging = false;
+            dodgeUntil = 0f;
+        }
+
+
         public Vector3 GetDodgeDirection()
         {
             if (MoveDirection.sqrMagnitude > 0.08f) return MoveDirection.normalized;
