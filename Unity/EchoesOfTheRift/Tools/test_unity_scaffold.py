@@ -202,6 +202,11 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("ResetAfterRespawn", combat)
         self.assertIn("RIFT RECALL", hud)
         self.assertIn("RECALLED IN", hud)
+        self.assertIn("targetLock.enabled = false", health)
+        self.assertIn("targetLock.enabled = true", health)
+        self.assertIn("if (!enabled || IsDefeated) return", combat)
+        self.assertIn("health.IsDefeated", lock)
+        self.assertIn("heroHealth.IsDefeated", self.read("Assets/Scripts/Runtime/TransformationController.cs"))
 
     def test_git_blob_hash_implementation(self):
         data = b"test-data"
