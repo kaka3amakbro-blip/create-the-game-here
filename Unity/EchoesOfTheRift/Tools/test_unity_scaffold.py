@@ -287,6 +287,11 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("public void ReceiveHitReaction()", combat)
         self.assertIn('CrossFadeInFixedTime("Hit"', combat)
         self.assertIn("Time.time + 0.36f", combat)
+        self.assertIn("motor?.ApplyHitStun(0.36f)", combat)
+        self.assertIn("public void ApplyHitStun(float duration)", motor)
+        self.assertIn("bool hitStunned = Time.time < hitStunnedUntil", motor)
+        self.assertIn("&& !hitStunned", motor)
+        self.assertIn("acceleration * 3f", motor)
         self.assertIn('AddActionState(machine, locomotion, "Hit", combatClips["Hit_Knockback"])', editor)
 
     def test_git_blob_hash_implementation(self):
