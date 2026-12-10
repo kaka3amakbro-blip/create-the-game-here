@@ -143,6 +143,16 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("targetLock.CurrentTarget", hud)
         self.assertIn("targetLock.Initialize(motor, cameraRig)", bootstrap)
 
+
+    def test_ual2_metadata_uses_retry_and_avoids_duplicate_ci_downloads(self):
+        downloader = self.read("Tools/prepare_unity_assets.py")
+        workflow = self.read("../../.github/workflows/unity-source-validation.yml")
+        self.assertIn("def post_json_with_retry", downloader)
+        self.assertIn("exc.code == 429", downloader)
+        self.assertIn("Retry-After", downloader)
+        self.assertIn("payload = post_json_with_retry(request)", downloader)
+        self.assertNotIn("\\n  push:", workflow)
+
     def test_git_blob_hash_implementation(self):
         data = b"test-data"
         expected = hashlib.sha1(b"blob 9\0" + data).hexdigest()
