@@ -32,6 +32,7 @@ class UnityScaffoldTests(unittest.TestCase):
             "Assets/Scripts/Runtime/HoldSprintButton.cs",
             "Assets/Scripts/Runtime/OrbitCameraRig.cs",
             "Assets/Scripts/Runtime/HeroCombatController.cs",
+            "Assets/Scripts/Runtime/HeroHealth.cs",
             "Assets/Scripts/Runtime/CombatFeedback.cs",
             "Assets/Scripts/Runtime/TargetLockController.cs",
             "Assets/Scripts/Runtime/EncounterDirector.cs",
@@ -181,6 +182,23 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("IsVictory", director)
         self.assertIn("EnterEnragePhase", enemy)
         self.assertIn("RIFT_CHAMPION_PHASE_TWO", enemy)
+
+
+    def test_player_defeat_returns_to_checkpoint_and_blocks_damage_during_recall(self):
+        health = self.read("Assets/Scripts/Runtime/HeroHealth.cs")
+        enemy = self.read("Assets/Scripts/Runtime/EnemyBrain.cs")
+        motor = self.read("Assets/Scripts/Runtime/ThirdPersonMotor.cs")
+        combat = self.read("Assets/Scripts/Runtime/HeroCombatController.cs")
+        hud = self.read("Assets/Scripts/Runtime/MobileHUD.cs")
+        self.assertIn("ReviveAtCheckpoint", health)
+        self.assertIn("SetPositionAndRotation(checkpointPosition", health)
+        self.assertIn("Time.unscaledDeltaTime", health)
+        self.assertIn("IsDefeated || amount <= 0f", health)
+        self.assertIn("!playerHealth.IsDefeated", enemy)
+        self.assertIn("ResetAfterRespawn", motor)
+        self.assertIn("ResetAfterRespawn", combat)
+        self.assertIn("RIFT RECALL", hud)
+        self.assertIn("RECALLED IN", hud)
 
     def test_git_blob_hash_implementation(self):
         data = b"test-data"
