@@ -57,7 +57,7 @@ class UnityScaffoldTests(unittest.TestCase):
     def test_uba_cloud_build_does_not_require_a_local_personal_license(self):
         readme = self.read("README.md")
         hook = self.read("Tools/uba_prebuild.sh")
-        editor = self.read("Assets/Scripts/Editor/AndroidBuild.cs")
+        editor = self.read("Assets/Editor/AndroidBuild.cs")
         self.assertIn("Windows 11 24H2", readme)
         self.assertIn("PrepareForCloudBuild", readme)
         self.assertIn("prepare_unity_assets.py", hook)
