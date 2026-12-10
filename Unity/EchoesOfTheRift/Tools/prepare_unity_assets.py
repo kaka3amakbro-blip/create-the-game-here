@@ -6,6 +6,7 @@ import hashlib
 import json
 import shutil
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -86,6 +87,11 @@ UAL2_ZIP_SHA256 = "4008ea208a604773a2b2177d965f0f5d3195498b5bf838c3f5785d68e95f2
 
 def fetch(url: str, destination: Path, expected_sha256: str | None = None) -> bytes:
     destination.parent.mkdir(parents=True, exist_ok=True)
+    if destination.exists():
+        cached = destination.read_bytes()
+        if expected_sha256 is None or hashlib.sha256(cached).hexdigest() == expected_sha256:
+            return cached
+        destination.unlink()
     last_error = None
     for attempt in range(4):
         try:
