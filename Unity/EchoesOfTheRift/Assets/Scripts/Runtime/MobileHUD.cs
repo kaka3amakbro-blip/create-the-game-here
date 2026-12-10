@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace EchoesOfTheRift
@@ -29,6 +31,7 @@ namespace EchoesOfTheRift
         private Text heroNameText;
         private GameObject revivePanel;
         private Text reviveCountdownText;
+        private GameObject pauseOverlay;
 
         public void Initialize(HeroCombatController heroCombat, TransformationController heroTransformation,
             TargetLockController heroTargetLock, EncounterDirector encounterDirector)
@@ -146,6 +149,7 @@ namespace EchoesOfTheRift
 
             BuildStatusPanels(root.transform);
             BuildReviveOverlay(root.transform);
+            BuildPauseMenu(root.transform);
 
             var title = CreateText("Region_Title", root.transform, "VERDANT REACH  •  AETHERIA", 26,
                 new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(760f, 56f), TextAnchor.MiddleCenter);
@@ -189,6 +193,112 @@ namespace EchoesOfTheRift
             enemyPanel.gameObject.SetActive(false);
         }
 
+
+
+        private void BuildPauseMenu(Transform parent)
+        {
+            var pauseRect = CreateCircle("Pause_Button", parent, new Vector2(0.5f, 1f),
+                new Vector2(82f, 82f), new Vector2(510f, -42f), new Color(0.10f, 0.22f, 0.28f, 0.92f));
+            var pauseButton = pauseRect.gameObject.AddComponent<Button>();
+            pauseButton.targetGraphic = pauseRect.GetComponent<Graphic>();
+            pauseButton.onClick.AddListener(TogglePause);
+            var pauseLabel = CreateText("Pause_Label", pauseRect, "Ⅱ", 30, new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(82f, 82f), TextAnchor.MiddleCenter);
+            pauseLabel.raycastTarget = false;
+            pauseLabel.color = Color.white;
+            pauseLabel.fontStyle = FontStyle.Bold;
+
+            var overlay = new GameObject("Pause_Overlay", typeof(RectTransform), typeof(Image));
+            overlay.transform.SetParent(parent, false);
+            var overlayRect = overlay.GetComponent<RectTransform>();
+            overlayRect.anchorMin = Vector2.zero;
+            overlayRect.anchorMax = Vector2.one;
+            overlayRect.offsetMin = Vector2.zero;
+            overlayRect.offsetMax = Vector2.zero;
+            overlay.GetComponent<Image>().color = new Color(0.008f, 0.018f, 0.03f, 0.82f);
+            pauseOverlay = overlay;
+
+            var card = CreatePanel("Pause_Card", overlay.transform, new Vector2(0.5f, 0.5f),
+                new Vector2(600f, 520f), Vector2.zero, new Color(0.025f, 0.065f, 0.085f, 0.98f));
+            var title = CreateText("Pause_Title", card, "PAUSED", 36, new Vector2(0.5f, 1f),
+                new Vector2(0f, -30f), new Vector2(520f, 60f), TextAnchor.MiddleCenter);
+            title.color = new Color(0.83f, 0.94f, 0.97f);
+            title.fontStyle = FontStyle.Bold;
+
+            CreateWideButton(card, "Resume_Button", "RESUME", new Vector2(0f, -155f),
+                new Color(0.12f, 0.48f, 0.55f, 0.98f), ResumeGame);
+            CreateWideButton(card, "Restart_Button", "RESTART ENCOUNTER", new Vector2(0f, -250f),
+                new Color(0.30f, 0.34f, 0.40f, 0.98f), RestartEncounter);
+            CreateWideButton(card, "Quit_Button", "EXIT GAME", new Vector2(0f, -345f),
+                new Color(0.42f, 0.18f, 0.20f, 0.98f), QuitGame);
+
+            pauseOverlay.SetActive(false);
+        }
+
+        private static void CreateWideButton(Transform parent, string name, string label,
+            Vector2 offset, Color color, UnityEngine.Events.UnityAction action)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.sizeDelta = new Vector2(440f, 70f);
+            rect.anchoredPosition = offset;
+            var image = go.GetComponent<Image>();
+            image.color = color;
+            var button = go.AddComponent<Button>();
+            button.targetGraphic = image;
+            button.onClick.AddListener(action);
+            var text = CreateText(name + "_Label", rect, label, 21, new Vector2(0.5f, 0.5f),
+                Vector2.zero, rect.sizeDelta, TextAnchor.MiddleCenter);
+            text.raycastTarget = false;
+            text.color = Color.white;
+            text.fontStyle = FontStyle.Bold;
+        }
+
+        private void TogglePause()
+        {
+            if (pauseOverlay == null) return;
+            if (Time.timeScale > 0f)
+            {
+                Time.timeScale = 0f;
+                pauseOverlay.SetActive(true);
+            }
+            else
+            {
+                ResumeGame();
+            }
+        }
+
+        private void ResumeGame()
+        {
+            if (pauseOverlay != null) pauseOverlay.SetActive(false);
+            Time.timeScale = 1f;
+        }
+
+        private void RestartEncounter()
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        private void QuitGame()
+        {
+            Time.timeScale = 1f;
+            Application.Quit();
+        }
+
+        private void LateUpdate()
+        {
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                TogglePause();
+        }
+
+        private void OnDestroy()
+        {
+            Time.timeScale = 1f;
+        }
 
         private void BuildReviveOverlay(Transform parent)
         {
