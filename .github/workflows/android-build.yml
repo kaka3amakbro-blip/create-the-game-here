@@ -254,7 +254,28 @@ jobs:
           curl -fL --retry 3 "$UAL2_URL" -o "$RUNNER_TEMP/ual2-standard.zip"
           echo "4008ea208a604773a2b2177d965f0f5d3195498b5bf838c3f5785d68e95f2a68  $RUNNER_TEMP/ual2-standard.zip" | sha256sum --check -
           mkdir -p assets/vendor/quaternius
-          UAL2_GLB_ENTRY="$(unzip -Z1 "$RUNNER_TEMP/ual2-standard.zip" | grep -E '(^|/)Unreal-Godot/UAL2_Standard\.glb          mkdir -p "$RUNNER_TEMP/premium-gameplay-overhaul"
+          python3 - "$RUNNER_TEMP/ual2-standard.zip" "assets/vendor/quaternius/universal-animation-library-2.glb" "assets/vendor/quaternius/LICENSE-ANIMATIONS-V2.txt" <<'PY'
+          import shutil
+          import sys
+          import zipfile
+          archive_path, glb_path, license_path = sys.argv[1:]
+          with zipfile.ZipFile(archive_path) as archive:
+              names = archive.namelist()
+              normalize = lambda name: name.replace(chr(92), "/")
+              glb_name = next((name for name in names if normalize(name).endswith("Unreal-Godot/UAL2_Standard.glb")), None)
+              if glb_name is None:
+                  raise SystemExit("UAL2_Standard.glb was not found in the verified Quaternius archive.")
+              with archive.open(glb_name) as source, open(glb_path, "wb") as target:
+                  shutil.copyfileobj(source, target)
+              license_name = next((name for name in names if normalize(name).lower().endswith(("license.txt", "licence.txt"))), None)
+              if license_name is not None:
+                  with archive.open(license_name) as source, open(license_path, "wb") as target:
+                      shutil.copyfileobj(source, target)
+              else:
+                  with open(license_path, "w", encoding="utf-8") as target:
+                      target.write("Quaternius Universal Animation Library 2 Standard — CC0 1.0. Source: https://quaternius.itch.io/universal-animation-library-2\n")
+          PY
+          test -s assets/vendor/quaternius/universal-animation-library-2.glb
           cat ci-payloads/premium-gameplay-overhaul/part-*.txt > "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz.b64"
           base64 --decode "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz.b64" > "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz"
           echo "5d4e6c784fb43d239c16fb93b87b7a8a30d8aae83c6021b240debfe9544e95b1  $RUNNER_TEMP/premium-gameplay-overhaul.tar.xz" | sha256sum --check -
