@@ -71,7 +71,11 @@ namespace EchoesOfTheRift
                     ? new Color(0.90f, 0.47f, 0.20f)
                     : new Color(0.28f, 0.78f, 0.55f);
                 if (staminaText != null)
-                    staminaText.text = "STAMINA  " + Mathf.CeilToInt(motor.Stamina) + "%";
+                {
+                    int staminaPercent = motor.MaximumStamina > 0f
+                        ? Mathf.RoundToInt(motor.Stamina / motor.MaximumStamina * 100f) : 0;
+                    staminaText.text = "STAMINA  " + staminaPercent + "%";
+                }
             }
             if (energyFill != null && transformation != null)
             {
