@@ -248,6 +248,22 @@ jobs:
           python3 patches/aetherwing_flying_enemy.py
           python3 patches/combat_audio_lifecycle.py
           python3 patches/form_signature_abilities.py
+          # Fetch the complementary Quaternius Universal Animation Library 2 (CC0) for authored weapon-specific combat clips.
+          UAL2_RESPONSE="$(curl -fsSL --retry 3 -X POST 'https://quaternius.itch.io/universal-animation-library-2/file/17958478?source=game_download&as_props=1' -H 'Content-Type: application/x-www-form-urlencoded' -d '')"
+          UAL2_URL="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["url"])' <<< "$UAL2_RESPONSE")"
+          curl -fL --retry 3 "$UAL2_URL" -o "$RUNNER_TEMP/ual2-standard.zip"
+          echo "4008ea208a604773a2b2177d965f0f5d3195498b5bf838c3f5785d68e95f2a68  $RUNNER_TEMP/ual2-standard.zip" | sha256sum --check -
+          mkdir -p assets/vendor/quaternius
+          unzip -p "$RUNNER_TEMP/ual2-standard.zip" 'Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb' > assets/vendor/quaternius/universal-animation-library-2.glb
+          unzip -p "$RUNNER_TEMP/ual2-standard.zip" 'Universal Animation Library 2[Standard]/License.txt' > assets/vendor/quaternius/LICENSE-ANIMATIONS-V2.txt
+          test -s assets/vendor/quaternius/universal-animation-library-2.glb
+          mkdir -p "$RUNNER_TEMP/premium-gameplay-overhaul"
+          cat ci-payloads/premium-gameplay-overhaul/part-*.txt > "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz.b64"
+          base64 --decode "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz.b64" > "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz"
+          echo "5d4e6c784fb43d239c16fb93b87b7a8a30d8aae83c6021b240debfe9544e95b1  $RUNNER_TEMP/premium-gameplay-overhaul.tar.xz" | sha256sum --check -
+          xz -dc "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz" | tar -xf - -C "$GITHUB_WORKSPACE"
+          python3 patches/premium_gameplay_presentation.py
+          python3 patches/weapon_palm_grips.py
 
       - name: Run source structure tests
         run: python -m unittest discover -s tests -v
