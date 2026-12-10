@@ -19,8 +19,9 @@ The runtime slice contains:
 - Camera-relative third-person movement and an orbit camera with touch drag, pinch zoom and collision probing.
 - A real imported skinned hero rig, plus a hand-attached sword.
 - Three distinct light-combo links, a dedicated heavy sword attack, a held frontal block with damage reduction, and a held sprint control.
-- Hit detection, enemy telegraph/strike/recovery/stagger/death states.
-- A four-form transformation/energy foundation.
+- Swept-at-the-tip hit sampling during attack windows, once-per-swing target filtering, sword trails, impact particles, floating damage numbers and short impact camera impulses.
+- Dodge invulnerability frames, held frontal guard, collision-aware lunges, enemy telegraph/strike/recovery/stagger/death states, and transformation buffs that modify actual damage and movement speed.
+- A four-form transformation/energy foundation with damage and movement buffs while a form is active.
 - Left-side movement joystick, right-side combat/action controls, a hold-to-block input that does not rotate the camera when pressed, and live hero/enemy health plus transformation-energy bars.
 - A first Verdant Reach world slice using pinned Quaternius Standard glTF nature assets.
 
