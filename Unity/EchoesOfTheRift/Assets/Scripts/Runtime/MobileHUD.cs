@@ -22,7 +22,9 @@ namespace EchoesOfTheRift
         private Image heroHealthFill;
         private Image enemyHealthFill;
         private Image energyFill;
+        private Image staminaFill;
         private Text heroHealthText;
+        private Text staminaText;
         private Text enemyHealthText;
         private Text enemyNameText;
         private Text energyText;
@@ -59,6 +61,17 @@ namespace EchoesOfTheRift
                     revivePanel.SetActive(heroHealth.IsDefeated);
                 if (reviveCountdownText != null && heroHealth.IsDefeated)
                     reviveCountdownText.text = "RECALLED IN  " + Mathf.CeilToInt(heroHealth.ReviveTimeRemaining);
+            }
+            if (staminaFill != null && motor != null)
+            {
+                staminaFill.fillAmount = motor.MaximumStamina > 0f
+                    ? Mathf.Clamp01(motor.Stamina / motor.MaximumStamina) : 0f;
+                bool staminaLow = motor.Stamina <= 20f;
+                staminaFill.color = staminaLow
+                    ? new Color(0.90f, 0.47f, 0.20f)
+                    : new Color(0.28f, 0.78f, 0.55f);
+                if (staminaText != null)
+                    staminaText.text = "STAMINA  " + Mathf.CeilToInt(motor.Stamina) + "%";
             }
             if (energyFill != null && transformation != null)
             {
@@ -165,7 +178,7 @@ namespace EchoesOfTheRift
         private void BuildStatusPanels(Transform parent)
         {
             var heroPanel = CreatePanel("Hero_Status_Panel", parent, new Vector2(0f, 1f),
-                new Vector2(420f, 142f), new Vector2(38f, -34f), new Color(0.025f, 0.055f, 0.075f, 0.78f));
+                new Vector2(420f, 180f), new Vector2(38f, -34f), new Color(0.025f, 0.055f, 0.075f, 0.78f));
             heroNameText = CreateText("Hero_Name", heroPanel, "RIFT WARDEN  •  LEVEL 01", 19,
                 new Vector2(0f, 1f), new Vector2(20f, -12f), new Vector2(370f, 30f), TextAnchor.MiddleLeft);
             heroNameText.color = new Color(0.84f, 0.93f, 0.96f);
@@ -174,10 +187,15 @@ namespace EchoesOfTheRift
             heroHealthText = CreateText("Hero_Health_Value", heroPanel, "240 / 240", 15,
                 new Vector2(1f, 1f), new Vector2(-12f, -31f), new Vector2(130f, 23f), TextAnchor.MiddleRight);
             heroHealthText.color = new Color(0.90f, 0.93f, 0.94f);
+            staminaFill = CreateBar("Hero_Stamina", heroPanel, new Vector2(0f, 1f),
+                new Vector2(20f, -77f), new Vector2(380f, 11f), new Color(0.28f, 0.78f, 0.55f));
+            staminaText = CreateText("Hero_Stamina_Label", heroPanel, "STAMINA  100%", 13,
+                new Vector2(0f, 1f), new Vector2(20f, -94f), new Vector2(360f, 18f), TextAnchor.MiddleLeft);
+            staminaText.color = new Color(0.64f, 0.91f, 0.77f);
             energyFill = CreateBar("Rift_Energy", heroPanel, new Vector2(0f, 1f),
-                new Vector2(20f, -91f), new Vector2(280f, 12f), new Color(0.16f, 0.76f, 0.92f));
-            energyText = CreateText("Rift_Energy_Label", heroPanel, "RIFT ENERGY  100%", 14,
-                new Vector2(0f, 1f), new Vector2(20f, -112f), new Vector2(360f, 22f), TextAnchor.MiddleLeft);
+                new Vector2(20f, -121f), new Vector2(280f, 11f), new Color(0.16f, 0.76f, 0.92f));
+            energyText = CreateText("Rift_Energy_Label", heroPanel, "RIFT ENERGY  100%", 13,
+                new Vector2(0f, 1f), new Vector2(20f, -139f), new Vector2(360f, 20f), TextAnchor.MiddleLeft);
             energyText.color = new Color(0.54f, 0.83f, 0.91f);
 
             enemyPanel = CreatePanel("Enemy_Status_Panel", parent, new Vector2(1f, 1f),
