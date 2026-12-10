@@ -54,7 +54,7 @@ namespace EchoesOfTheRift
         {
             transitionPending = true;
             Debug.Log("ECHOES_WAVE_CLEARED: " + CurrentWave);
-            yield return new WaitForSecondsRealtime(3.2f);
+            yield return new WaitForSeconds(3.2f);
 
             if (CurrentWave >= 3)
             {
