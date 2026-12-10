@@ -10,6 +10,7 @@ namespace EchoesOfTheRift
         public TouchJoystick MovementStick { get; private set; }
         private HeroCombatController combat;
         private TransformationController transformation;
+        private ThirdPersonMotor motor;
         private HeroHealth heroHealth;
         private Transform heroRoot;
         private EnemyBrain enemy;
@@ -25,6 +26,7 @@ namespace EchoesOfTheRift
         {
             combat = heroCombat;
             transformation = heroTransformation;
+            motor = combat != null ? combat.GetComponent<ThirdPersonMotor>() : null;
             heroHealth = combat != null ? combat.GetComponent<HeroHealth>() : null;
             heroRoot = combat != null ? combat.transform : null;
             enemy = FindObjectOfType<EnemyBrain>();
@@ -79,6 +81,17 @@ namespace EchoesOfTheRift
                 new Vector2(92f, 92f), Vector2.zero, new Color(0.60f, 0.80f, 0.88f, 0.78f));
             MovementStick = left.gameObject.AddComponent<TouchJoystick>();
             MovementStick.Configure(knob, 82f);
+
+            var sprintRect = CreateCircle("Sprint_Button", root.transform, new Vector2(0f, 0f),
+                new Vector2(112f, 112f), new Vector2(415f, 95f), new Color(0.20f, 0.43f, 0.36f, 0.90f));
+            var sprintButton = sprintRect.gameObject.AddComponent<Button>();
+            sprintButton.targetGraphic = sprintRect.GetComponent<Graphic>();
+            var sprintLabel = CreateText("Sprint_Label", sprintRect, "RUN", 20, new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(112f, 112f), TextAnchor.MiddleCenter);
+            sprintLabel.raycastTarget = false;
+            sprintLabel.color = Color.white;
+            sprintLabel.fontStyle = FontStyle.Bold;
+            sprintRect.gameObject.AddComponent<HoldSprintButton>().Initialize(motor);
 
             CreateActionButton(root.transform, "Light", new Vector2(1f, 0f), new Vector2(-245f, 205f),
                 new Vector2(132f, 132f), new Color(0.15f, 0.62f, 0.88f, 0.92f), "LIGHT", () => combat?.LightAttack());
