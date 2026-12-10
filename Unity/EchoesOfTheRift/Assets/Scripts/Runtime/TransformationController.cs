@@ -19,6 +19,8 @@ namespace EchoesOfTheRift
         [SerializeField] private int unlockedForms = 1;
         private float activeUntil;
         private int activeForm = -1;
+        public float Energy => energy;
+        public string ActiveFormName => activeForm >= 0 ? forms[activeForm].displayName : string.Empty;
         private GameObject auraObject;
         private ParticleSystem auraParticles;
 
