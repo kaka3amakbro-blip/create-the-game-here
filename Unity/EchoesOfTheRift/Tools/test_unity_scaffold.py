@@ -197,6 +197,8 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("attackDamage * 1.22f", enemy)
         self.assertIn("playerCombat?.RewardPerfectDodge()", enemy)
         self.assertIn("bossShockwaveRadius * 2f", enemy)
+        self.assertIn("Mathf.Sin(Time.time * 11f)", enemy)
+        self.assertIn("float warningPulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 11f)", enemy)
         self.assertIn("warningRingMaterial.color = new Color(1f, 0.10f, 0.035f, 0.92f)", enemy)
         self.assertIn("warningRingMaterial.color = archetype == EnemyArchetype.RiftBrute", enemy)
         self.assertIn("private void OnDestroy()", enemy)
