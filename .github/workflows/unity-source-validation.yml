@@ -22,8 +22,14 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Install pinned C# syntax parser
+        run: python3 -m pip install --disable-pip-version-check tree-sitter==0.27.0 tree-sitter-c-sharp==0.24.0
+
       - name: Check project scaffold
         run: python3 -m unittest Unity/EchoesOfTheRift/Tools/test_unity_scaffold.py
+
+      - name: Parse every authored Unity C# file
+        run: python3 Unity/EchoesOfTheRift/Tools/validate_csharp_syntax.py
 
       - name: Validate Unity Build Automation shell hook
         run: bash -n Unity/EchoesOfTheRift/Tools/uba_prebuild.sh
