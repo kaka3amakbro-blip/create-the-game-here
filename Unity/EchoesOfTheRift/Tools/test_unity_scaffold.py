@@ -281,6 +281,7 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("damageRatio", hud)
         self.assertIn("TextureFormat.RGBA32", hud)
         combat = self.read("Assets/Scripts/Runtime/HeroCombatController.cs")
+        motor = self.read("Assets/Scripts/Runtime/ThirdPersonMotor.cs")
         editor = self.read("Assets/Editor/AndroidBuild.cs")
         self.assertIn("combat.ReceiveHitReaction()", health)
         self.assertIn("&& !combat.IsBlocking", health)
