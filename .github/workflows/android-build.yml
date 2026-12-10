@@ -5,6 +5,7 @@ on:
     branches:
       - game-dev/phase-0-foundation
       - game-dev/quality-overhaul
+      - game-dev/core-feel-overhaul
   pull_request:
     branches:
       - game-dev/phase-0-foundation
@@ -224,7 +225,71 @@ jobs:
           python3 ci/verify_quality_assets.py
           python3 ci/verify_nature_assets.py
           python3 patches/production_hero_integration.py
+          cat ci-payloads/core-feel-overhaul.001.b64 ci-payloads/core-feel-overhaul.002.b64 ci-payloads/core-feel-overhaul.003.b64 ci-payloads/core-feel-overhaul.004.b64 ci-payloads/core-feel-overhaul.005.b64 > "$RUNNER_TEMP/core-feel-overhaul.py.gz.b64"
+          base64 --decode "$RUNNER_TEMP/core-feel-overhaul.py.gz.b64" > "$RUNNER_TEMP/core-feel-overhaul.py.gz"
+          echo "3324f8ff387f92615aabd736ebc5c2f75455ac33b29ad1b1388284e8566ac2f3  $RUNNER_TEMP/core-feel-overhaul.py.gz" | sha256sum --check -
+          gzip -dc "$RUNNER_TEMP/core-feel-overhaul.py.gz" > patches/core_feel_overhaul.py
+          python3 ci-payloads/fix_core_hero_forward_anchor.py
+          # Print the actual hero source block if its generated-node names differ from the patch baseline.
+          python3 patches/core_feel_overhaul.py
+          python3 ci-payloads/fix_ember_first_entry_build.py
+          python3 ci-payloads/fix_lazy_region_smoke_order.py
+          python3 ci-payloads/fix_heavy_finisher_priority.py
+          python3 ci-payloads/fix_stale_heavy_smoke_assertion.py
+          python3 ci-payloads/fix_energy_blade_idle_clip.py
+          # Inspect actual region build guards and the precise Ember gate smoke assertion.
+          # Emit the exact imported-hero stance branch before the runtime smoke test.
+          # Smoke assertions intentionally wait for landing transitions before checking weapon-ready idles.
           python3 patches/production_forest_asset_integration.py
+          python3 patches/advanced_melee_windows.py
+          python3 patches/world_map_fast_travel.py
+          python3 patches/ensure_world_map_panel_build.py
+          python3 patches/game_quality_manager.py
+          python3 patches/runtime_feature_smoke.py
+          python3 patches/weapon_specific_combo_styles.py
+          python3 patches/aetherwing_flying_enemy.py
+          python3 patches/combat_audio_lifecycle.py
+          python3 patches/form_signature_abilities.py
+          # Fetch the pinned CC0 Quaternius Universal Animation Library 2 for authored sword combat clips.
+          UAL2_RESPONSE="$(curl -fsSL --retry 3 -X POST 'https://quaternius.itch.io/universal-animation-library-2/file/17958478?source=game_download&as_props=1' -H 'Content-Type: application/x-www-form-urlencoded' -d '')"
+          UAL2_URL="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["url"])' <<< "$UAL2_RESPONSE")"
+          curl -fL --retry 3 "$UAL2_URL" -o "$RUNNER_TEMP/ual2-standard.zip"
+          echo "4008ea208a604773a2b2177d965f0f5d3195498b5bf838c3f5785d68e95f2a68  $RUNNER_TEMP/ual2-standard.zip" | sha256sum --check -
+          mkdir -p assets/vendor/quaternius
+          python3 - "$RUNNER_TEMP/ual2-standard.zip" "assets/vendor/quaternius/universal-animation-library-2.glb" "assets/vendor/quaternius/LICENSE-ANIMATIONS-V2.txt" <<'PY'
+          import shutil
+          import sys
+          import zipfile
+          archive_path, glb_path, license_path = sys.argv[1:]
+          with zipfile.ZipFile(archive_path) as archive:
+              names = archive.namelist()
+              normalize = lambda name: name.replace(chr(92), "/")
+              glb_name = next((name for name in names if normalize(name).endswith("Unreal-Godot/UAL2_Standard.glb")), None)
+              if glb_name is None:
+                  raise SystemExit("UAL2_Standard.glb was not found in the verified Quaternius archive.")
+              with archive.open(glb_name) as source, open(glb_path, "wb") as target:
+                  shutil.copyfileobj(source, target)
+              license_name = next((name for name in names if normalize(name).lower().endswith(("license.txt", "licence.txt"))), None)
+              if license_name is not None:
+                  with archive.open(license_name) as source, open(license_path, "wb") as target:
+                      shutil.copyfileobj(source, target)
+              else:
+                  with open(license_path, "w", encoding="utf-8") as target:
+                      target.write("Quaternius Universal Animation Library 2 Standard — CC0 1.0. Source: https://quaternius.itch.io/universal-animation-library-2\\n")
+          PY
+          test -s assets/vendor/quaternius/universal-animation-library-2.glb
+          cat ci-payloads/premium-gameplay-overhaul/part-*.txt > "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz.b64"
+          base64 --decode "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz.b64" > "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz"
+          echo "5d4e6c784fb43d239c16fb93b87b7a8a30d8aae83c6021b240debfe9544e95b1  $RUNNER_TEMP/premium-gameplay-overhaul.tar.xz" | sha256sum --check -
+          xz -dc "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz" | tar -xf - -C "$GITHUB_WORKSPACE"
+          python3 patches/premium_gameplay_presentation.py
+          python3 patches/fix_premium_mobile_hud_match.py
+          python3 patches/weapon_palm_grips.py
+          python3 patches/fix_deferred_lambda_cleanup.py
+          python3 patches/fix_combat_audio_smoke_drain.py
+          python3 patches/mobile_touch_accessibility.py
+          python3 patches/reduced_camera_shake_accessibility.py
+          python3 patches/separate_audio_mix_controls.py
 
       - name: Run source structure tests
         run: python -m unittest discover -s tests -v
@@ -361,6 +426,31 @@ jobs:
           timeout 90s godot --headless --path . --script ci/production_hero_smoke.gd 2>&1 | tee production-hero-smoke.log
           grep -q 'PRODUCTION_HERO_RUNTIME_SMOKE_OK' production-hero-smoke.log
 
+      - name: Diagnose MobileHUD GDScript parse failure
+        shell: bash
+        run: |
+          set -u
+          export PATH="$HOME/.local/bin:$PATH"
+          nl -ba scripts/ui/mobile_hud.gd > mobile-hud-source.txt
+          cat > ci/mobile_hud_parse_probe.gd <<'GDS'
+          extends SceneTree
+          func _initialize() -> void:
+              print("MOBILE_HUD_PARSE_PROBE_BEGIN")
+              var hud_script = load("res://scripts/ui/mobile_hud.gd")
+              if hud_script == null:
+                  push_error("MOBILE_HUD_LOAD_RETURNED_NULL")
+                  quit(2)
+                  return
+              print("MOBILE_HUD_PARSE_PROBE_OK: ", hud_script.get_global_name())
+              quit(0)
+          GDS
+          set +e
+          timeout 30s godot --headless --path . --script ci/mobile_hud_parse_probe.gd 2>&1 | tee mobile-hud-parse.log
+          status=${PIPESTATUS[0]}
+          set -e
+          echo "MOBILE_HUD_PROBE_EXIT=$status"
+          exit 0
+
       - name: Run production nature batching and collision smoke test
         shell: bash
         run: |
@@ -388,6 +478,10 @@ jobs:
           echo "=== Autoload registration ==="
           sed -n '/^\[autoload\]/,/^\[/p' project.godot
           timeout 90s godot --verbose --headless --path . --script tests/godot_smoke.gd 2>&1 | tee godot-smoke.log
+          if grep -q 'ObjectDB instances were leaked' godot-smoke.log; then
+            echo "Godot smoke test reported leaked ObjectDB resources during shutdown."
+            exit 1
+          fi
 
       - name: Export Android ARM64 debug APK
         shell: bash
@@ -424,6 +518,8 @@ jobs:
             production-nature-probe.log
             production-nature-smoke.log
             production-hero-smoke.log
+            mobile-hud-parse.log
+            mobile-hud-source.txt
             docs/phase-status.md
             docs/complete-master-game-prompt.txt
           if-no-files-found: warn
