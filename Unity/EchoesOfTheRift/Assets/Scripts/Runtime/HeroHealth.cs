@@ -67,6 +67,7 @@ namespace EchoesOfTheRift
             ResolveReferences();
             ReviveTimeRemaining = reviveDelay;
             targetLock?.Unlock();
+            if (targetLock != null) targetLock.enabled = false;
             if (motor != null) motor.enabled = false;
             if (combat != null) combat.enabled = false;
             if (characterController != null) characterController.enabled = false;
@@ -87,6 +88,7 @@ namespace EchoesOfTheRift
             IsDefeated = false;
             if (motor != null) motor.enabled = true;
             if (combat != null) combat.enabled = true;
+            if (targetLock != null) targetLock.enabled = true;
             animator?.CrossFadeInFixedTime("Locomotion", 0.12f);
             Debug.Log("HERO_RECALLED: checkpoint restored, health=" + CurrentHealth);
         }
