@@ -19,7 +19,7 @@ The runtime slice contains:
 - Camera-relative third-person movement and an orbit camera with touch drag, pinch zoom and collision probing.
 - A real imported skinned hero rig, plus a hand-attached sword.
 - Three distinct light-combo links, a dedicated heavy sword attack, a held frontal block with damage reduction, and a stamina-driven hold sprint with visible recovery.
-- Swept-at-the-tip hit sampling during attack windows, once-per-swing target filtering, sword trails, impact particles, floating damage numbers, imported player hit-knockback animation that interrupts active combos, short hit/impact camera impulses and a fading red-edge damage vignette.
+- Swept-at-the-tip hit sampling during attack windows, once-per-swing target filtering, sword trails, impact particles, floating damage numbers, imported player hit-knockback animation that interrupts active combos and briefly suppresses movement/sprint after an unblocked hit, short hit/impact camera impulses and a fading red-edge damage vignette.
 - Dodge invulnerability frames, held frontal guard, collision-aware lunges, enemy telegraph/strike/recovery/stagger/death states, and transformation buffs that modify actual damage and movement speed.
 - A four-form transformation/energy foundation with damage and movement buffs while a form is active.
 - Left-side movement joystick with stale-touch rejection after recall; right-side combat/action controls (light, heavy, dodge, jump, transformation, held block, held sprint and target lock/cycle); live hero/locked-enemy health, stamina and transformation-energy bars, plus a non-blocking damage-edge vignette.
