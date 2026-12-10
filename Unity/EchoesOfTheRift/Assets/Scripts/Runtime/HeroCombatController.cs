@@ -200,6 +200,19 @@ namespace EchoesOfTheRift
             motor?.CameraRig?.AddImpactImpulse(0.035f, 0.16f);
         }
 
+        public void ReceiveHitReaction()
+        {
+            if (!enabled || IsDefeated || IsBlocking) return;
+            actionActive = false;
+            comboIndex = 0;
+            queuedCombo = 0;
+            nextAttackAt = Mathf.Max(nextAttackAt, Time.time + 0.36f);
+            hitThisSwing.Clear();
+            SetTrail(false);
+            motor?.EndAction();
+            animator?.CrossFadeInFixedTime("Hit", 0.045f);
+        }
+
         private void StartLightCombo(int step)
         {
             comboIndex = Mathf.Clamp(step, 1, 3);
