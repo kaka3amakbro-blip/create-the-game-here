@@ -21,7 +21,7 @@ The runtime slice contains:
 - Three distinct light-combo links, a dedicated heavy sword attack, and a held frontal block with damage reduction.
 - Hit detection, enemy telegraph/strike/recovery/stagger/death states.
 - A four-form transformation/energy foundation.
-- Left-side movement joystick and right-side combat/action controls, including a hold-to-block input that does not rotate the camera when pressed.
+- Left-side movement joystick, right-side combat/action controls, a hold-to-block input that does not rotate the camera when pressed, and live hero/enemy health plus transformation-energy bars.
 - A first Verdant Reach world slice using pinned Quaternius Standard glTF nature assets.
 
 ## Reproducible asset pipeline
