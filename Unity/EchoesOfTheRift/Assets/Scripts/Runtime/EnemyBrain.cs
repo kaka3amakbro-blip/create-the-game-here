@@ -25,6 +25,7 @@ namespace EchoesOfTheRift
         [SerializeField] private float strikeDuration = 0.24f;
         [SerializeField] private float recoveryDuration = 0.85f;
         [SerializeField] private float bodyScale = 1f;
+        [SerializeField, Min(2f)] private float bossShockwaveRadius = 6.8f;
 
         private CharacterController controller;
         private BrainState state = BrainState.Approach;
@@ -35,6 +36,8 @@ namespace EchoesOfTheRift
         private GameObject warningRing;
         private float maximumHealth;
         private bool enraged;
+        private bool nextAttackIsShockwave;
+        private bool currentAttackIsShockwave;
         private ParticleSystem enrageAura;
 
         public bool IsDead => state == BrainState.Dead;
@@ -169,8 +172,15 @@ namespace EchoesOfTheRift
                 else if (attackCooldown <= 0f)
                 {
                     state = BrainState.Telegraph;
-                    stateTimer = telegraphDuration;
+                    currentAttackIsShockwave = IsBoss && enraged && nextAttackIsShockwave;
+                    if (IsBoss && enraged) nextAttackIsShockwave = !nextAttackIsShockwave;
+                    stateTimer = telegraphDuration * (currentAttackIsShockwave ? 1.18f : 1f);
                     ShowWarning(true);
+                    if (currentAttackIsShockwave)
+                    {
+                        CombatFeedback.SpawnCombatLabel(transform.position + Vector3.up * (2.25f * bodyScale),
+                            "RIFT SLAM  •  EVADE", new Color(1f, 0.42f, 0.12f));
+                    }
                     animator?.CrossFadeInFixedTime(
                         archetype == EnemyArchetype.RiftRavager ? "Sword_Combo_A" : "Sword_Block",
                         0.08f);
@@ -188,7 +198,10 @@ namespace EchoesOfTheRift
                         archetype == EnemyArchetype.RiftRavager ? "Sword_Combo_B" : "Sword_Heavy",
                         0.05f);
 
-                    if (distance < attackRange + 0.42f)
+                    bool attackConnects = currentAttackIsShockwave
+                        ? distance <= bossShockwaveRadius
+                        : distance < attackRange + 0.42f;
+                    if (attackConnects)
                     {
                         var playerHealth = target.GetComponent<HeroHealth>();
                         var playerCombat = target.GetComponent<HeroCombatController>();
@@ -199,8 +212,16 @@ namespace EchoesOfTheRift
 
                         if (playerHealth != null && !playerHealth.IsDefeated && !dodged)
                         {
-                            float damage = frontalBlock ? attackDamage * 0.25f : attackDamage;
+                            float baseDamage = currentAttackIsShockwave ? attackDamage * 1.22f : attackDamage;
+                            float damage = frontalBlock ? baseDamage * 0.25f : baseDamage;
                             playerHealth.TakeDamage(damage);
+                            if (currentAttackIsShockwave)
+                            {
+                                CombatFeedback.SpawnImpact(target.position + Vector3.up * 0.35f,
+                                    attackDirection, damage, true);
+                                var cameraRig = Camera.main != null ? Camera.main.GetComponent<OrbitCameraRig>() : null;
+                                cameraRig?.AddImpactImpulse(0.17f, 0.34f);
+                            }
                             if (frontalBlock)
                                 Debug.Log("ENEMY_ATTACK_BLOCKED: frontal guard reduced incoming damage by 75 percent.");
                         }
@@ -231,6 +252,7 @@ namespace EchoesOfTheRift
         private void EnterEnragePhase()
         {
             enraged = true;
+            nextAttackIsShockwave = true;
             moveSpeed *= 1.22f;
             attackRange += 0.48f;
             attackDamage *= 1.38f;
@@ -278,8 +300,18 @@ namespace EchoesOfTheRift
                 warningRing = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 warningRing.name = "Enemy_Attack_Telegraph";
                 warningRing.transform.SetParent(transform, false);
-                warningRing.transform.localPosition = new Vector3(0f, 0.035f * bodyScale, attackRange * 0.34f);
-                warningRing.transform.localScale = new Vector3(attackRange * 0.78f, 0.012f, attackRange * 0.78f);
+                if (currentAttackIsShockwave)
+                {
+                    warningRing.transform.localPosition = new Vector3(0f, 0.035f * bodyScale, 0f);
+                    warningRing.transform.localScale = new Vector3(
+                        bossShockwaveRadius * 2f, 0.012f, bossShockwaveRadius * 2f);
+                }
+                else
+                {
+                    warningRing.transform.localPosition = new Vector3(0f, 0.035f * bodyScale, attackRange * 0.34f);
+                    warningRing.transform.localScale = new Vector3(
+                        attackRange * 0.78f, 0.012f, attackRange * 0.78f);
+                }
                 var collider = warningRing.GetComponent<Collider>();
                 if (collider != null) Destroy(collider);
                 var renderer = warningRing.GetComponent<Renderer>();
@@ -287,9 +319,11 @@ namespace EchoesOfTheRift
                 if (shader != null)
                 {
                     var mat = new Material(shader);
-                    mat.color = archetype == EnemyArchetype.RiftBrute || archetype == EnemyArchetype.RiftChampion
-                        ? new Color(1f, 0.38f, 0.08f, 0.72f)
-                        : new Color(1f, 0.10f, 0.08f, 0.65f);
+                    mat.color = currentAttackIsShockwave
+                        ? new Color(1f, 0.10f, 0.035f, 0.92f)
+                        : (archetype == EnemyArchetype.RiftBrute || archetype == EnemyArchetype.RiftChampion
+                            ? new Color(1f, 0.38f, 0.08f, 0.72f)
+                            : new Color(1f, 0.10f, 0.08f, 0.65f));
                     renderer.material = mat;
                 }
             }
