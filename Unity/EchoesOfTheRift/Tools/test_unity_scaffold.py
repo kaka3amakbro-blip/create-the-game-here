@@ -34,6 +34,8 @@ class UnityScaffoldTests(unittest.TestCase):
             "Assets/Scripts/Runtime/HeroCombatController.cs",
             "Assets/Scripts/Runtime/CombatFeedback.cs",
             "Assets/Scripts/Runtime/TargetLockController.cs",
+            "Assets/Scripts/Runtime/EncounterDirector.cs",
+            "Assets/Scripts/Runtime/RuntimeEnemyFactory.cs",
             "Assets/Scripts/Runtime/EnemyBrain.cs",
             "Assets/Scripts/Runtime/TransformationController.cs",
             "Assets/Scripts/Runtime/MobileHUD.cs",
@@ -165,11 +167,14 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("health = 1150f", enemy)
         self.assertIn("SpawnEnemy(heroPrefab", bootstrap)
         self.assertIn("EnemyArchetype.RiftRavager", bootstrap)
-        self.assertIn("EnemyArchetype.RiftBrute", bootstrap)
-        self.assertIn("new Vector3(2.1f, 0f, 9.0f)", bootstrap)
-        self.assertIn("new Vector3(-4.6f, 0f, 13.2f)", bootstrap)
-        self.assertIn("new Vector3(5.0f, 0f, 17.0f)", bootstrap)
+        self.assertIn("EnemyArchetype.RiftBrute", enemy)
+        self.assertIn("SpawnCurrentWave", self.read("Assets/Scripts/Runtime/EncounterDirector.cs"))
+        self.assertIn("EnemyArchetype.RiftChampion", self.read("Assets/Scripts/Runtime/EncounterDirector.cs"))
+        self.assertIn("RuntimeEnemyFactory.Spawn", self.read("Assets/Scripts/Runtime/EncounterDirector.cs"))
+        self.assertIn("encounter.Initialize(heroRoot.transform, heroPrefab)", bootstrap)
         self.assertIn("enemy.DisplayName", hud)
+        self.assertIn("encounter.StatusLabel", hud)
+        self.assertIn("WAVE I", self.read("Assets/Scripts/Runtime/EncounterDirector.cs"))
 
     def test_git_blob_hash_implementation(self):
         data = b"test-data"
