@@ -22,7 +22,8 @@ The runtime slice contains:
 - Swept-at-the-tip hit sampling during attack windows, once-per-swing target filtering, sword trails, impact particles, floating damage numbers and short impact camera impulses.
 - Dodge invulnerability frames, held frontal guard, collision-aware lunges, enemy telegraph/strike/recovery/stagger/death states, and transformation buffs that modify actual damage and movement speed.
 - A four-form transformation/energy foundation with damage and movement buffs while a form is active.
-- Left-side movement joystick, right-side combat/action controls, a hold-to-block input that does not rotate the camera when pressed, and live hero/enemy health plus transformation-energy bars.
+- Left-side movement joystick, right-side combat/action controls (light, heavy, dodge, jump, transformation, held block, held sprint and target lock/cycle), and live hero/locked-enemy health plus transformation-energy bars.
+- Target lock assist for the orbit camera, locked-target facing/strafe movement, and a rotating ground marker around the selected enemy.
 - A first Verdant Reach world slice using pinned Quaternius Standard glTF nature assets.
 
 ## Reproducible asset pipeline
