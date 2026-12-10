@@ -3,6 +3,14 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ASSET_SCRIPT="$SCRIPT_DIR/prepare_unity_assets.py"
+PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+VERSION_FILE="$PROJECT_DIR/ProjectSettings/ProjectVersion.txt"
+EXPECTED_EDITOR_VERSION="6000.7.0f1"
+
+if ! grep -qx "m_EditorVersion: $EXPECTED_EDITOR_VERSION" "$VERSION_FILE"; then
+  echo "ERROR: ECHOES is pinned to Unity $EXPECTED_EDITOR_VERSION. Refusing an unexpected project editor version." >&2
+  exit 1
+fi
 
 if command -v python3 >/dev/null 2>&1; then
   PYTHON_BIN="python3"
@@ -13,6 +21,6 @@ else
   exit 1
 fi
 
-echo "ECHOES_UBA_PREBUILD: downloading and verifying pinned character, animation and CC0 world assets."
+echo "ECHOES_UBA_PREBUILD: Unity $EXPECTED_EDITOR_VERSION project pin verified; downloading and verifying pinned character, animation and CC0 world assets."
 "$PYTHON_BIN" "$ASSET_SCRIPT"
 echo "ECHOES_UBA_PREBUILD_OK"
