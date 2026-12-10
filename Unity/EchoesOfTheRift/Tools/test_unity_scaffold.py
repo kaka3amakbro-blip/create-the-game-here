@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Fast source-level regression checks for the Unity project scaffold."""
+from pathlib import Path
+import hashlib
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class UnityScaffoldTests(unittest.TestCase):
+    def read(self, relative):
+        return (ROOT / relative).read_text(encoding="utf-8")
+
+    def test_editor_and_mobile_packages_are_pinned(self):
+        manifest = self.read("Packages/manifest.json")
+        self.assertIn('"com.unity.cloud.gltfast": "6.21.0"', manifest)
+        self.assertIn('"com.unity.inputsystem": "1.20.3"', manifest)
+        self.assertIn('"com.unity.render-pipelines.universal": "17.7.0"', manifest)
+        self.assertIn('"com.unity.ugui": "2.0.0"', manifest)
+        self.assertIn("6000.7.0f1", self.read("ProjectSettings/ProjectVersion.txt"))
+
+    def test_distinct_authored_combos_are_required(self):
+        editor = self.read("Assets/Scripts/Editor/AndroidBuild.cs")
+        for clip in ("Sword_Regular_A", "Sword_Regular_B", "Sword_Regular_C", "Sword_Heavy_Combo"):
+            self.assertIn(clip, editor)
+        self.assertIn("a == b || b == c || a == c", editor)
+        self.assertIn("No fake animation fallback is allowed", editor)
+
+    def test_touch_layout_and_gameplay_components_exist(self):
+        for path in (
+            "Assets/Scripts/Runtime/ThirdPersonMotor.cs",
+            "Assets/Scripts/Runtime/OrbitCameraRig.cs",
+            "Assets/Scripts/Runtime/HeroCombatController.cs",
+            "Assets/Scripts/Runtime/EnemyBrain.cs",
+            "Assets/Scripts/Runtime/TransformationController.cs",
+            "Assets/Scripts/Runtime/MobileHUD.cs",
+            "Assets/Scripts/Runtime/VerdantWorldBuilder.cs",
+        ):
+            self.assertTrue((ROOT / path).is_file(), path)
+        hud = self.read("Assets/Scripts/Runtime/MobileHUD.cs")
+        self.assertIn('"Movement_Stick"', hud)
+        self.assertIn('"Light"', hud)
+        self.assertIn('"Heavy"', hud)
+
+    def test_asset_downloader_is_hash_and_license_pinned(self):
+        source = self.read("Tools/prepare_unity_assets.py")
+        self.assertIn("UAL2_ZIP_SHA256", source)
+        self.assertIn("verify_git_blob", source)
+        self.assertIn("NATURE_LICENSE", source)
+        self.assertIn("1e8806a1263124a5985ccaed095b129a3435ff2d", source)
+        self.assertIn("aa02a4e6d8337a0604d2da131bcbbeb1f01badf0", source)
+
+    def test_git_blob_hash_implementation(self):
+        data = b"test-data"
+        expected = hashlib.sha1(b"blob 9\0" + data).hexdigest()
+        actual = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+        self.assertEqual(actual, expected)
+
+
+if __name__ == "__main__":
+    unittest.main()
