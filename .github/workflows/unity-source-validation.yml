@@ -1,12 +1,6 @@
 name: ECHOES — Unity Source and Asset Validation
 
 on:
-  push:
-    branches:
-      - game-dev/unity-67-foundation
-    paths:
-      - 'Unity/EchoesOfTheRift/**'
-      - '.github/workflows/unity-source-validation.yml'
   pull_request:
     paths:
       - 'Unity/EchoesOfTheRift/**'
