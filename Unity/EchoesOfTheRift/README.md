@@ -19,10 +19,10 @@ The runtime slice contains:
 - Camera-relative third-person movement and an orbit camera with touch drag, pinch zoom and collision probing.
 - A real imported skinned hero rig, plus a hand-attached sword.
 - Three distinct light-combo links, a dedicated heavy sword attack, a held frontal block with damage reduction, and a stamina-driven hold sprint with visible recovery.
-- Swept-at-the-tip hit sampling during attack windows, once-per-swing target filtering, sword trails, impact particles, floating damage numbers and short impact camera impulses.
+- Swept-at-the-tip hit sampling during attack windows, once-per-swing target filtering, sword trails, impact particles, floating damage numbers, short hit/impact camera impulses and a fading red-edge damage vignette.
 - Dodge invulnerability frames, held frontal guard, collision-aware lunges, enemy telegraph/strike/recovery/stagger/death states, and transformation buffs that modify actual damage and movement speed.
 - A four-form transformation/energy foundation with damage and movement buffs while a form is active.
-- Left-side movement joystick with stale-touch rejection after recall; right-side combat/action controls (light, heavy, dodge, jump, transformation, held block, held sprint and target lock/cycle); live hero/locked-enemy health, stamina and transformation-energy bars.
+- Left-side movement joystick with stale-touch rejection after recall; right-side combat/action controls (light, heavy, dodge, jump, transformation, held block, held sprint and target lock/cycle); live hero/locked-enemy health, stamina and transformation-energy bars, plus a non-blocking damage-edge vignette.
 - Target lock assist for the orbit camera, locked-target facing/strafe movement, and a rotating ground marker around the selected enemy.
 - A first Verdant Reach world slice using pinned Quaternius Standard glTF nature assets.
 - Three opening enemy archetypes—Stalker, fast Ravager and heavy Brute—with different health, movement speed, attack timing, attack reach, damage and resistance.
