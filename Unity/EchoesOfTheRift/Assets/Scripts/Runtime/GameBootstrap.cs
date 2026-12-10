@@ -29,7 +29,7 @@ namespace EchoesOfTheRift
             }
 
             var heroRoot = new GameObject("Hero_Controller");
-            heroRoot.transform.position = new Vector3(0f, 2.2f, -22f);
+            heroRoot.transform.position = new Vector3(0f, VerdantWorldBuilder.SampleHeight(0f, -22f) + 0.05f, -22f);
             var controller = heroRoot.AddComponent<CharacterController>();
             controller.height = 1.85f; controller.radius = 0.34f;
             controller.center = new Vector3(0f, 0.93f, 0f);
@@ -58,7 +58,7 @@ namespace EchoesOfTheRift
             var transformation = heroRoot.AddComponent<TransformationController>();
 
             var enemyRoot = new GameObject("Rift_Stalker_Controller");
-            enemyRoot.transform.position = new Vector3(1.4f, 1.8f, 6.5f);
+            enemyRoot.transform.position = new Vector3(1.4f, VerdantWorldBuilder.SampleHeight(1.4f, 6.5f) + 0.05f, 6.5f);
             enemyRoot.transform.rotation = Quaternion.LookRotation(-Vector3.forward);
             enemyRoot.AddComponent<CharacterController>();
             var enemyModel = Instantiate(heroPrefab, enemyRoot.transform, false);
