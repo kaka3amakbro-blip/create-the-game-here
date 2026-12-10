@@ -1,0 +1,46 @@
+name: ECHOES — Unity Source and Asset Validation
+
+on:
+  push:
+    branches:
+      - game-dev/unity-67-foundation
+    paths:
+      - 'Unity/EchoesOfTheRift/**'
+      - '.github/workflows/unity-source-validation.yml'
+  pull_request:
+    paths:
+      - 'Unity/EchoesOfTheRift/**'
+      - '.github/workflows/unity-source-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    name: Validate pinned Unity source and third-party assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check project scaffold
+        run: python3 -m unittest Unity/EchoesOfTheRift/Tools/test_unity_scaffold.py
+
+      - name: Download and verify immutable third-party sources
+        run: python3 Unity/EchoesOfTheRift/Tools/prepare_unity_assets.py
+
+      - name: Verify expected imported source files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s Unity/EchoesOfTheRift/Assets/Downloaded/Character/night-striker.glb
+          test -s Unity/EchoesOfTheRift/Assets/Downloaded/Character/universal-animation-library.glb
+          test -s Unity/EchoesOfTheRift/Assets/Downloaded/Character/universal-animation-library-2.glb
+          test -s Unity/EchoesOfTheRift/Assets/Downloaded/Nature/CommonTree_1.gltf
+          test -s Unity/EchoesOfTheRift/Assets/Downloaded/Licenses/LICENSE-ANIMATIONS-V2.txt
+          echo "UNITY_PINNED_SOURCE_VALIDATION_OK"
