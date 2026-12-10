@@ -69,6 +69,24 @@ namespace EchoesOfTheRift.Editor
             BuildStartupScene();
         }
 
+
+        private static void EnableNewInputBackend()
+        {
+            PlayerSettings playerSettings = Resources.FindObjectsOfTypeAll<PlayerSettings>().FirstOrDefault();
+            if (playerSettings == null)
+                throw new BuildFailedException("Unity did not expose PlayerSettings for enabling the Input System backend.");
+
+            var serializedSettings = new SerializedObject(playerSettings);
+            var inputHandler = serializedSettings.FindProperty("activeInputHandler");
+            if (inputHandler == null)
+                throw new BuildFailedException("PlayerSettings.activeInputHandler is unavailable in this Unity editor version.");
+
+            // 0 = legacy input manager, 1 = Input System package, 2 = both.
+            inputHandler.intValue = 1;
+            serializedSettings.ApplyModifiedProperties();
+            Debug.Log("ECHOES_INPUT_BACKEND_READY: activeInputHandler=1 (Input System only).");
+        }
+
         private static void ConfigureProject()
         {
             PlayerSettings.companyName = "Echoes of the Rift Studio";
@@ -80,6 +98,7 @@ namespace EchoesOfTheRift.Editor
             PlayerSettings.allowedAutorotateToPortrait = false;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.colorSpace = ColorSpace.Linear;
+            EnableNewInputBackend();
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
