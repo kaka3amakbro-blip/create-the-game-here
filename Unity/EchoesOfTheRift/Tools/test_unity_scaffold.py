@@ -328,6 +328,10 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn('PlayerSettings.bundleVersion = "0.1.0"', editor)
         self.assertIn("PlayerSettings.Android.bundleVersionCode = 1", editor)
         self.assertIn("PlayerSettings.Android.startInFullscreen = true", editor)
+        self.assertIn("PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto", editor)
+        readme = self.read("README.md")
+        self.assertIn("maximum SDK version UBA offers", readme)
+        self.assertIn("SDK 37", readme)
 
     def test_uba_prebuild_refuses_an_unexpected_editor_version(self):
         hook = self.read("Tools/uba_prebuild.sh")
