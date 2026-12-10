@@ -20,6 +20,9 @@ namespace EchoesOfTheRift
         private Vector2 previousPointer;
         private bool dragging;
         private float pinchDistance;
+        private float shakeStrength;
+        private float shakeUntil;
+        private float shakeSeed = 17.3f;
 
         public Vector3 FlatForward
         {
@@ -31,6 +34,13 @@ namespace EchoesOfTheRift
             }
         }
         public Vector3 FlatRight => Vector3.Cross(Vector3.up, FlatForward).normalized;
+
+        public void AddImpactImpulse(float strength, float duration)
+        {
+            shakeStrength = Mathf.Max(shakeStrength, Mathf.Clamp(strength, 0f, 0.22f));
+            shakeUntil = Mathf.Max(shakeUntil, Time.time + Mathf.Clamp(duration, 0.04f, 0.35f));
+            shakeSeed += 11.7f;
+        }
 
         public void Initialize(Transform followTarget, Camera cameraToControl)
         {
@@ -55,6 +65,21 @@ namespace EchoesOfTheRift
             controlledCamera.transform.position = Vector3.Lerp(
                 controlledCamera.transform.position, desiredPosition,
                 1f - Mathf.Exp(-followSharpness * Time.deltaTime));
+
+            if (Time.time < shakeUntil && shakeStrength > 0.001f)
+            {
+                float remaining = Mathf.Clamp01((shakeUntil - Time.time) / 0.22f);
+                float noiseX = Mathf.PerlinNoise(shakeSeed, Time.time * 38f) - 0.5f;
+                float noiseY = Mathf.PerlinNoise(shakeSeed + 43.1f, Time.time * 43f) - 0.5f;
+                controlledCamera.transform.position +=
+                    controlledCamera.transform.right * (noiseX * 2f * shakeStrength * remaining)
+                    + controlledCamera.transform.up * (noiseY * 2f * shakeStrength * remaining);
+            }
+            else
+            {
+                shakeStrength = Mathf.MoveTowards(shakeStrength, 0f, Time.deltaTime * 1.8f);
+            }
+
             controlledCamera.transform.rotation = Quaternion.LookRotation(focus - controlledCamera.transform.position, Vector3.up);
         }
 
