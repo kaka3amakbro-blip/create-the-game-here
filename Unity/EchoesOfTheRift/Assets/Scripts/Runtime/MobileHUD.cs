@@ -10,6 +10,7 @@ namespace EchoesOfTheRift
         public TouchJoystick MovementStick { get; private set; }
         private HeroCombatController combat;
         private TransformationController transformation;
+        private TargetLockController targetLock;
         private ThirdPersonMotor motor;
         private HeroHealth heroHealth;
         private Transform heroRoot;
@@ -22,10 +23,12 @@ namespace EchoesOfTheRift
         private Text enemyHealthText;
         private Text energyText;
 
-        public void Initialize(HeroCombatController heroCombat, TransformationController heroTransformation)
+        public void Initialize(HeroCombatController heroCombat, TransformationController heroTransformation,
+            TargetLockController heroTargetLock)
         {
             combat = heroCombat;
             transformation = heroTransformation;
+            targetLock = heroTargetLock;
             motor = combat != null ? combat.GetComponent<ThirdPersonMotor>() : null;
             heroHealth = combat != null ? combat.GetComponent<HeroHealth>() : null;
             heroRoot = combat != null ? combat.transform : null;
@@ -45,14 +48,14 @@ namespace EchoesOfTheRift
                 energyFill.fillAmount = Mathf.Clamp01(transformation.Energy / 100f);
                 energyText.text = "RIFT ENERGY  " + Mathf.CeilToInt(transformation.Energy) + "%";
             }
-            if (enemy != null && enemyPanel != null)
+            if (targetLock != null && enemyPanel != null)
             {
-                bool visible = heroRoot != null && !enemy.IsDead
-                    && (enemy.transform.position - heroRoot.position).sqrMagnitude < 900f;
+                enemy = targetLock.CurrentTarget;
+                bool visible = enemy != null;
                 enemyPanel.gameObject.SetActive(visible);
-                if (enemyHealthFill != null)
+                if (visible && enemyHealthFill != null)
                     enemyHealthFill.fillAmount = Mathf.Clamp01(enemy.CurrentHealth / enemy.MaximumHealth);
-                if (enemyHealthText != null)
+                if (visible && enemyHealthText != null)
                     enemyHealthText.text = Mathf.CeilToInt(enemy.CurrentHealth) + " / " + Mathf.CeilToInt(enemy.MaximumHealth);
             }
         }
@@ -114,6 +117,10 @@ namespace EchoesOfTheRift
             blockLabel.color = Color.white;
             blockLabel.fontStyle = FontStyle.Bold;
             blockRect.gameObject.AddComponent<HoldBlockButton>().Initialize(combat);
+
+            CreateActionButton(root.transform, "Lock", new Vector2(1f, 0f), new Vector2(-520f, 65f),
+                new Vector2(106f, 106f), new Color(0.12f, 0.60f, 0.70f, 0.94f), "LOCK",
+                () => targetLock?.ToggleOrCycle());
 
             BuildStatusPanels(root.transform);
 
