@@ -206,6 +206,7 @@ namespace EchoesOfTheRift
                         }
                         else if (dodged)
                         {
+                            playerCombat?.RewardPerfectDodge();
                             Debug.Log("ENEMY_ATTACK_DODGED: player avoided " + archetype + " attack.");
                         }
                     }
