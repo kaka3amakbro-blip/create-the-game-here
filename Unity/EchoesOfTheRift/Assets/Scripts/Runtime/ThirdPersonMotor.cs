@@ -21,6 +21,7 @@ namespace EchoesOfTheRift
         private Vector3 planarVelocity;
         private float verticalVelocity;
         private bool sprinting;
+        private bool touchSprint;
         private bool attacking;
         private bool blocking;
         private bool dodging;
@@ -63,7 +64,7 @@ namespace EchoesOfTheRift
 
             MoveAmount = input.magnitude;
             MoveDirection = desired;
-            sprinting = Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
+            sprinting = touchSprint || (Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed);
 
             float targetSpeed = (sprinting ? sprintSpeed : walkSpeed) * (blocking ? 0.32f : 1f);
             Vector3 targetPlanar = desired * (targetSpeed * MoveAmount);
@@ -126,6 +127,11 @@ namespace EchoesOfTheRift
         {
             blocking = value;
             if (value) planarVelocity *= 0.22f;
+        }
+
+        public void SetSprinting(bool value)
+        {
+            touchSprint = value;
         }
 
         public void MoveDodge(Vector3 displacement)
