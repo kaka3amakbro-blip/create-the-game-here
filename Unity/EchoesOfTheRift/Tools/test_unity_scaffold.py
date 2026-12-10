@@ -33,6 +33,7 @@ class UnityScaffoldTests(unittest.TestCase):
             "Assets/Scripts/Runtime/OrbitCameraRig.cs",
             "Assets/Scripts/Runtime/HeroCombatController.cs",
             "Assets/Scripts/Runtime/CombatFeedback.cs",
+            "Assets/Scripts/Runtime/TargetLockController.cs",
             "Assets/Scripts/Runtime/EnemyBrain.cs",
             "Assets/Scripts/Runtime/TransformationController.cs",
             "Assets/Scripts/Runtime/MobileHUD.cs",
@@ -46,6 +47,7 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn('"Heavy"', hud)
         self.assertIn('"Block_Button"', hud)
         self.assertIn('"BLOCK"', hud)
+        self.assertIn('"LOCK"', hud)
 
     def test_asset_downloader_is_hash_and_license_pinned(self):
         source = self.read("Tools/prepare_unity_assets.py")
@@ -115,6 +117,21 @@ class UnityScaffoldTests(unittest.TestCase):
         bootstrap = self.read("Assets/Scripts/Runtime/GameBootstrap.cs")
         self.assertLess(bootstrap.index('heroRoot.AddComponent<TransformationController>()'),
                         bootstrap.index('heroRoot.AddComponent<HeroCombatController>()'))
+
+
+    def test_target_lock_drives_camera_combat_facing_and_enemy_hud(self):
+        lock = self.read("Assets/Scripts/Runtime/TargetLockController.cs")
+        camera = self.read("Assets/Scripts/Runtime/OrbitCameraRig.cs")
+        motor = self.read("Assets/Scripts/Runtime/ThirdPersonMotor.cs")
+        combat = self.read("Assets/Scripts/Runtime/HeroCombatController.cs")
+        hud = self.read("Assets/Scripts/Runtime/MobileHUD.cs")
+        bootstrap = self.read("Assets/Scripts/Runtime/GameBootstrap.cs")
+        self.assertIn("ToggleOrCycle", lock)
+        self.assertIn("SetLockedTarget", camera)
+        self.assertIn("combatTarget", motor)
+        self.assertIn("CurrentTarget", combat)
+        self.assertIn("targetLock.CurrentTarget", hud)
+        self.assertIn("targetLock.Initialize(motor, cameraRig)", bootstrap)
 
     def test_git_blob_hash_implementation(self):
         data = b"test-data"
