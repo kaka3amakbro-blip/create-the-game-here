@@ -33,6 +33,7 @@ namespace EchoesOfTheRift
         private bool blocking;
         private bool dodging;
         private float dodgeUntil;
+        private float hitStunnedUntil;
         private float currentStamina;
         private float staminaRegenerationAt;
         private bool sprintExhausted;
@@ -73,8 +74,9 @@ namespace EchoesOfTheRift
             if (transformation == null) transformation = GetComponent<TransformationController>();
             if (targetLock == null) targetLock = GetComponent<TargetLockController>();
             if (targetLock != null) combatTarget = targetLock.CurrentTarget != null ? targetLock.CurrentTarget.transform : null;
+            bool hitStunned = Time.time < hitStunnedUntil;
             Vector2 input = movementStick != null ? movementStick.Value : ReadKeyboard();
-            input = Vector2.ClampMagnitude(input, 1f);
+            input = hitStunned ? Vector2.zero : Vector2.ClampMagnitude(input, 1f);
             Vector3 cameraForward = cameraRig.FlatForward;
             Vector3 cameraRight = cameraRig.FlatRight;
             Vector3 desired = cameraForward * input.y + cameraRight * input.x;
@@ -84,7 +86,7 @@ namespace EchoesOfTheRift
             MoveDirection = desired;
             bool sprintRequested = touchSprint
                 || (Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed);
-            sprintRequested &= MoveAmount > 0.12f && !attacking && !blocking && !dodging;
+            sprintRequested &= MoveAmount > 0.12f && !attacking && !blocking && !dodging && !hitStunned;
             if (!sprintRequested) sprintExhausted = false;
             else if (currentStamina <= 0.01f) sprintExhausted = true;
 
@@ -111,7 +113,8 @@ namespace EchoesOfTheRift
             float targetSpeed = (sprinting ? sprintSpeed : walkSpeed)
                 * (blocking ? 0.32f : 1f) * formSpeed;
             Vector3 targetPlanar = desired * (targetSpeed * MoveAmount);
-            planarVelocity = Vector3.MoveTowards(planarVelocity, targetPlanar, acceleration * Time.deltaTime);
+            float response = hitStunned ? acceleration * 3f : acceleration;
+            planarVelocity = Vector3.MoveTowards(planarVelocity, targetPlanar, response * Time.deltaTime);
 
             if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2.5f;
             verticalVelocity += gravity * Time.deltaTime;
@@ -124,14 +127,14 @@ namespace EchoesOfTheRift
                 ? combatTarget.position - transform.position
                 : desired;
             facingDirection.y = 0f;
-            if (facingDirection.sqrMagnitude > 0.015f && !attacking && !blocking && !dodging)
+            if (facingDirection.sqrMagnitude > 0.015f && !attacking && !blocking && !dodging && !hitStunned)
             {
                 Quaternion targetRotation = Quaternion.LookRotation(facingDirection.normalized, Vector3.up);
                 transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation,
                     1f - Mathf.Exp(-rotationSharpness * Time.deltaTime));
             }
 
-            if (animator != null && !attacking && !blocking && !dodging)
+            if (animator != null && !attacking && !blocking && !dodging && !hitStunned)
             {
                 animator.SetFloat("MoveSpeed", MoveAmount * (sprinting ? 1.7f : 1f), 0.12f, Time.deltaTime);
                 animator.SetBool("Grounded", controller.isGrounded);
@@ -168,6 +171,15 @@ namespace EchoesOfTheRift
             attacking = false;
             if (animator != null && animator.isActiveAndEnabled)
                 animator.CrossFadeInFixedTime("Locomotion", 0.1f);
+        }
+
+        public void ApplyHitStun(float duration)
+        {
+            if (duration <= 0f || dodging) return;
+            hitStunnedUntil = Mathf.Max(hitStunnedUntil, Time.time + duration);
+            planarVelocity *= 0.18f;
+            touchSprint = false;
+            sprinting = false;
         }
 
         public void SetBlocking(bool value)
@@ -214,6 +226,7 @@ namespace EchoesOfTheRift
             blocking = false;
             dodging = false;
             dodgeUntil = 0f;
+            hitStunnedUntil = 0f;
             combatTarget = null;
         }
 
