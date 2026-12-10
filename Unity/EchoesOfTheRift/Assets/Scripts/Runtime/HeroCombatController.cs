@@ -260,6 +260,20 @@ namespace EchoesOfTheRift
             }
         }
 
+        public void ResetAfterRespawn()
+        {
+            actionActive = false;
+            isHeavyAttack = false;
+            comboIndex = 0;
+            queuedCombo = 0;
+            pendingDamage = 0f;
+            nextAttackAt = Time.time + 0.25f;
+            dodgeInvulnerableUntil = 0f;
+            IsBlocking = false;
+            hitThisSwing.Clear();
+            SetTrail(false);
+        }
+
         public void SpecialAbility()
         {
             ResolveTransformation();
