@@ -6,7 +6,7 @@ This is a parallel, isolated Unity implementation of **ECHOES OF THE RIFT**. The
 
 - Unity Editor: **6000.7.0f1** (Unity 6.7 LTS)
 - Universal Render Pipeline: **17.7.0**
-- Input System: **1.20.3**
+- Input System core package: **6.7.0** (versioned with Unity 6.7)
 - glTFast: **6.21.0**
 - uGUI: **2.0.0**
 - Android: ARM64, landscape, IL2CPP
