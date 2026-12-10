@@ -16,10 +16,11 @@ namespace EchoesOfTheRift
         private float attackCooldown = 1.3f;
         private float verticalSpeed;
         private GameObject warningRing;
+        private float maximumHealth;
 
         public bool IsDead => state == BrainState.Dead;
         public float CurrentHealth => Mathf.Max(0f, health);
-        public float MaximumHealth => 190f;
+        public float MaximumHealth => maximumHealth;
 
         public void Initialize(Transform hero, Animator enemyAnimator)
         {
@@ -29,6 +30,7 @@ namespace EchoesOfTheRift
 
         private void Awake()
         {
+            maximumHealth = health;
             controller = GetComponent<CharacterController>();
             controller.height = 1.82f;
             controller.radius = 0.34f;
@@ -92,7 +94,6 @@ namespace EchoesOfTheRift
                         Vector3 attackDirection = (transform.position - target.position).normalized;
                         bool frontalBlock = playerCombat != null && playerCombat.IsBlocking
                             && Vector3.Dot(target.forward, attackDirection) > 0.15f;
-                        var playerCombat = target.GetComponent<HeroCombatController>();
                         bool dodged = playerCombat != null && playerCombat.IsInvulnerable;
                         if (playerHealth != null && !dodged)
                         {
