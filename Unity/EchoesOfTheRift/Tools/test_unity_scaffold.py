@@ -250,10 +250,14 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("staminaRegeneration = 22f", motor)
         self.assertIn("TrySpendStamina(float amount)", motor)
         self.assertIn("Time.time >= staminaRegenerationAt", motor)
+        self.assertIn("sprintExhausted", motor)
+        self.assertIn("sprintExhausted = false", motor)
+        self.assertIn("currentStamina = maximumStamina", motor)
         self.assertIn("TrySpendStamina(18f)", combat)
         self.assertIn("TrySpendStamina(24f)", combat)
         self.assertIn('"Hero_Stamina"', hud)
         self.assertIn("motor.Stamina / motor.MaximumStamina", hud)
+        self.assertIn('"LOW STAMINA  "', hud)
         self.assertIn("RIFT ENERGY", hud)
 
     def test_git_blob_hash_implementation(self):
