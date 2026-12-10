@@ -22,6 +22,7 @@ namespace EchoesOfTheRift
         private Text heroHealthText;
         private Text enemyHealthText;
         private Text energyText;
+        private Text targetLockLabel;
 
         public void Initialize(HeroCombatController heroCombat, TransformationController heroTransformation,
             TargetLockController heroTargetLock)
@@ -48,6 +49,8 @@ namespace EchoesOfTheRift
                 energyFill.fillAmount = Mathf.Clamp01(transformation.Energy / 100f);
                 energyText.text = "RIFT ENERGY  " + Mathf.CeilToInt(transformation.Energy) + "%";
             }
+            if (targetLockLabel != null && targetLock != null)
+                targetLockLabel.text = targetLock.IsLocked ? "NEXT" : "LOCK";
             if (targetLock != null && enemyPanel != null)
             {
                 enemy = targetLock.CurrentTarget;
@@ -121,6 +124,8 @@ namespace EchoesOfTheRift
             CreateActionButton(root.transform, "Lock", new Vector2(1f, 0f), new Vector2(-520f, 65f),
                 new Vector2(106f, 106f), new Color(0.12f, 0.60f, 0.70f, 0.94f), "LOCK",
                 () => targetLock?.ToggleOrCycle());
+            var lockLabelTransform = root.transform.Find("Lock_Button/Lock_Label");
+            if (lockLabelTransform != null) targetLockLabel = lockLabelTransform.GetComponent<Text>();
 
             BuildStatusPanels(root.transform);
 
