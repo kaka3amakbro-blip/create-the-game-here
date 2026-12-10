@@ -18,6 +18,8 @@ namespace EchoesOfTheRift
         private GameObject warningRing;
 
         public bool IsDead => state == BrainState.Dead;
+        public float CurrentHealth => Mathf.Max(0f, health);
+        public float MaximumHealth => 190f;
 
         public void Initialize(Transform hero, Animator enemyAnimator)
         {
