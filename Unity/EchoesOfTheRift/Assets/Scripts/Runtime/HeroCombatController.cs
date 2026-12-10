@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace EchoesOfTheRift
@@ -7,26 +9,43 @@ namespace EchoesOfTheRift
         [SerializeField] private ThirdPersonMotor motor;
         [SerializeField] private Animator animator;
         [SerializeField] private float attackReach = 2.15f;
-        [SerializeField] private float attackRadius = 0.68f;
+        [SerializeField] private float attackRadius = 0.46f;
         [SerializeField] private float lightDamage = 22f;
         [SerializeField] private float heavyDamage = 54f;
+        [SerializeField] private float comboBufferOpenSeconds = 0.46f;
+        [SerializeField] private float dodgeInvulnerabilitySeconds = 0.38f;
 
-        private readonly Collider[] hitBuffer = new Collider[24];
+        private readonly Collider[] hitBuffer = new Collider[32];
+        private readonly HashSet<EnemyBrain> hitThisSwing = new HashSet<EnemyBrain>();
         private int comboIndex;
         private int queuedCombo;
         private float actionEndsAt;
         private float hitOpensAt;
         private float hitClosesAt;
         private float nextAttackAt;
+        private float dodgeInvulnerableUntil;
         private bool actionActive;
-        private bool hitApplied;
+        private bool isHeavyAttack;
         private float pendingDamage;
+        private TrailRenderer swordTrail;
+        private Transform swordTip;
+        private TransformationController transformation;
+
         public bool IsBlocking { get; private set; }
+        public bool IsInvulnerable => Time.time < dodgeInvulnerableUntil;
 
         private void Awake()
         {
             if (motor == null) motor = GetComponent<ThirdPersonMotor>();
             if (animator == null) animator = GetComponentInChildren<Animator>();
+            transformation = GetComponent<TransformationController>();
+        }
+
+        public void Initialize(Transform swordRoot)
+        {
+            swordTrail = swordRoot != null ? swordRoot.GetComponentInChildren<TrailRenderer>(true) : null;
+            swordTip = swordTrail != null ? swordTrail.transform : null;
+            SetTrail(false);
         }
 
         private void Update()
@@ -37,11 +56,16 @@ namespace EchoesOfTheRift
                 if (!state.IsName("Sword_Block") || state.normalizedTime >= 0.96f)
                     animator.CrossFadeInFixedTime("Sword_Block", 0.08f);
             }
+
             if (!actionActive) return;
-            if (!hitApplied && Time.time >= hitOpensAt && Time.time <= hitClosesAt) ApplyWeaponHit();
+
+            if (Time.time >= hitOpensAt && Time.time <= hitClosesAt)
+                ApplyWeaponHit();
+
             if (Time.time < actionEndsAt) return;
 
             actionActive = false;
+            SetTrail(false);
             if (queuedCombo > 0)
             {
                 int next = queuedCombo;
@@ -59,12 +83,14 @@ namespace EchoesOfTheRift
         {
             if (IsBlocking) SetBlocking(false);
             if (Time.time < nextAttackAt) return;
+
             if (actionActive)
             {
-                if (Time.time > actionEndsAt - 0.34f)
-                    queuedCombo = Mathf.Min(comboIndex + 1, 3);
+                if (comboIndex < 3 && Time.time >= actionEndsAt - comboBufferOpenSeconds)
+                    queuedCombo = Mathf.Max(queuedCombo, comboIndex + 1);
                 return;
             }
+
             StartLightCombo(1);
         }
 
@@ -73,35 +99,42 @@ namespace EchoesOfTheRift
             if (IsBlocking) SetBlocking(false);
             if (actionActive || Time.time < nextAttackAt) return;
             comboIndex = 0;
-            StartAction("Sword_Heavy", 0.92f, 0.28f, 0.55f, heavyDamage, 1.25f);
+            queuedCombo = 0;
+            StartAction("Sword_Heavy", 0.92f, 0.25f, 0.58f, heavyDamage, 1.18f, true);
         }
 
         public void Dodge()
         {
             if (IsBlocking) SetBlocking(false);
-            if (actionActive) return;
+            if (actionActive || Time.time < nextAttackAt) return;
+
             comboIndex = 0;
+            queuedCombo = 0;
             actionActive = true;
-            hitApplied = true;
+            isHeavyAttack = false;
+            hitThisSwing.Clear();
             actionEndsAt = Time.time + 0.58f;
+            dodgeInvulnerableUntil = Time.time + dodgeInvulnerabilitySeconds;
+            Vector3 dodgeDirection = motor != null ? motor.GetDodgeDirection() : transform.forward;
+
             animator?.CrossFadeInFixedTime("Sword_Dash", 0.055f);
             motor?.BeginAction(false, true, 0.58f);
-            StartCoroutine(DodgeMovement());
+            if (motor != null) StartCoroutine(DodgeMovement(dodgeDirection));
         }
 
-        private System.Collections.IEnumerator DodgeMovement()
+        private IEnumerator DodgeMovement(Vector3 direction)
         {
-            float duration = 0.30f;
+            const float duration = 0.30f;
+            const float speed = 5.4f;
             float elapsed = 0f;
             while (elapsed < duration)
             {
                 float step = Mathf.Min(Time.deltaTime, duration - elapsed);
-                motor?.MoveDodge(transform.forward * (5.2f * step));
+                motor?.MoveDodge(direction * (speed * step));
                 elapsed += step;
                 yield return null;
             }
         }
-
 
         public void SetBlocking(bool value)
         {
@@ -133,55 +166,101 @@ namespace EchoesOfTheRift
             }
         }
 
-        public void Block()
-        {
-            SetBlocking(!IsBlocking);
-        }
+        public void Block() => SetBlocking(!IsBlocking);
 
         private void StartLightCombo(int step)
         {
-            comboIndex = step;
-            string state = step == 1 ? "Sword_Combo_A" : step == 2 ? "Sword_Combo_B" : "Sword_Combo_C";
-            StartAction(state, step == 2 ? 0.72f : 0.68f, 0.19f, 0.42f,
-                lightDamage + (step - 1) * 4f, step == 3 ? 1.0f : 0.8f);
+            comboIndex = Mathf.Clamp(step, 1, 3);
+            string state = comboIndex == 1 ? "Sword_Combo_A"
+                : comboIndex == 2 ? "Sword_Combo_B" : "Sword_Combo_C";
+            float duration = comboIndex == 2 ? 0.72f : 0.68f;
+            float lunge = comboIndex == 3 ? 1.0f : 0.8f;
+            StartAction(state, duration, 0.17f, 0.44f,
+                lightDamage + (comboIndex - 1) * 4f, lunge, false);
         }
 
-        private void StartAction(string state, float duration, float hitStart, float hitEnd, float damage, float lunge)
+        private void StartAction(string state, float duration, float hitStart, float hitEnd,
+            float damage, float lunge, bool heavy)
         {
             actionActive = true;
-            hitApplied = false;
+            isHeavyAttack = heavy;
+            hitThisSwing.Clear();
             actionEndsAt = Time.time + duration;
             hitOpensAt = Time.time + hitStart;
             hitClosesAt = Time.time + hitEnd;
-            nextAttackAt = Time.time + 0.12f;
-            pendingDamage = damage;
-            animator?.CrossFadeInFixedTime(state, 0.055f);
+            nextAttackAt = Time.time + 0.11f;
+            pendingDamage = damage * (transformation != null ? transformation.DamageMultiplier : 1f);
+
+            animator?.CrossFadeInFixedTime(state, 0.045f);
             motor?.BeginAction(true, false, duration);
-            motor?.MoveDodge(transform.forward * lunge * 0.12f);
+            motor?.MoveDodge(transform.forward * lunge * 0.11f);
+            SetTrail(true);
+            StartCoroutine(StopTrailAfter(Mathf.Max(0.16f, hitEnd + 0.08f)));
+            motor?.CameraRig?.AddImpactImpulse(heavy ? 0.065f : 0.024f, heavy ? 0.20f : 0.11f);
+        }
+
+        private IEnumerator StopTrailAfter(float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            SetTrail(false);
+        }
+
+        private void SetTrail(bool enabled)
+        {
+            if (swordTrail == null) return;
+            if (enabled)
+            {
+                swordTrail.Clear();
+                swordTrail.emitting = true;
+            }
+            else
+            {
+                swordTrail.emitting = false;
+            }
         }
 
         private void ApplyWeaponHit()
         {
-            hitApplied = true;
-            Vector3 center = transform.position + transform.forward * attackReach + Vector3.up * 1.05f;
+            Vector3 center = swordTip != null
+                ? swordTip.position
+                : transform.position + transform.forward * attackReach + Vector3.up * 1.05f;
+
             int count = Physics.OverlapSphereNonAlloc(center, attackRadius, hitBuffer,
                 ~0, QueryTriggerInteraction.Ignore);
+
             for (int i = 0; i < count; i++)
             {
                 var enemy = hitBuffer[i] != null ? hitBuffer[i].GetComponentInParent<EnemyBrain>() : null;
-                if (enemy == null || enemy.IsDead) continue;
+                if (enemy == null || enemy.IsDead || hitThisSwing.Contains(enemy)) continue;
+
                 Vector3 toEnemy = enemy.transform.position - transform.position;
                 toEnemy.y = 0f;
-                if (toEnemy.sqrMagnitude > 0.01f && Vector3.Dot(transform.forward, toEnemy.normalized) < 0.12f) continue;
-                enemy.TakeDamage(pendingDamage, transform.forward);
+                if (toEnemy.sqrMagnitude > 0.01f
+                    && Vector3.Dot(transform.forward, toEnemy.normalized) < 0.10f) continue;
+
+                hitThisSwing.Add(enemy);
+                Vector3 impactPoint = enemy.transform.position + Vector3.up * 1.05f;
+                enemy.TakeDamage(pendingDamage, transform.forward, isHeavyAttack);
+                CombatFeedback.SpawnImpact(impactPoint, transform.forward, pendingDamage, isHeavyAttack);
+                motor?.CameraRig?.AddImpactImpulse(isHeavyAttack ? 0.12f : 0.052f, isHeavyAttack ? 0.25f : 0.14f);
             }
         }
 
         public void SpecialAbility()
         {
-            GetComponent<TransformationController>()?.CastSignatureAbility();
+            transformation?.CastSignatureAbility();
         }
 
-        public void Jump() => motor?.Jump();
+        public void Jump()
+        {
+            if (IsBlocking) SetBlocking(false);
+            motor?.Jump();
+        }
+
+        private void OnDisable()
+        {
+            SetTrail(false);
+            if (IsBlocking) SetBlocking(false);
+        }
     }
 }
