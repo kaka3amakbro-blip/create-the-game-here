@@ -53,6 +53,8 @@ namespace EchoesOfTheRift
             LastDamageAmount = amount;
             DamagePulse++;
             motor?.CameraRig?.AddImpactImpulse(0.105f, 0.19f);
+            if (combat != null && !combat.IsBlocking)
+                combat.ReceiveHitReaction();
             CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
             if (CurrentHealth <= 0f)
             {
