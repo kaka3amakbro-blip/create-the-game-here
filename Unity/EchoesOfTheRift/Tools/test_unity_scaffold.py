@@ -90,7 +90,7 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("IPointerDownHandler", block)
         self.assertIn("IPointerUpHandler", block)
         self.assertIn("IsBlocking", combat)
-        self.assertIn("damage reduced by 75 percent", enemy)
+        self.assertIn("frontal guard reduced incoming damage by 75 percent", enemy)
         self.assertIn("IsPointerOverGameObject", camera)
 
     def test_sword_combat_has_trail_hit_feedback_and_dodge_iframes(self):
@@ -106,7 +106,7 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("hitOpensAt = float.PositiveInfinity", combat)
         self.assertIn("AddImpactImpulse", camera)
         self.assertIn("SpawnImpact", feedback)
-        self.assertIn("RIFT_STALKER_ATTACK_DODGED", enemy)
+        self.assertIn("ENEMY_ATTACK_DODGED", enemy)
         self.assertEqual(enemy.count("var playerCombat = target.GetComponent<HeroCombatController>();"), 1)
         self.assertIn("maximumHealth = health", enemy)
 
