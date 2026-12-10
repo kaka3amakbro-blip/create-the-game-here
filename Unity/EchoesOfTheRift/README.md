@@ -1,6 +1,6 @@
 # ECHOES OF THE RIFT — Unity 6.7 foundation
 
-This is a parallel, isolated Unity implementation of **ECHOES OF THE RIFT**. The existing Godot project and its Build #425 pipeline remain preserved on their original development branches. This Unity project is not a claim that the game has already been migrated or that the Android build has been played on a phone.
+This is a parallel, isolated Unity implementation of **ECHOES OF THE RIFT**. The existing Godot project and its Build #425 pipeline remain preserved on their original development branches. This first Unity slice is a technical foundation and quality gate, not a claim that the full AAA-scale game or a phone-tested APK already exists.
 
 ## Pinned toolchain
 
@@ -26,21 +26,31 @@ The runtime slice contains:
 
 ## Reproducible asset pipeline
 
-The Tools/prepare_unity_assets.py script downloads pinned files from immutable upstream commits or the Quaternius UAL2 download endpoint. It validates SHA-256 for the hero/base-animation assets and the verified archive hash for UAL2; it validates Git blob hashes, byte lengths and the CC0 license for the nature pack. Downloaded content stays out of Git and is rebuilt by CI.
+The Tools/prepare_unity_assets.py script downloads pinned files from immutable upstream commits or the Quaternius UAL2 download endpoint. It validates SHA-256 for the hero/base-animation assets and the verified archive hash for UAL2; it validates Git blob hashes, byte lengths and the CC0 license for the nature pack. Downloaded content stays out of Git and is fetched automatically by the Unity Build Automation pre-build hook.
 
-Every third-party package and art asset remains attributable. Quaternius Base Characters, Universal Animation Library, Universal Animation Library 2 and Stylized Nature MegaKit are used under the verified CC0 1.0 license files included in the build output.
+The custom Unity Editor method EchoesOfTheRift.Editor.AndroidBuild.PrepareForCloudBuild validates the imported 65-bone rig and all required, distinct sword clips, then generates the hero prefab, nature prefabs, URP settings and startup scene before the cloud builder exports the Android player.
 
-## Build from GitHub Actions
+Every third-party package and art asset remains attributable. Quaternius Base Characters, Universal Animation Library, Universal Animation Library 2 and Stylized Nature MegaKit are used under the verified CC0 1.0 license files included in the downloaded asset set.
 
-1. Run **Unity — Request Android Build License** once. The workflow creates a .alf activation request artifact.
-2. Download the .alf file from that workflow, complete Unity's Personal License activation flow at https://license.unity3d.com/, and obtain the .ulf license file.
-3. Add the .ulf contents as a repository Actions secret named UNITY_LICENSE.
-4. Run **ECHOES — Unity 6.7 Android Build** from the Actions tab.
+## Phone-only Android build — Unity Build Automation
 
-The Personal License activation step is a one-time requirement for the hosted Unity Editor. No Windows, Mac or desktop Android Studio setup is required from the project owner.
+The regular GitHub Actions Unity-license flow is intentionally not used as the primary build route. Unity's current documentation says Unity Personal licenses are activated through Unity Hub; manual .alf activation is not supported for Personal licenses. Because the project owner works from an Android phone and has no desktop, **Unity Build Automation (UBA)** is the appropriate cloud-build path: it builds the public GitHub repository on Unity-managed Windows machines without requiring a local Unity Editor or a Personal .ulf file.
+
+One-time setup from the phone browser:
+
+1. Open https://cloud.unity.com/ and sign in with a Unity ID (create a free Unity Personal account if needed). Open **DevOps → Build Automation** and start the free DevOps tier.
+2. Create a build configuration. Select **GitHub** and the public repository **kaka3amakbro-blip/create-the-game-here**. Public repositories can be connected without a GitHub access token.
+3. Set the branch to **game-dev/unity-67-foundation** and the project subfolder path to **Unity/EchoesOfTheRift**. Enable Unity-version auto-detection from ProjectSettings/ProjectVersion.txt, or select **6000.7.0f1** if it is listed.
+4. Choose **Android** as the target and **Windows 11 24H2** as the builder OS (the UBA compatibility table lists Android builds on Windows 11 24H2). Choose the standard/micro machine to conserve the free allowance.
+5. In **Advanced settings**, set the Pre-Build Script path to **Unity/EchoesOfTheRift/Tools/uba_prebuild.sh** and the Pre-Export Method to **EchoesOfTheRift.Editor.AndroidBuild.PrepareForCloudBuild**. The pre-build script fetches and hash-checks all pinned art assets; the pre-export method imports and validates them and creates the startup scene.
+6. In Android settings, leave **Build App Bundle** disabled when an installable APK is wanted. Save the configuration and press **Build**. Enable Auto-build only after the first manual build succeeds.
+
+Unity 6.7 LTS was released on December 9, 2026. UBA's supported-version page currently lists 6000.7 Beta and states that official editor versions are typically added within five business days after release. If 6000.7.0f1 is not yet available in the version selector, do not silently switch the project to another editor version; wait until UBA lists the released 6.7 version or decide explicitly to use a compatible fallback.
+
+Unity DevOps currently includes a limited monthly free build allowance (including Windows builder minutes) for Personal users. Monitor the usage panel and do not add a payment method or enable paid overages without making that decision deliberately. See the current [Unity DevOps pricing](https://unity.com/products/pricing-updates) and [Build Automation usage guide](https://docs.unity.com/en-us/build-automation/pricing-and-usage).
 
 ## Honest acceptance gates
 
-A green GitHub build only proves editor import, asset validation, gameplay smoke tests and APK export. The next acceptance step is installation and hands-on play on the target Android phone. FPS, frame time, memory, temperature and battery must be measured on-device before we claim a stable 60 FPS.
+A green UBA build proves editor import, asset validation and APK export only. It does not prove polished combat, 60 FPS, thermal stability or good touch controls. The next acceptance step is installation and hands-on play on the Realme X2 Pro (Android 11). Frame time, memory, temperature and long-session stability must be measured on-device before claiming a stable 60 FPS.
 
 The first slice does **not** yet represent the complete AAA-scale game. The five regions, story, bespoke hero/armor/enemy/boss art, authored cinematic transformations, remaining weapon families, full quest roster, soundtrack/voice work, optimization and release signing remain an expanding production roadmap.
