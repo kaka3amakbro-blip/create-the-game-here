@@ -18,16 +18,16 @@ The first Unity slice is deliberately a quality gate, not a fake claim that all 
 The runtime slice contains:
 - Camera-relative third-person movement and an orbit camera with touch drag, pinch zoom and collision probing.
 - A real imported skinned hero rig, plus a hand-attached sword.
-- Three distinct light-combo links, a dedicated heavy sword attack, a held frontal block with damage reduction, and a held sprint control.
+- Three distinct light-combo links, a dedicated heavy sword attack, a held frontal block with damage reduction, and a stamina-driven hold sprint with visible recovery.
 - Swept-at-the-tip hit sampling during attack windows, once-per-swing target filtering, sword trails, impact particles, floating damage numbers and short impact camera impulses.
 - Dodge invulnerability frames, held frontal guard, collision-aware lunges, enemy telegraph/strike/recovery/stagger/death states, and transformation buffs that modify actual damage and movement speed.
 - A four-form transformation/energy foundation with damage and movement buffs while a form is active.
-- Left-side movement joystick, right-side combat/action controls (light, heavy, dodge, jump, transformation, held block, held sprint and target lock/cycle), and live hero/locked-enemy health plus transformation-energy bars.
+- Left-side movement joystick with stale-touch rejection after recall; right-side combat/action controls (light, heavy, dodge, jump, transformation, held block, held sprint and target lock/cycle); live hero/locked-enemy health, stamina and transformation-energy bars.
 - Target lock assist for the orbit camera, locked-target facing/strafe movement, and a rotating ground marker around the selected enemy.
 - A first Verdant Reach world slice using pinned Quaternius Standard glTF nature assets.
 - Three opening enemy archetypes—Stalker, fast Ravager and heavy Brute—with different health, movement speed, attack timing, attack reach, damage and resistance.
 - A three-wave encounter: the opening pack, a second escalation wave, then a Rift Champion boss supported by two Ravagers. The HUD announces intermission and victory after the boss falls.
-- Checkpoint recall after defeat, with temporary combat lockout, health restoration and a pause menu that can resume, restart the encounter or exit.
+- Checkpoint recall after defeat, with immediate release of held movement/combat state, stale joystick-touch rejection, health and stamina restoration, and a pause menu that can resume, restart the encounter or exit.
 
 ## Reproducible asset pipeline
 
@@ -59,5 +59,7 @@ Unity DevOps currently includes a limited monthly free build allowance (includin
 A green UBA build proves editor import, asset validation and APK export only. It does not prove polished combat, 60 FPS, thermal stability or good touch controls. The next acceptance step is installation and hands-on play on the Realme X2 Pro (Android 11). Frame time, memory, temperature and long-session stability must be measured on-device before claiming a stable 60 FPS.
 
 The Rift Champion now has a second, enraged phase below half health, with increased aggression, attack reach and a red aura burst. This is the first boss-phase foundation; it does not yet replace bespoke boss animation or model work.
+
+The player now uses a shared stamina pool: sustained sprint drains it, heavy attacks and dodges spend fixed amounts, regeneration waits briefly after exertion, and sprint cannot flicker back on while held after exhaustion. The mobile HUD shows a separate stamina bar and low-stamina warning.
 
 The first slice does **not** yet represent the complete AAA-scale game. The five regions, story, bespoke hero/armor/enemy/boss art, authored cinematic transformations, remaining weapon families, full quest roster, soundtrack/voice work, optimization and release signing remain an expanding production roadmap.
