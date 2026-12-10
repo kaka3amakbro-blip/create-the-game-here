@@ -190,6 +190,12 @@ namespace EchoesOfTheRift
             return true;
         }
 
+        public void RestoreStamina(float amount)
+        {
+            if (amount <= 0f) return;
+            currentStamina = Mathf.Min(maximumStamina, currentStamina + amount);
+        }
+
         public void ResetAfterRespawn()
         {
             // Clear both the movement state and any finger that was still holding the stick
