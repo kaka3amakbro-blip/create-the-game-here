@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace EchoesOfTheRift
@@ -5,19 +6,83 @@ namespace EchoesOfTheRift
     public sealed class HeroHealth : MonoBehaviour
     {
         [SerializeField] private float maximumHealth = 240f;
+        [SerializeField] private float reviveDelay = 2.4f;
+        [SerializeField, Range(0.3f, 1f)] private float reviveHealthFraction = 0.72f;
+
         public float CurrentHealth { get; private set; }
         public float MaximumHealth => maximumHealth;
+        public bool IsDefeated { get; private set; }
+        public float ReviveTimeRemaining { get; private set; }
 
-        private void Awake() => CurrentHealth = maximumHealth;
+        private Vector3 checkpointPosition;
+        private Quaternion checkpointRotation;
+        private CharacterController characterController;
+        private ThirdPersonMotor motor;
+        private HeroCombatController combat;
+        private TargetLockController targetLock;
+        private Animator animator;
+
+        private void Awake()
+        {
+            CurrentHealth = maximumHealth;
+            checkpointPosition = transform.position;
+            checkpointRotation = transform.rotation;
+            characterController = GetComponent<CharacterController>();
+            motor = GetComponent<ThirdPersonMotor>();
+            combat = GetComponent<HeroCombatController>();
+            targetLock = GetComponent<TargetLockController>();
+            animator = GetComponentInChildren<Animator>();
+        }
+
+        public void SetCheckpoint(Vector3 position, Quaternion rotation)
+        {
+            checkpointPosition = position;
+            checkpointRotation = rotation;
+        }
 
         public void TakeDamage(float amount)
         {
-            CurrentHealth = Mathf.Max(0f, CurrentHealth - Mathf.Max(0f, amount));
+            if (IsDefeated || amount <= 0f) return;
+            CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
             if (CurrentHealth <= 0f)
             {
-                GetComponentInChildren<Animator>()?.CrossFadeInFixedTime("Death", 0.08f);
-                Debug.Log("Hero defeated. Recovery and checkpoint flow remains a later acceptance item.");
+                IsDefeated = true;
+                StartCoroutine(ReviveAtCheckpoint());
             }
+        }
+
+        public void Heal(float amount)
+        {
+            if (IsDefeated || amount <= 0f) return;
+            CurrentHealth = Mathf.Min(maximumHealth, CurrentHealth + amount);
+        }
+
+        private IEnumerator ReviveAtCheckpoint()
+        {
+            ReviveTimeRemaining = reviveDelay;
+            targetLock?.Unlock();
+            if (motor != null) motor.enabled = false;
+            if (combat != null) combat.enabled = false;
+            if (characterController != null) characterController.enabled = false;
+            animator?.CrossFadeInFixedTime("Death", 0.08f);
+            Debug.Log("HERO_DEFEATED: returning to the last checkpoint.");
+
+            while (ReviveTimeRemaining > 0f)
+            {
+                ReviveTimeRemaining = Mathf.Max(0f, ReviveTimeRemaining - Time.unscaledDeltaTime);
+                yield return null;
+            }
+
+            transform.SetPositionAndRotation(checkpointPosition, checkpointRotation);
+            if (characterController != null) characterController.enabled = true;
+            motor?.ResetAfterRespawn();
+            combat?.ResetAfterRespawn();
+            CurrentHealth = maximumHealth * reviveHealthFraction;
+            IsDefeated = false;
+            if (motor != null) motor.enabled = true;
+            if (combat != null) combat.enabled = true;
+            animator?.CrossFadeInFixedTime("Locomotion", 0.12f);
+            Debug.Log("HERO_RECALLED: checkpoint restored, health=" + CurrentHealth);
         }
     }
 }
