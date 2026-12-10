@@ -109,8 +109,12 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("DamageMultiplier", transformation)
         self.assertIn("SpeedMultiplier", transformation)
         self.assertIn("transformation.DamageMultiplier", combat)
+        self.assertIn("ResolveTransformation", combat)
         self.assertIn("GetDodgeDirection", motor)
         self.assertIn("transformation.SpeedMultiplier", motor)
+        bootstrap = self.read("Assets/Scripts/Runtime/GameBootstrap.cs")
+        self.assertLess(bootstrap.index('heroRoot.AddComponent<TransformationController>()'),
+                        bootstrap.index('heroRoot.AddComponent<HeroCombatController>()'))
 
     def test_git_blob_hash_implementation(self):
         data = b"test-data"
