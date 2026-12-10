@@ -14,6 +14,7 @@ namespace EchoesOfTheRift
         [SerializeField] private float heavyDamage = 54f;
         [SerializeField] private float comboBufferOpenSeconds = 0.46f;
         [SerializeField] private float dodgeInvulnerabilitySeconds = 0.38f;
+        [SerializeField, Min(0f)] private float blockStaminaDrainPerSecond = 11f;
 
         private readonly Collider[] hitBuffer = new Collider[32];
         private readonly HashSet<EnemyBrain> hitThisSwing = new HashSet<EnemyBrain>();
@@ -60,6 +61,10 @@ namespace EchoesOfTheRift
 
         private void Update()
         {
+            if (IsBlocking && motor != null
+                && !motor.TrySpendStamina(blockStaminaDrainPerSecond * Time.deltaTime))
+                SetBlocking(false);
+
             if (IsBlocking && !actionActive && animator != null)
             {
                 AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
@@ -185,6 +190,15 @@ namespace EchoesOfTheRift
         }
 
         public void Block() => SetBlocking(!IsBlocking);
+
+        public void RewardPerfectDodge()
+        {
+            if (!enabled || IsDefeated) return;
+            motor?.RestoreStamina(7.5f);
+            CombatFeedback.SpawnCombatLabel(transform.position + Vector3.up * 1.75f,
+                "PERFECT DODGE", new Color(0.28f, 0.90f, 1f));
+            motor?.CameraRig?.AddImpactImpulse(0.035f, 0.16f);
+        }
 
         private void StartLightCombo(int step)
         {
