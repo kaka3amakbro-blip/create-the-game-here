@@ -1,0 +1,49 @@
+name: ECHOES — Unity Source and Asset Validation
+
+on:
+  pull_request:
+    paths:
+      - 'Unity/EchoesOfTheRift/**'
+      - '.github/workflows/unity-source-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    name: Validate pinned Unity source and third-party assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install pinned C# syntax parser
+        run: python3 -m pip install --disable-pip-version-check tree-sitter==0.27.0 tree-sitter-c-sharp==0.24.0
+
+      - name: Check project scaffold
+        run: python3 -m unittest Unity/EchoesOfTheRift/Tools/test_unity_scaffold.py
+
+      - name: Parse every authored Unity C# file
+        run: python3 Unity/EchoesOfTheRift/Tools/validate_csharp_syntax.py
+
+      - name: Validate Unity Build Automation shell hook
+        run: bash -n Unity/EchoesOfTheRift/Tools/uba_prebuild.sh
+
+      - name: Download and verify immutable third-party sources
+        run: python3 Unity/EchoesOfTheRift/Tools/prepare_unity_assets.py
+
+      - name: Verify expected imported source files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s Unity/EchoesOfTheRift/Assets/Downloaded/Character/night-striker.glb
+          test -s Unity/EchoesOfTheRift/Assets/Downloaded/Character/universal-animation-library.glb
+          test -s Unity/EchoesOfTheRift/Assets/Downloaded/Character/universal-animation-library-2.glb
+          test -s Unity/EchoesOfTheRift/Assets/Downloaded/Nature/CommonTree_1.gltf
+          test -s Unity/EchoesOfTheRift/Assets/Downloaded/Licenses/LICENSE-ANIMATIONS-V2.txt
+          echo "UNITY_PINNED_SOURCE_VALIDATION_OK"
