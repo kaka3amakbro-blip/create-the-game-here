@@ -57,4 +57,6 @@ Unity DevOps currently includes a limited monthly free build allowance (includin
 
 A green UBA build proves editor import, asset validation and APK export only. It does not prove polished combat, 60 FPS, thermal stability or good touch controls. The next acceptance step is installation and hands-on play on the Realme X2 Pro (Android 11). Frame time, memory, temperature and long-session stability must be measured on-device before claiming a stable 60 FPS.
 
+The Rift Champion now has a second, enraged phase below half health, with increased aggression, attack reach and a red aura burst. This is the first boss-phase foundation; it does not yet replace bespoke boss animation or model work.
+
 The first slice does **not** yet represent the complete AAA-scale game. The five regions, story, bespoke hero/armor/enemy/boss art, authored cinematic transformations, remaining weapon families, full quest roster, soundtrack/voice work, optimization and release signing remain an expanding production roadmap.
