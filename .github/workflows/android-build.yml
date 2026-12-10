@@ -282,6 +282,7 @@ jobs:
           echo "5d4e6c784fb43d239c16fb93b87b7a8a30d8aae83c6021b240debfe9544e95b1  $RUNNER_TEMP/premium-gameplay-overhaul.tar.xz" | sha256sum --check -
           xz -dc "$RUNNER_TEMP/premium-gameplay-overhaul.tar.xz" | tar -xf - -C "$GITHUB_WORKSPACE"
           python3 patches/premium_gameplay_presentation.py
+          python3 patches/fix_premium_mobile_hud_match.py
           python3 patches/weapon_palm_grips.py
 
       - name: Run source structure tests
