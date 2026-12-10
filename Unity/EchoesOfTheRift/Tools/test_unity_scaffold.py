@@ -41,6 +41,7 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn('"Movement_Stick"', hud)
         self.assertIn('"Light"', hud)
         self.assertIn('"Heavy"', hud)
+        self.assertIn('"Block"', hud)
 
     def test_asset_downloader_is_hash_and_license_pinned(self):
         source = self.read("Tools/prepare_unity_assets.py")
@@ -59,6 +60,16 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("prepare_unity_assets.py", hook)
         self.assertIn("PrepareForCloudBuild", editor)
         self.assertIn("AssetDatabase.Refresh", editor)
+
+    def test_combat_hud_exposes_health_and_transformation_energy(self):
+        hud = self.read("Assets/Scripts/Runtime/MobileHUD.cs")
+        enemy = self.read("Assets/Scripts/Runtime/EnemyBrain.cs")
+        transformation = self.read("Assets/Scripts/Runtime/TransformationController.cs")
+        self.assertIn("Hero_Health", hud)
+        self.assertIn("Enemy_Health", hud)
+        self.assertIn("RIFT ENERGY", hud)
+        self.assertIn("CurrentHealth", enemy)
+        self.assertIn("public float Energy", transformation)
 
     def test_block_is_a_held_action_and_camera_ignores_ui_touches(self):
         block = self.read("Assets/Scripts/Runtime/HoldBlockButton.cs")
