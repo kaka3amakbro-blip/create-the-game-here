@@ -14,7 +14,7 @@ class UnityScaffoldTests(unittest.TestCase):
     def test_editor_and_mobile_packages_are_pinned(self):
         manifest = self.read("Packages/manifest.json")
         self.assertIn('"com.unity.cloud.gltfast": "6.21.0"', manifest)
-        self.assertIn('"com.unity.inputsystem": "1.20.3"', manifest)
+        self.assertIn('"com.unity.inputsystem": "6.7.0"', manifest)
         self.assertIn('"com.unity.render-pipelines.universal": "17.7.0"', manifest)
         self.assertIn('"com.unity.ugui": "2.0.0"', manifest)
         self.assertIn("6000.7.0f1", self.read("ProjectSettings/ProjectVersion.txt"))
@@ -66,6 +66,9 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("prepare_unity_assets.py", hook)
         self.assertIn("PrepareForCloudBuild", editor)
         self.assertIn("AssetDatabase.Refresh", editor)
+        self.assertIn("EnableNewInputBackend", editor)
+        self.assertIn('FindProperty("activeInputHandler")', editor)
+        self.assertIn("inputHandler.intValue = 1", editor)
 
     def test_combat_hud_exposes_health_and_transformation_energy(self):
         hud = self.read("Assets/Scripts/Runtime/MobileHUD.cs")
