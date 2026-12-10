@@ -32,6 +32,7 @@ class UnityScaffoldTests(unittest.TestCase):
             "Assets/Scripts/Runtime/HoldSprintButton.cs",
             "Assets/Scripts/Runtime/OrbitCameraRig.cs",
             "Assets/Scripts/Runtime/HeroCombatController.cs",
+            "Assets/Scripts/Runtime/CombatFeedback.cs",
             "Assets/Scripts/Runtime/EnemyBrain.cs",
             "Assets/Scripts/Runtime/TransformationController.cs",
             "Assets/Scripts/Runtime/MobileHUD.cs",
@@ -84,6 +85,30 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("IsBlocking", combat)
         self.assertIn("damage reduced by 75 percent", enemy)
         self.assertIn("IsPointerOverGameObject", camera)
+
+    def test_sword_combat_has_trail_hit_feedback_and_dodge_iframes(self):
+        combat = self.read("Assets/Scripts/Runtime/HeroCombatController.cs")
+        sword = self.read("Assets/Scripts/Runtime/ProceduralSword.cs")
+        camera = self.read("Assets/Scripts/Runtime/OrbitCameraRig.cs")
+        enemy = self.read("Assets/Scripts/Runtime/EnemyBrain.cs")
+        feedback = self.read("Assets/Scripts/Runtime/CombatFeedback.cs")
+        self.assertIn("Sword_Trail_Emitter", sword)
+        self.assertIn("TrailRenderer", sword)
+        self.assertIn("hitThisSwing", combat)
+        self.assertIn("IsInvulnerable", combat)
+        self.assertIn("AddImpactImpulse", camera)
+        self.assertIn("SpawnImpact", feedback)
+        self.assertIn("RIFT_STALKER_ATTACK_DODGED", enemy)
+
+    def test_transformations_change_real_combat_damage_and_movement(self):
+        combat = self.read("Assets/Scripts/Runtime/HeroCombatController.cs")
+        motor = self.read("Assets/Scripts/Runtime/ThirdPersonMotor.cs")
+        transformation = self.read("Assets/Scripts/Runtime/TransformationController.cs")
+        self.assertIn("DamageMultiplier", transformation)
+        self.assertIn("SpeedMultiplier", transformation)
+        self.assertIn("transformation.DamageMultiplier", combat)
+        self.assertIn("GetDodgeDirection", motor)
+
     def test_git_blob_hash_implementation(self):
         data = b"test-data"
         expected = hashlib.sha1(b"blob 9\0" + data).hexdigest()
