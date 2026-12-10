@@ -130,6 +130,8 @@ class UnityScaffoldTests(unittest.TestCase):
         hud = self.read("Assets/Scripts/Runtime/MobileHUD.cs")
         bootstrap = self.read("Assets/Scripts/Runtime/GameBootstrap.cs")
         self.assertIn("ToggleOrCycle", lock)
+        self.assertIn("GetCandidates().Count <= 1", lock)
+        self.assertIn('targetLock.IsLocked ? "NEXT" : "LOCK"', hud)
         self.assertIn("SetLockedTarget", camera)
         self.assertIn("combatTarget", motor)
         self.assertIn("CurrentTarget", combat)
