@@ -54,8 +54,17 @@ namespace EchoesOfTheRift.Editor
         // It prepares the scene and verified imported assets before UBA builds the Player.
         public static void PrepareForCloudBuild()
         {
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+                throw new BuildFailedException("ECHOES requires an Android UBA target. Active target: "
+                    + EditorUserBuildSettings.activeBuildTarget);
+
             PrepareProject();
-            Debug.Log("ECHOES_UNITY_CLOUD_PREEXPORT_READY: all verified assets and the Android startup scene are prepared.");
+            EditorUserBuildSettings.buildAppBundle = false;
+            EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
+            if (PlayerSettings.Android.targetArchitectures != AndroidArchitecture.ARM64)
+                throw new BuildFailedException("ECHOES Android builds must target ARM64 only.");
+
+            Debug.Log("ECHOES_UNITY_CLOUD_PREEXPORT_READY: Android ARM64 APK export selected; verified assets and startup scene are prepared.");
         }
 
         private static void PrepareProject()
@@ -111,7 +120,9 @@ namespace EchoesOfTheRift.Editor
         {
             PlayerSettings.companyName = "Echoes of the Rift Studio";
             PlayerSettings.productName = "ECHOES OF THE RIFT";
+            PlayerSettings.bundleVersion = "0.1.0";
             PlayerSettings.applicationIdentifier = "com.echoesoftherift.game";
+            PlayerSettings.Android.bundleVersionCode = 1;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
@@ -123,6 +134,9 @@ namespace EchoesOfTheRift.Editor
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
+            PlayerSettings.Android.startInFullscreen = true;
+            EditorUserBuildSettings.buildAppBundle = false;
+            EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
             PlayerSettings.stripEngineCode = true;
             PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Android, ManagedStrippingLevel.Medium);
 
