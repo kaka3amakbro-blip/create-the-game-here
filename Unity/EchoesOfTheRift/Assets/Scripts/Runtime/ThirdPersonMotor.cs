@@ -30,6 +30,8 @@ namespace EchoesOfTheRift
         public Vector3 MoveDirection { get; private set; }
         public float MoveAmount { get; private set; }
         public bool IsGrounded => controller != null && controller.isGrounded;
+        public OrbitCameraRig CameraRig => cameraRig;
+        public float CurrentMoveSpeed => planarVelocity.magnitude;
 
         public void Initialize(Transform model, Animator heroAnimator, OrbitCameraRig rig, TouchJoystick stick)
         {
@@ -132,6 +134,12 @@ namespace EchoesOfTheRift
         public void SetSprinting(bool value)
         {
             touchSprint = value;
+        }
+
+        public Vector3 GetDodgeDirection()
+        {
+            if (MoveDirection.sqrMagnitude > 0.08f) return MoveDirection.normalized;
+            return transform.forward;
         }
 
         public void MoveDodge(Vector3 displacement)
