@@ -5,6 +5,7 @@ on:
     branches:
       - game-dev/phase-0-foundation
       - game-dev/quality-overhaul
+      - game-dev/core-feel-overhaul
   pull_request:
     branches:
       - game-dev/phase-0-foundation
