@@ -26,6 +26,9 @@ namespace EchoesOfTheRift
         private Text energyText;
         private Text targetLockLabel;
         private Text waveStatusText;
+        private Text heroNameText;
+        private GameObject revivePanel;
+        private Text reviveCountdownText;
 
         public void Initialize(HeroCombatController heroCombat, TransformationController heroTransformation,
             TargetLockController heroTargetLock, EncounterDirector encounterDirector)
@@ -47,6 +50,12 @@ namespace EchoesOfTheRift
             {
                 heroHealthFill.fillAmount = Mathf.Clamp01(heroHealth.CurrentHealth / heroHealth.MaximumHealth);
                 heroHealthText.text = Mathf.CeilToInt(heroHealth.CurrentHealth) + " / " + Mathf.CeilToInt(heroHealth.MaximumHealth);
+                if (heroNameText != null)
+                    heroNameText.text = heroHealth.IsDefeated ? "RIFT WARDEN  •  FALLEN" : "RIFT WARDEN  •  LEVEL 01";
+                if (revivePanel != null)
+                    revivePanel.SetActive(heroHealth.IsDefeated);
+                if (reviveCountdownText != null && heroHealth.IsDefeated)
+                    reviveCountdownText.text = "RECALLED IN  " + Mathf.CeilToInt(heroHealth.ReviveTimeRemaining);
             }
             if (energyFill != null && transformation != null)
             {
@@ -136,6 +145,7 @@ namespace EchoesOfTheRift
             if (lockLabelTransform != null) targetLockLabel = lockLabelTransform.GetComponent<Text>();
 
             BuildStatusPanels(root.transform);
+            BuildReviveOverlay(root.transform);
 
             var title = CreateText("Region_Title", root.transform, "VERDANT REACH  •  AETHERIA", 26,
                 new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(760f, 56f), TextAnchor.MiddleCenter);
@@ -152,9 +162,9 @@ namespace EchoesOfTheRift
         {
             var heroPanel = CreatePanel("Hero_Status_Panel", parent, new Vector2(0f, 1f),
                 new Vector2(420f, 142f), new Vector2(38f, -34f), new Color(0.025f, 0.055f, 0.075f, 0.78f));
-            var heroName = CreateText("Hero_Name", heroPanel, "RIFT WARDEN  •  LEVEL 01", 19,
+            heroNameText = CreateText("Hero_Name", heroPanel, "RIFT WARDEN  •  LEVEL 01", 19,
                 new Vector2(0f, 1f), new Vector2(20f, -12f), new Vector2(370f, 30f), TextAnchor.MiddleLeft);
-            heroName.color = new Color(0.84f, 0.93f, 0.96f);
+            heroNameText.color = new Color(0.84f, 0.93f, 0.96f);
             heroHealthFill = CreateBar("Hero_Health", heroPanel, new Vector2(0f, 1f),
                 new Vector2(20f, -50f), new Vector2(380f, 17f), new Color(0.83f, 0.22f, 0.19f));
             heroHealthText = CreateText("Hero_Health_Value", heroPanel, "240 / 240", 15,
@@ -177,6 +187,26 @@ namespace EchoesOfTheRift
                 new Vector2(1f, 1f), new Vector2(-12f, -72f), new Vector2(145f, 20f), TextAnchor.MiddleRight);
             enemyHealthText.color = new Color(0.93f, 0.85f, 0.85f);
             enemyPanel.gameObject.SetActive(false);
+        }
+
+
+        private void BuildReviveOverlay(Transform parent)
+        {
+            revivePanel = CreatePanel("Rift_Recall_Panel", parent, new Vector2(0.5f, 0.5f),
+                new Vector2(560f, 176f), Vector2.zero, new Color(0.015f, 0.035f, 0.055f, 0.91f)).gameObject;
+            var title = CreateText("Rift_Recall_Title", revivePanel.transform, "RIFT RECALL", 30,
+                new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(500f, 48f), TextAnchor.MiddleCenter);
+            title.color = new Color(0.60f, 0.88f, 0.98f);
+            title.fontStyle = FontStyle.Bold;
+            var subtitle = CreateText("Rift_Recall_Subtitle", revivePanel.transform,
+                "THE LAST CHECKPOINT REMEMBERS YOU", 15,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, 8f), new Vector2(500f, 32f), TextAnchor.MiddleCenter);
+            subtitle.color = new Color(0.76f, 0.83f, 0.87f);
+            reviveCountdownText = CreateText("Rift_Recall_Countdown", revivePanel.transform, "RECALLED IN  3", 18,
+                new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(500f, 32f), TextAnchor.MiddleCenter);
+            reviveCountdownText.color = new Color(0.25f, 0.82f, 0.95f);
+            reviveCountdownText.fontStyle = FontStyle.Bold;
+            revivePanel.SetActive(false);
         }
 
         private static RectTransform CreatePanel(string name, Transform parent, Vector2 anchor,
