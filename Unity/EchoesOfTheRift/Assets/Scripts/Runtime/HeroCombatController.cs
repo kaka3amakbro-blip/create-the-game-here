@@ -108,8 +108,9 @@ namespace EchoesOfTheRift
         public void HeavyAttack()
         {
             if (!enabled || IsDefeated) return;
-            if (IsBlocking) SetBlocking(false);
             if (actionActive || Time.time < nextAttackAt) return;
+            if (motor != null && !motor.TrySpendStamina(18f)) return;
+            if (IsBlocking) SetBlocking(false);
             comboIndex = 0;
             queuedCombo = 0;
             StartAction("Sword_Heavy", 0.92f, 0.25f, 0.58f, heavyDamage, 1.18f, true);
@@ -118,8 +119,9 @@ namespace EchoesOfTheRift
         public void Dodge()
         {
             if (!enabled || IsDefeated) return;
-            if (IsBlocking) SetBlocking(false);
             if (actionActive || Time.time < nextAttackAt) return;
+            if (motor != null && !motor.TrySpendStamina(24f)) return;
+            if (IsBlocking) SetBlocking(false);
 
             comboIndex = 0;
             queuedCombo = 0;
