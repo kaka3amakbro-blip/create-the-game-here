@@ -10,12 +10,46 @@ namespace EchoesOfTheRift
         public TouchJoystick MovementStick { get; private set; }
         private HeroCombatController combat;
         private TransformationController transformation;
+        private HeroHealth heroHealth;
+        private EnemyBrain enemy;
+        private RectTransform enemyPanel;
+        private Image heroHealthFill;
+        private Image enemyHealthFill;
+        private Image energyFill;
+        private Text heroHealthText;
+        private Text enemyHealthText;
+        private Text energyText;
 
         public void Initialize(HeroCombatController heroCombat, TransformationController heroTransformation)
         {
             combat = heroCombat;
             transformation = heroTransformation;
+            heroHealth = combat != null ? combat.GetComponent<HeroHealth>() : null;
+            enemy = FindObjectOfType<EnemyBrain>();
             Build();
+        }
+
+        private void Update()
+        {
+            if (heroHealthFill != null && heroHealth != null)
+            {
+                heroHealthFill.fillAmount = Mathf.Clamp01(heroHealth.CurrentHealth / heroHealth.MaximumHealth);
+                heroHealthText.text = Mathf.CeilToInt(heroHealth.CurrentHealth) + " / " + Mathf.CeilToInt(heroHealth.MaximumHealth);
+            }
+            if (energyFill != null && transformation != null)
+            {
+                energyFill.fillAmount = Mathf.Clamp01(transformation.Energy / 100f);
+                energyText.text = "RIFT ENERGY  " + Mathf.CeilToInt(transformation.Energy) + "%";
+            }
+            if (enemy != null && enemyPanel != null)
+            {
+                bool visible = !enemy.IsDead && (enemy.transform.position - transform.position).sqrMagnitude < 900f;
+                enemyPanel.gameObject.SetActive(visible);
+                if (enemyHealthFill != null)
+                    enemyHealthFill.fillAmount = Mathf.Clamp01(enemy.CurrentHealth / enemy.MaximumHealth);
+                if (enemyHealthText != null)
+                    enemyHealthText.text = Mathf.CeilToInt(enemy.CurrentHealth) + " / " + Mathf.CeilToInt(enemy.MaximumHealth);
+            }
         }
 
         private void Build()
@@ -65,9 +99,86 @@ namespace EchoesOfTheRift
             blockLabel.fontStyle = FontStyle.Bold;
             blockRect.gameObject.AddComponent<HoldBlockButton>().Initialize(combat);
 
-            var title = CreateText("Region_Title", root.transform, "VERDANT REACH", 28,
-                new Vector2(0f, 1f), new Vector2(0f, -40f), new Vector2(620f, 54f), TextAnchor.MiddleCenter);
+            BuildStatusPanels(root.transform);
+
+            var title = CreateText("Region_Title", root.transform, "VERDANT REACH  •  AETHERIA", 26,
+                new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(760f, 56f), TextAnchor.MiddleCenter);
             title.color = new Color(0.82f, 0.93f, 0.91f, 0.96f);
+            title.fontStyle = FontStyle.Bold;
+        }
+
+
+        private void BuildStatusPanels(Transform parent)
+        {
+            var heroPanel = CreatePanel("Hero_Status_Panel", parent, new Vector2(0f, 1f),
+                new Vector2(420f, 142f), new Vector2(38f, -34f), new Color(0.025f, 0.055f, 0.075f, 0.78f));
+            var heroName = CreateText("Hero_Name", heroPanel, "RIFT WARDEN  •  LEVEL 01", 19,
+                new Vector2(0f, 1f), new Vector2(20f, -12f), new Vector2(370f, 30f), TextAnchor.MiddleLeft);
+            heroName.color = new Color(0.84f, 0.93f, 0.96f);
+            heroHealthFill = CreateBar("Hero_Health", heroPanel, new Vector2(0f, 1f),
+                new Vector2(20f, -50f), new Vector2(380f, 17f), new Color(0.83f, 0.22f, 0.19f));
+            heroHealthText = CreateText("Hero_Health_Value", heroPanel, "240 / 240", 15,
+                new Vector2(1f, 1f), new Vector2(-12f, -31f), new Vector2(130f, 23f), TextAnchor.MiddleRight);
+            heroHealthText.color = new Color(0.90f, 0.93f, 0.94f);
+            energyFill = CreateBar("Rift_Energy", heroPanel, new Vector2(0f, 1f),
+                new Vector2(20f, -91f), new Vector2(280f, 12f), new Color(0.16f, 0.76f, 0.92f));
+            energyText = CreateText("Rift_Energy_Label", heroPanel, "RIFT ENERGY  100%", 14,
+                new Vector2(0f, 1f), new Vector2(20f, -112f), new Vector2(360f, 22f), TextAnchor.MiddleLeft);
+            energyText.color = new Color(0.54f, 0.83f, 0.91f);
+
+            enemyPanel = CreatePanel("Enemy_Status_Panel", parent, new Vector2(1f, 1f),
+                new Vector2(440f, 102f), new Vector2(-38f, -34f), new Color(0.055f, 0.025f, 0.035f, 0.82f));
+            var enemyName = CreateText("Enemy_Name", enemyPanel, "RIFT STALKER", 19,
+                new Vector2(0f, 1f), new Vector2(18f, -12f), new Vector2(400f, 28f), TextAnchor.MiddleLeft);
+            enemyName.color = new Color(0.98f, 0.78f, 0.76f);
+            enemyHealthFill = CreateBar("Enemy_Health", enemyPanel, new Vector2(0f, 1f),
+                new Vector2(18f, -50f), new Vector2(404f, 17f), new Color(0.78f, 0.16f, 0.20f));
+            enemyHealthText = CreateText("Enemy_Health_Value", enemyPanel, "190 / 190", 14,
+                new Vector2(1f, 1f), new Vector2(-12f, -72f), new Vector2(145f, 20f), TextAnchor.MiddleRight);
+            enemyHealthText.color = new Color(0.93f, 0.85f, 0.85f);
+            enemyPanel.gameObject.SetActive(false);
+        }
+
+        private static RectTransform CreatePanel(string name, Transform parent, Vector2 anchor,
+            Vector2 size, Vector2 offset, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = anchor;
+            rect.pivot = new Vector2(anchor.x, anchor.y);
+            rect.sizeDelta = size;
+            rect.anchoredPosition = offset;
+            go.GetComponent<Image>().color = color;
+            return rect;
+        }
+
+        private static Image CreateBar(string name, Transform parent, Vector2 anchor,
+            Vector2 offset, Vector2 size, Color fillColor)
+        {
+            var background = new GameObject(name + "_Background", typeof(RectTransform), typeof(Image));
+            background.transform.SetParent(parent, false);
+            var bgRect = background.GetComponent<RectTransform>();
+            bgRect.anchorMin = bgRect.anchorMax = anchor;
+            bgRect.pivot = new Vector2(anchor.x, anchor.y);
+            bgRect.sizeDelta = size;
+            bgRect.anchoredPosition = offset;
+            background.GetComponent<Image>().color = new Color(0.015f, 0.025f, 0.035f, 0.94f);
+
+            var fill = new GameObject(name + "_Fill", typeof(RectTransform), typeof(Image));
+            fill.transform.SetParent(background.transform, false);
+            var rect = fill.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(2f, 2f);
+            rect.offsetMax = new Vector2(-2f, -2f);
+            var image = fill.GetComponent<Image>();
+            image.color = fillColor;
+            image.type = Image.Type.Filled;
+            image.fillMethod = Image.FillMethod.Horizontal;
+            image.fillOrigin = (int)Image.OriginHorizontal.Left;
+            image.fillAmount = 1f;
+            return image;
         }
 
         private static RectTransform CreateCircle(string name, Transform parent, Vector2 anchor,
