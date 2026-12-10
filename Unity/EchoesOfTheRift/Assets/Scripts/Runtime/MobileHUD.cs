@@ -21,6 +21,7 @@ namespace EchoesOfTheRift
         private Image energyFill;
         private Text heroHealthText;
         private Text enemyHealthText;
+        private Text enemyNameText;
         private Text energyText;
         private Text targetLockLabel;
 
@@ -56,6 +57,8 @@ namespace EchoesOfTheRift
                 enemy = targetLock.CurrentTarget;
                 bool visible = enemy != null;
                 enemyPanel.gameObject.SetActive(visible);
+                if (visible && enemyNameText != null)
+                    enemyNameText.text = enemy.DisplayName;
                 if (visible && enemyHealthFill != null)
                     enemyHealthFill.fillAmount = Mathf.Clamp01(enemy.CurrentHealth / enemy.MaximumHealth);
                 if (visible && enemyHealthText != null)
@@ -156,9 +159,9 @@ namespace EchoesOfTheRift
 
             enemyPanel = CreatePanel("Enemy_Status_Panel", parent, new Vector2(1f, 1f),
                 new Vector2(440f, 102f), new Vector2(-38f, -34f), new Color(0.055f, 0.025f, 0.035f, 0.82f));
-            var enemyName = CreateText("Enemy_Name", enemyPanel, "RIFT STALKER", 19,
+            enemyNameText = CreateText("Enemy_Name", enemyPanel, "RIFT STALKER", 19,
                 new Vector2(0f, 1f), new Vector2(18f, -12f), new Vector2(400f, 28f), TextAnchor.MiddleLeft);
-            enemyName.color = new Color(0.98f, 0.78f, 0.76f);
+            enemyNameText.color = new Color(0.98f, 0.78f, 0.76f);
             enemyHealthFill = CreateBar("Enemy_Health", enemyPanel, new Vector2(0f, 1f),
                 new Vector2(18f, -50f), new Vector2(404f, 17f), new Color(0.78f, 0.16f, 0.20f));
             enemyHealthText = CreateText("Enemy_Health_Value", enemyPanel, "190 / 190", 14,
