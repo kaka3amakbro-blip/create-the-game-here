@@ -60,6 +60,6 @@ A green UBA build proves editor import, asset validation and APK export only. It
 
 The Rift Champion now has a second, enraged phase below half health, with increased aggression, attack reach and a red aura burst. This is the first boss-phase foundation; it does not yet replace bespoke boss animation or model work.
 
-The player now uses a shared stamina pool: sustained sprint drains it, heavy attacks and dodges spend fixed amounts, regeneration waits briefly after exertion, and sprint cannot flicker back on while held after exhaustion. The mobile HUD shows a separate stamina bar and low-stamina warning.
+The player now uses a shared stamina pool: sustained sprint drains it, heavy attacks and dodges spend fixed amounts, and holding guard gradually drains it. Regeneration waits briefly after exertion; sprint cannot flicker back on while held after exhaustion. A correctly timed dodge restores a small amount of stamina and displays a floating PERFECT DODGE callout with a light camera pulse. The mobile HUD shows a separate stamina bar and low-stamina warning.
 
 The first slice does **not** yet represent the complete AAA-scale game. The five regions, story, bespoke hero/armor/enemy/boss art, authored cinematic transformations, remaining weapon families, full quest roster, soundtrack/voice work, optimization and release signing remain an expanding production roadmap.
