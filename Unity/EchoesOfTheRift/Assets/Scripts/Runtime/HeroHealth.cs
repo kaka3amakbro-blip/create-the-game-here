@@ -27,11 +27,16 @@ namespace EchoesOfTheRift
             CurrentHealth = maximumHealth;
             checkpointPosition = transform.position;
             checkpointRotation = transform.rotation;
-            characterController = GetComponent<CharacterController>();
-            motor = GetComponent<ThirdPersonMotor>();
-            combat = GetComponent<HeroCombatController>();
-            targetLock = GetComponent<TargetLockController>();
-            animator = GetComponentInChildren<Animator>();
+            ResolveReferences();
+        }
+
+        private void ResolveReferences()
+        {
+            if (characterController == null) characterController = GetComponent<CharacterController>();
+            if (motor == null) motor = GetComponent<ThirdPersonMotor>();
+            if (combat == null) combat = GetComponent<HeroCombatController>();
+            if (targetLock == null) targetLock = GetComponent<TargetLockController>();
+            if (animator == null) animator = GetComponentInChildren<Animator>();
         }
 
         public void SetCheckpoint(Vector3 position, Quaternion rotation)
@@ -59,6 +64,7 @@ namespace EchoesOfTheRift
 
         private IEnumerator ReviveAtCheckpoint()
         {
+            ResolveReferences();
             ReviveTimeRemaining = reviveDelay;
             targetLock?.Unlock();
             if (motor != null) motor.enabled = false;
