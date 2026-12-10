@@ -65,7 +65,7 @@ namespace EchoesOfTheRift
             MoveDirection = desired;
             sprinting = Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
 
-            float targetSpeed = sprinting ? sprintSpeed : walkSpeed;
+            float targetSpeed = (sprinting ? sprintSpeed : walkSpeed) * (blocking ? 0.32f : 1f);
             Vector3 targetPlanar = desired * (targetSpeed * MoveAmount);
             planarVelocity = Vector3.MoveTowards(planarVelocity, targetPlanar, acceleration * Time.deltaTime);
 
