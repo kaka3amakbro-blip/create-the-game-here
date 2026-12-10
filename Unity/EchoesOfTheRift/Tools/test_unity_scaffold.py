@@ -227,6 +227,20 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("BuildPauseMenu(root.transform)", hud)
         self.assertIn("yield return new WaitForSeconds(3.2f)", self.read("Assets/Scripts/Runtime/EncounterDirector.cs"))
 
+    def test_virtual_stick_releases_stale_touch_during_checkpoint_recall(self):
+        joystick = self.read("Assets/Scripts/Runtime/TouchJoystick.cs")
+        motor = self.read("Assets/Scripts/Runtime/ThirdPersonMotor.cs")
+        health = self.read("Assets/Scripts/Runtime/HeroHealth.cs")
+        self.assertIn("activePointerId != eventData.pointerId", joystick)
+        self.assertIn("!pointerActive || eventData.pointerId != activePointerId", joystick)
+        self.assertIn("public void ResetInput()", joystick)
+        self.assertIn("Value = Vector2.zero", joystick)
+        self.assertIn("movementStick?.ResetInput()", motor)
+        self.assertIn("motor?.ResetAfterRespawn()", health)
+        self.assertIn("combat?.ResetAfterRespawn()", health)
+        self.assertLess(health.index("motor?.ResetAfterRespawn()"),
+                        health.index("if (motor != null) motor.enabled = false"))
+
     def test_git_blob_hash_implementation(self):
         data = b"test-data"
         expected = hashlib.sha1(b"blob 9\0" + data).hexdigest()
