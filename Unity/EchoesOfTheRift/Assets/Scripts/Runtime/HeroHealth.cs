@@ -67,6 +67,10 @@ namespace EchoesOfTheRift
             ResolveReferences();
             ReviveTimeRemaining = reviveDelay;
             targetLock?.Unlock();
+            // Stop held combat/movement immediately, not only after the recall countdown.
+            // This also releases the virtual stick before the character controller is disabled.
+            motor?.ResetAfterRespawn();
+            combat?.ResetAfterRespawn();
             if (targetLock != null) targetLock.enabled = false;
             if (motor != null) motor.enabled = false;
             if (combat != null) combat.enabled = false;
