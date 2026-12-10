@@ -37,6 +37,7 @@ class UnityScaffoldTests(unittest.TestCase):
             "Assets/Scripts/Runtime/TargetLockController.cs",
             "Assets/Scripts/Runtime/EncounterDirector.cs",
             "Assets/Scripts/Runtime/RuntimeEnemyFactory.cs",
+            "Assets/Scripts/Runtime/RuntimeEnemyFactory.cs",
             "Assets/Scripts/Runtime/EnemyBrain.cs",
             "Assets/Scripts/Runtime/TransformationController.cs",
             "Assets/Scripts/Runtime/MobileHUD.cs",
@@ -207,6 +208,18 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("if (!enabled || IsDefeated) return", combat)
         self.assertIn("health.IsDefeated", lock)
         self.assertIn("heroHealth.IsDefeated", self.read("Assets/Scripts/Runtime/TransformationController.cs"))
+
+
+    def test_pause_menu_can_resume_restart_and_quit_without_leaving_time_scaled(self):
+        hud = self.read("Assets/Scripts/Runtime/MobileHUD.cs")
+        self.assertIn('"Pause_Button"', hud)
+        self.assertIn('"Pause_Overlay"', hud)
+        self.assertIn('"Resume_Button"', hud)
+        self.assertIn('"Restart_Button"', hud)
+        self.assertIn('"Quit_Button"', hud)
+        self.assertIn("Time.timeScale = 0f", hud)
+        self.assertIn("Time.timeScale = 1f", hud)
+        self.assertIn("SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex)", hud)
 
     def test_git_blob_hash_implementation(self):
         data = b"test-data"
