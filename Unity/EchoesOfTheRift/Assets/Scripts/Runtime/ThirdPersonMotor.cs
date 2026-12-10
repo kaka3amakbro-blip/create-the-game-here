@@ -16,6 +16,10 @@ namespace EchoesOfTheRift
         [SerializeField] private float rotationSharpness = 16f;
         [SerializeField] private float gravity = -24f;
         [SerializeField] private float jumpHeight = 1.25f;
+        [SerializeField, Min(1f)] private float maximumStamina = 100f;
+        [SerializeField, Min(0f)] private float sprintStaminaDrain = 17f;
+        [SerializeField, Min(0f)] private float staminaRegeneration = 22f;
+        [SerializeField, Min(0f)] private float staminaRegenerationDelay = 0.72f;
 
         private CharacterController controller;
         private TransformationController transformation;
@@ -29,12 +33,16 @@ namespace EchoesOfTheRift
         private bool blocking;
         private bool dodging;
         private float dodgeUntil;
+        private float currentStamina;
+        private float staminaRegenerationAt;
 
         public Vector3 MoveDirection { get; private set; }
         public float MoveAmount { get; private set; }
         public bool IsGrounded => controller != null && controller.isGrounded;
         public OrbitCameraRig CameraRig => cameraRig;
         public float CurrentMoveSpeed => planarVelocity.magnitude;
+        public float Stamina => currentStamina;
+        public float MaximumStamina => maximumStamina;
 
         public void Initialize(Transform model, Animator heroAnimator, OrbitCameraRig rig, TouchJoystick stick)
         {
@@ -54,6 +62,7 @@ namespace EchoesOfTheRift
             controller.stepOffset = 0.32f;
             controller.slopeLimit = 48f;
             controller.skinWidth = 0.035f;
+            currentStamina = maximumStamina;
         }
 
         private void Update()
@@ -72,7 +81,23 @@ namespace EchoesOfTheRift
 
             MoveAmount = input.magnitude;
             MoveDirection = desired;
-            sprinting = touchSprint || (Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed);
+            bool sprintRequested = touchSprint
+                || (Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed);
+            sprintRequested &= MoveAmount > 0.12f && !attacking && !blocking && !dodging;
+            if (sprintRequested && currentStamina > 0.01f)
+            {
+                sprinting = true;
+                currentStamina = Mathf.Max(0f, currentStamina - sprintStaminaDrain * Time.deltaTime);
+                staminaRegenerationAt = Time.time + staminaRegenerationDelay;
+                if (currentStamina <= 0.01f) sprinting = false;
+            }
+            else
+            {
+                sprinting = false;
+                if (Time.time >= staminaRegenerationAt)
+                    currentStamina = Mathf.MoveTowards(currentStamina, maximumStamina,
+                        staminaRegeneration * Time.deltaTime);
+            }
 
             float formSpeed = transformation != null ? transformation.SpeedMultiplier : 1f;
             float targetSpeed = (sprinting ? sprintSpeed : walkSpeed)
@@ -148,6 +173,15 @@ namespace EchoesOfTheRift
             touchSprint = value;
         }
 
+        public bool TrySpendStamina(float amount)
+        {
+            if (amount <= 0f) return true;
+            if (currentStamina + 0.001f < amount) return false;
+            currentStamina = Mathf.Max(0f, currentStamina - amount);
+            staminaRegenerationAt = Time.time + staminaRegenerationDelay;
+            return true;
+        }
+
         public void ResetAfterRespawn()
         {
             // Clear both the movement state and any finger that was still holding the stick
@@ -159,6 +193,8 @@ namespace EchoesOfTheRift
             MoveAmount = 0f;
             sprinting = false;
             touchSprint = false;
+            currentStamina = maximumStamina;
+            staminaRegenerationAt = Time.time;
             attacking = false;
             blocking = false;
             dodging = false;
