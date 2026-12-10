@@ -26,7 +26,7 @@ namespace EchoesOfTheRift
         private void Update()
         {
             if (currentTarget == null) return;
-            if (currentTarget.IsDead
+            if (CurrentTarget == null
                 || Vector3.Distance(transform.position, currentTarget.transform.position) > releaseRadius)
                 Unlock();
             else
@@ -41,12 +41,20 @@ namespace EchoesOfTheRift
                 return;
             }
 
-            if (GetCandidates().Count <= 1)
+            var candidates = GetCandidates();
+            candidates.Remove(CurrentTarget);
+            if (candidates.Count == 0)
             {
                 Unlock();
                 return;
             }
-            CycleTarget();
+
+            candidates.Sort((a, b) =>
+                Vector3.SignedAngle(transform.forward,
+                    a.transform.position - transform.position, Vector3.up)
+                .CompareTo(Vector3.SignedAngle(transform.forward,
+                    b.transform.position - transform.position, Vector3.up)));
+            SetTarget(candidates[0]);
         }
 
         public void LockNearest()
@@ -133,31 +141,44 @@ namespace EchoesOfTheRift
             }
 
             if (currentTarget == null) return;
-            var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            ring.name = "Target_Lock_Ring";
-            var collider = ring.GetComponent<Collider>();
-            if (collider != null) Destroy(collider);
+            var ring = new GameObject("Target_Lock_Ring");
             reticle = ring.transform;
             reticle.SetParent(currentTarget.transform, false);
-            reticle.localPosition = new Vector3(0f, 0.045f, 0f);
+            reticle.localPosition = new Vector3(0f, 0.055f, 0f);
             reticle.localRotation = Quaternion.identity;
-            reticle.localScale = new Vector3(0.92f, 0.012f, 0.92f);
+            reticle.localScale = Vector3.one;
 
-            var renderer = ring.GetComponent<Renderer>();
-            renderer.sharedMaterial = GetReticleMaterial();
+            var line = ring.AddComponent<LineRenderer>();
+            line.useWorldSpace = false;
+            line.loop = true;
+            line.positionCount = 48;
+            line.widthMultiplier = 0.042f;
+            line.numCapVertices = 2;
+            line.numCornerVertices = 2;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            line.receiveShadows = false;
+            for (int i = 0; i < line.positionCount; i++)
+            {
+                float angle = Mathf.PI * 2f * i / line.positionCount;
+                line.SetPosition(i, new Vector3(Mathf.Cos(angle) * 0.58f, 0f, Mathf.Sin(angle) * 0.58f));
+            }
+            line.sharedMaterial = GetReticleMaterial();
+            line.startColor = new Color(0.18f, 0.86f, 1f, 0.95f);
+            line.endColor = new Color(0.18f, 0.86f, 1f, 0.95f);
         }
 
         private void UpdateReticle()
         {
             if (reticle == null || currentTarget == null) return;
             reticle.localPosition = new Vector3(0f, 0.045f, 0f);
-            reticle.Rotate(Vector3.up, 70f * Time.deltaTime, Space.Self);
+            reticle.Rotate(Vector3.up, 105f * Time.deltaTime, Space.Self);
         }
 
         private static Material GetReticleMaterial()
         {
             if (reticleMaterial != null) return reticleMaterial;
             Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            if (shader == null) return null;
             reticleMaterial = new Material(shader);
             Color cyan = new Color(0.18f, 0.86f, 1f);
             reticleMaterial.color = cyan;
