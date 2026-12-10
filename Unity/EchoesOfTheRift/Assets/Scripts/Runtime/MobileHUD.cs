@@ -149,7 +149,6 @@ namespace EchoesOfTheRift
 
             BuildStatusPanels(root.transform);
             BuildReviveOverlay(root.transform);
-            BuildPauseMenu(root.transform);
 
             var title = CreateText("Region_Title", root.transform, "VERDANT REACH  •  AETHERIA", 26,
                 new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(760f, 56f), TextAnchor.MiddleCenter);
@@ -159,6 +158,7 @@ namespace EchoesOfTheRift
                 new Vector2(0.5f, 1f), new Vector2(0f, -72f), new Vector2(820f, 34f), TextAnchor.MiddleCenter);
             waveStatusText.color = new Color(0.55f, 0.86f, 0.94f, 0.96f);
             waveStatusText.fontStyle = FontStyle.Bold;
+            BuildPauseMenu(root.transform);
         }
 
 
