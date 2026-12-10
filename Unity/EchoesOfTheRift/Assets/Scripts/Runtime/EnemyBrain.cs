@@ -194,13 +194,19 @@ namespace EchoesOfTheRift
                 {
                     float pulse = 1f + Mathf.Sin(Time.time * 11f) * 0.045f;
                     warningRing.transform.localScale = new Vector3(
-                        bossShockwaveRadius * pulse, 1f, bossShockwaveRadius * pulse);
+                        bossShockwaveRadius * pulse, bossShockwaveRadius * pulse, 1f);
+                    float warningPulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 11f);
+                    Color pulseColor = Color.Lerp(
+                        new Color(0.68f, 0.035f, 0.01f, 0.92f),
+                        new Color(1f, 0.22f, 0.045f, 1f), warningPulse);
+                    warningRingRenderer.startColor = pulseColor;
+                    warningRingRenderer.endColor = pulseColor;
                     if (warningRingMaterial != null)
                     {
-                        float warningPulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 11f);
-                        warningRingMaterial.color = Color.Lerp(
-                            new Color(0.68f, 0.035f, 0.01f, 0.86f),
-                            new Color(1f, 0.22f, 0.045f, 0.98f), warningPulse);
+                        if (warningRingMaterial.HasProperty("_BaseColor"))
+                            warningRingMaterial.SetColor("_BaseColor", pulseColor);
+                        else if (warningRingMaterial.HasProperty("_Color"))
+                            warningRingMaterial.SetColor("_Color", pulseColor);
                     }
                 }
 
@@ -319,7 +325,7 @@ namespace EchoesOfTheRift
                 warningRingRenderer.useWorldSpace = false;
                 warningRingRenderer.loop = true;
                 warningRingRenderer.positionCount = 96;
-                warningRingRenderer.alignment = LineAlignment.View;
+                warningRingRenderer.alignment = LineAlignment.TransformZ;
                 warningRingRenderer.textureMode = LineTextureMode.Stretch;
                 warningRingRenderer.numCapVertices = 4;
                 warningRingRenderer.startWidth = 0.055f;
@@ -339,7 +345,7 @@ namespace EchoesOfTheRift
                 {
                     float angle = i / (float)warningRingRenderer.positionCount * Mathf.PI * 2f;
                     warningRingRenderer.SetPosition(i,
-                        new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)));
+                        new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f));
                 }
             }
 
@@ -350,7 +356,8 @@ namespace EchoesOfTheRift
                     ? bossShockwaveRadius
                     : Mathf.Max(0.9f, attackRange);
                 warningRing.transform.localPosition = Vector3.up * (0.045f * bodyScale);
-                warningRing.transform.localScale = new Vector3(radius, 1f, radius);
+                warningRing.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                warningRing.transform.localScale = new Vector3(radius, radius, 1f);
 
                 Color warningColor = currentAttackIsShockwave
                     ? new Color(1f, 0.12f, 0.035f, 0.96f)
