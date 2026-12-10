@@ -24,14 +24,14 @@ def main() -> None:
     locale = replace_once(locale_path, locale,
         'vibration_enabled = bool(settings.get_value("controls", "vibration_enabled", true))\n',
         'vibration_enabled = bool(settings.get_value("controls", "vibration_enabled", true))\n'
-        'left_handed_controls = bool(settings.get_value("controls", "left_handed_controls", false))\n'
-        'touch_control_scale = clampf(float(settings.get_value("controls", "touch_control_scale", 1.0)), 0.85, 1.20)\n',
+        '\tleft_handed_controls = bool(settings.get_value("controls", "left_handed_controls", false))\n'
+        '\ttouch_control_scale = clampf(float(settings.get_value("controls", "touch_control_scale", 1.0)), 0.85, 1.20)\n',
         "locale control preference loading")
     locale = replace_once(locale_path, locale,
         'settings.set_value("controls", "vibration_enabled", vibration_enabled)\n',
         'settings.set_value("controls", "vibration_enabled", vibration_enabled)\n'
-        'settings.set_value("controls", "left_handed_controls", left_handed_controls)\n'
-        'settings.set_value("controls", "touch_control_scale", touch_control_scale)\n',
+        '\tsettings.set_value("controls", "left_handed_controls", left_handed_controls)\n'
+        '\tsettings.set_value("controls", "touch_control_scale", touch_control_scale)\n',
         "locale control preference saving")
     locale = replace_once(locale_path, locale,
         'func set_vibration_enabled(value: bool) -> void:\n\tvibration_enabled = value\n\tsave_preferences()\n',
@@ -173,8 +173,8 @@ def main() -> None:
     smoke = replace_once(smoke_path, smoke,
         'func _run_smoke_test() -> void:\n',
         'func _run_smoke_test() -> void:\n'
-        '\tGameLocale.set_left_handed_controls(false)\n'
-        '\tGameLocale.set_touch_control_scale(1.0)\n',
+        '\tlocale.call("set_left_handed_controls", false)\n'
+        '\tlocale.call("set_touch_control_scale", 1.0)\n',
         "deterministic touch settings smoke-test setup")
     menu_anchor = '\tprint("MENU_COMPOSITION_SMOKE_OK: animated premium menu card, full 3D hero showcase, portal diorama and twenty-bone hero rig.")\n'
     menu_assertions = '''\tmenu_instance.call("_open_settings")
@@ -190,7 +190,7 @@ def main() -> None:
 \tleft_toggle.emit_signal("toggled", true)
 \ttouch_size_slider.set_value_no_signal(1.15)
 \ttouch_size_slider.emit_signal("value_changed", 1.15)
-\tif not GameLocale.left_handed_controls or not is_equal_approx(GameLocale.touch_control_scale, 1.15):
+\tif not bool(locale.get("left_handed_controls")) or not is_equal_approx(float(locale.get("touch_control_scale")), 1.15):
 \t\tpush_error("Touch accessibility settings were not applied or persisted to GameLocale.")
 \t\tmenu_instance.queue_free()
 \t\tquit(1)
@@ -213,8 +213,8 @@ def main() -> None:
 \t\tinstance.queue_free()
 \t\tquit(1)
 \t\treturn
-\tGameLocale.set_left_handed_controls(true)
-\tGameLocale.set_touch_control_scale(1.15)
+\tlocale.call("set_left_handed_controls", true)
+\tlocale.call("set_touch_control_scale", 1.15)
 \tvar alternate_hud := MobileHUD.new()
 \troot.add_child(alternate_hud)
 \tawait process_frame
