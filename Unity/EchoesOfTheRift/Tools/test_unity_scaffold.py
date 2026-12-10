@@ -153,6 +153,21 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("payload = post_json_with_retry(request)", downloader)
         self.assertNotIn("\\n  push:", workflow)
 
+
+    def test_enemy_archetypes_have_distinct_stats_and_spawn_together(self):
+        enemy = self.read("Assets/Scripts/Runtime/EnemyBrain.cs")
+        bootstrap = self.read("Assets/Scripts/Runtime/GameBootstrap.cs")
+        hud = self.read("Assets/Scripts/Runtime/MobileHUD.cs")
+        for archetype in ("RiftStalker", "RiftRavager", "RiftBrute", "RiftChampion"):
+            self.assertIn(archetype, enemy)
+        self.assertIn("attackDamage = 29f", enemy)
+        self.assertIn("health = 380f", enemy)
+        self.assertIn("health = 1150f", enemy)
+        self.assertIn("SpawnEnemy(heroPrefab", bootstrap)
+        self.assertIn("EnemyArchetype.RiftRavager", bootstrap)
+        self.assertIn("EnemyArchetype.RiftBrute", bootstrap)
+        self.assertIn("enemy.DisplayName", hud)
+
     def test_git_blob_hash_implementation(self):
         data = b"test-data"
         expected = hashlib.sha1(b"blob 9\0" + data).hexdigest()
