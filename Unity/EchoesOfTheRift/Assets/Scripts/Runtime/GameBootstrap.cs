@@ -59,50 +59,21 @@ namespace EchoesOfTheRift
             var combat = heroRoot.AddComponent<HeroCombatController>();
             combat.Initialize(heroSword);
 
-            SpawnEnemy(heroPrefab, heroRoot.transform, new Vector3(2.1f, 0f, 9.0f),
-                EnemyArchetype.RiftStalker, 1.03f, new Color(0.66f, 0.26f, 0.28f));
-            SpawnEnemy(heroPrefab, heroRoot.transform, new Vector3(-4.6f, 0f, 13.2f),
-                EnemyArchetype.RiftRavager, 0.94f, new Color(0.72f, 0.34f, 0.18f));
-            SpawnEnemy(heroPrefab, heroRoot.transform, new Vector3(5.0f, 0f, 17.0f),
-                EnemyArchetype.RiftBrute, 1.30f, new Color(0.40f, 0.16f, 0.18f));
+            var encounterRoot = new GameObject("Encounter_Director");
+            var encounter = encounterRoot.AddComponent<EncounterDirector>();
+            encounter.Initialize(heroRoot.transform, heroPrefab);
 
             var targetLock = heroRoot.AddComponent<TargetLockController>();
             targetLock.Initialize(motor, cameraRig);
 
             var hudRoot = new GameObject("HUD_Runtime");
             var hud = hudRoot.AddComponent<MobileHUD>();
-            hud.Initialize(combat, transformation, targetLock);
+            hud.Initialize(combat, transformation, targetLock, encounter);
             motor.Initialize(model.transform, animator, cameraRig, hud.MovementStick);
 
             cameraObject.transform.position = heroRoot.transform.position + new Vector3(0f, 3f, -5f);
             cameraObject.transform.LookAt(heroRoot.transform.position + Vector3.up * 1.4f);
             Debug.Log("ECHOES_OF_THE_RIFT_UNITY_VERTICAL_SLICE_READY: imported 65-bone hero, authored UAL2 sword clips, touch combat, enemy AI and Verdant Reach.");
-        }
-
-        private static EnemyBrain SpawnEnemy(GameObject heroPrefab, Transform target,
-            Vector3 worldOffset, EnemyArchetype archetype, float visualScale, Color tint)
-        {
-            Vector3 position = target.position + worldOffset;
-            position.y = VerdantWorldBuilder.SampleHeight(position.x, position.z) + 0.05f;
-
-            var root = new GameObject(archetype + "_Controller");
-            root.transform.position = position;
-            root.transform.rotation = Quaternion.LookRotation(target.position - position);
-            root.AddComponent<CharacterController>();
-
-            var model = Instantiate(heroPrefab, root.transform, false);
-            model.name = archetype + "_65_Bone_Rig";
-            model.transform.localScale = Vector3.one * visualScale;
-            var animator = model.GetComponent<Animator>();
-            if (animator == null) animator = model.AddComponent<Animator>();
-            animator.applyRootMotion = false;
-            TintEnemy(model, tint);
-            ProceduralSword.AttachToHand(FindDeepChild(model.transform, "hand_r"), true);
-
-            var brain = root.AddComponent<EnemyBrain>();
-            brain.Initialize(target, animator, archetype);
-            Debug.Log("ECHOES_ENEMY_SPAWNED: " + archetype + " at " + position);
-            return brain;
         }
 
         private static Transform FindDeepChild(Transform root, string target)
@@ -112,16 +83,5 @@ namespace EchoesOfTheRift
             return null;
         }
 
-        private static void TintEnemy(GameObject root, Color tint)
-        {
-            foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
-            {
-                var block = new MaterialPropertyBlock();
-                renderer.GetPropertyBlock(block);
-                block.SetColor("_BaseColor", tint);
-                block.SetColor("_Color", tint);
-                renderer.SetPropertyBlock(block);
-            }
-        }
     }
 }
