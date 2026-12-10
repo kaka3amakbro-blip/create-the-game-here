@@ -25,6 +25,7 @@ The runtime slice contains:
 - Left-side movement joystick, right-side combat/action controls (light, heavy, dodge, jump, transformation, held block, held sprint and target lock/cycle), and live hero/locked-enemy health plus transformation-energy bars.
 - Target lock assist for the orbit camera, locked-target facing/strafe movement, and a rotating ground marker around the selected enemy.
 - A first Verdant Reach world slice using pinned Quaternius Standard glTF nature assets.
+- Three opening enemy archetypes—Stalker, fast Ravager and heavy Brute—with different health, movement speed, attack timing, attack reach, damage and resistance; the Champion profile is reserved for boss encounters.
 
 ## Reproducible asset pipeline
 
