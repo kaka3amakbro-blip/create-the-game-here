@@ -20,7 +20,7 @@ class UnityScaffoldTests(unittest.TestCase):
         self.assertIn("6000.7.0f1", self.read("ProjectSettings/ProjectVersion.txt"))
 
     def test_distinct_authored_combos_are_required(self):
-        editor = self.read("Assets/Scripts/Editor/AndroidBuild.cs")
+        editor = self.read("Assets/Editor/AndroidBuild.cs")
         for clip in ("Sword_Regular_A", "Sword_Regular_B", "Sword_Regular_C", "Sword_Heavy_Combo"):
             self.assertIn(clip, editor)
         self.assertIn("a == b || b == c || a == c", editor)
