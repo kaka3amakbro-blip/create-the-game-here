@@ -35,6 +35,8 @@ namespace EchoesOfTheRift
 
         public void ToggleOrCycle()
         {
+            var health = GetComponent<HeroHealth>();
+            if (!enabled || (health != null && health.IsDefeated)) return;
             if (CurrentTarget == null)
             {
                 LockNearest();
