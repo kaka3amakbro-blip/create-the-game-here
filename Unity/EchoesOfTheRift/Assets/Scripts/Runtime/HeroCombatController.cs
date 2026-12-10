@@ -123,6 +123,8 @@ namespace EchoesOfTheRift
             isHeavyAttack = false;
             hitThisSwing.Clear();
             actionEndsAt = Time.time + 0.58f;
+            hitOpensAt = float.PositiveInfinity;
+            hitClosesAt = float.NegativeInfinity;
             dodgeInvulnerableUntil = Time.time + dodgeInvulnerabilitySeconds;
             Vector3 dodgeDirection = motor != null ? motor.GetDodgeDirection() : transform.forward;
 
